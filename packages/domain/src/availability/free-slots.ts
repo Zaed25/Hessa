@@ -1,5 +1,5 @@
 import { addDays, fromLocal, toLocal, weekdayOf, type LocalDate } from "../time/damascus";
-import { HOUR_MS, MINUTE_MS, MINUTES_PER_DAY, overlaps, widen, type Instant, type Interval } from "../time/units";
+import { DAY_MS, HOUR_MS, MINUTE_MS, MINUTES_PER_DAY, overlaps, widen, type Instant, type Interval } from "../time/units";
 import { AVAILABILITY_RULES } from "./rules";
 import type { ScheduleException, SlotQuery } from "./types";
 
@@ -28,12 +28,18 @@ function slotsForDate(query: SlotQuery, date: LocalDate): Instant[] {
   const starts: Instant[] = [];
   for (const window of query.schedule.windows.filter((w) => w.weekday === weekday)) {
     const lastStart = window.endMin - query.durationMin;
-    for (let minute = window.startMin; minute <= lastStart; minute += AVAILABILITY_RULES.slotStepMin) {
+    for (let minute = alignUp(window.startMin); minute <= lastStart; minute += AVAILABILITY_RULES.slotStepMin) {
       const start = fromLocal(date, minute);
       if (isBookable(query, start)) starts.push(start);
     }
   }
   return starts;
+}
+
+/** Starts sit on the clock's 15-minute grid even if a window starts at 16:10 (PRD 16.1). */
+function alignUp(minute: number): number {
+  const step = AVAILABILITY_RULES.slotStepMin;
+  return Math.ceil(minute / step) * step;
 }
 
 function isDayFull(query: SlotQuery, date: LocalDate): boolean {
@@ -54,7 +60,7 @@ function isBookable(query: SlotQuery, start: Instant): boolean {
 
 function isInsideBookingWindow(now: Instant, start: Instant): boolean {
   const earliest = now + AVAILABILITY_RULES.minNoticeHours * HOUR_MS;
-  const latest = now + AVAILABILITY_RULES.horizonDays * 24 * HOUR_MS;
+  const latest = now + AVAILABILITY_RULES.horizonDays * DAY_MS;
   return start >= earliest && start <= latest;
 }
 

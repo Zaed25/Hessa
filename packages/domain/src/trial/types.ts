@@ -7,7 +7,10 @@ export type TrialStatus =
   | "confirmed"
   | "declined"
   | "counter_declined"
+  /** The teacher did not answer in time; counts against response time (PRD 16.3). */
   | "expired"
+  /** The family did not pick one of the offered times in time. */
+  | "counter_expired"
   | "time_taken"
   | "withdrawn";
 

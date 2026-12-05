@@ -36,9 +36,24 @@ describe("computeFreeSlots (PRD 16.2 example)", () => {
     expect(onDate(later, SAT)[0]).toBe("16:30");
   });
 
-  it("does not book past the 28-day horizon", () => {
-    const slots = computeFreeSlots(query());
-    expect(Math.max(...slots)).toBeLessThanOrEqual(at("2026-12-10", "09:00") + 28 * 86_400_000);
+  it("offers a start exactly 28 days ahead, and nothing after", () => {
+    const now = at("2026-12-12", "16:00");
+    const slots = computeFreeSlots(query({ teacherLessons: [], now }));
+    expect(slots).toContain(at("2027-01-09", "16:00"));
+    expect(slots).not.toContain(at("2027-01-09", "16:15"));
+  });
+
+  it("refuses a start 2h45 from now", () => {
+    expect(isSlotFree(query({ teacherLessons: [], now: at(SAT, "13:15") }), at(SAT, "16:00"))).toBe(false);
+  });
+
+  it("aligns starts to the clock when a window starts off the grid", () => {
+    const schedule = { ...query().schedule, windows: [{ weekday: 6 as const, startMin: 16 * 60 + 10, endMin: 18 * 60 }] };
+    expect(onDate(computeFreeSlots(query({ schedule, teacherLessons: [] })), SAT)[0]).toBe("16:15");
+  });
+
+  it("allows a lesson right after the child's other lesson", () => {
+    expect(isSlotFree(query({ teacherLessons: [], studentLessons: [lesson(SAT, "16:00", 60)] }), at(SAT, "17:00"))).toBe(true);
   });
 
   it("skips times blocked by an exception", () => {

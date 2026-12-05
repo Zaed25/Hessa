@@ -50,15 +50,18 @@ export function declineTrial(request: TrialRequest, input: { reason: DeclineReas
   return problem ? err(problem) : ok({ ...request, status: "declined", declineReason: input.reason });
 }
 
-/** The family can withdraw at any time while the request is open, even past the deadline. */
-export function withdrawTrial(request: TrialRequest): Outcome {
-  if (request.status !== "pending" && request.status !== "countered") return err("invalid_state");
-  return ok({ ...request, status: "withdrawn" });
+/**
+ * The family can withdraw while the request is open. Past the deadline it has already
+ * expired, so a teacher who never answered still counts as a miss.
+ */
+export function withdrawTrial(request: TrialRequest, now: Instant): Outcome {
+  const problem = guard(request, ["pending", "countered"], now);
+  return problem ? err(problem) : ok({ ...request, status: "withdrawn" });
 }
 
 /** Run on every read and by the nightly job: closes requests whose deadline has passed. */
 export function expireIfDue(request: TrialRequest, now: Instant): TrialRequest {
   const deadline = currentDeadline(request);
   if (deadline === undefined || now < deadline) return request;
-  return { ...request, status: "expired" };
+  return { ...request, status: request.status === "countered" ? "counter_expired" : "expired" };
 }

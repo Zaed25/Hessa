@@ -4,6 +4,7 @@ export * from "./time/damascus";
 export * from "./availability/rules";
 export * from "./availability/types";
 export * from "./availability/free-slots";
+export * from "./availability/validate";
 export * from "./lesson/types";
 export * from "./lesson/fees";
 export * from "./trial/types";

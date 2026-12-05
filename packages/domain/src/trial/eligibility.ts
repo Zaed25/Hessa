@@ -4,6 +4,10 @@ import { TRIAL_RULES, type TrialError, type TrialRequest } from "./types";
 const OPEN = new Set(["pending", "countered"]);
 
 /** Whether a request uses up the one trial per (child, teacher, subject) (PRD 16.3, 17.3). */
+/*
+ * "counter_declined" and "counter_expired" give the trial back: the family never had a
+ * lesson, and the teacher's times simply did not suit them.
+ */
 export function usesUpTrial(request: TrialRequest): boolean {
   if (OPEN.has(request.status)) return true;
   if (request.status !== "confirmed") return false;

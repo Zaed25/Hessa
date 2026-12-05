@@ -61,8 +61,23 @@ describe("trial lifecycle (PRD 16.3)", () => {
     expect(acceptTrial(trial({ status: "declined" }), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
   });
 
-  it("lets the family withdraw an open request, even late", () => {
-    expect(withdrawTrial(trial()).ok).toBe(true);
-    expect(withdrawTrial(trial({ status: "confirmed" }))).toEqual({ ok: false, error: "invalid_state" });
+  it("lets the family withdraw an open request before the deadline only", () => {
+    expect(withdrawTrial(trial(), BEFORE).ok).toBe(true);
+    expect(withdrawTrial(trial(), AFTER_DEADLINE)).toEqual({ ok: false, error: "deadline_passed" });
+    expect(withdrawTrial(trial({ status: "confirmed" }), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
+  });
+
+  it("tells a family miss apart from a teacher miss", () => {
+    const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [at("2026-12-14", "17:00")] });
+    expect(expireIfDue(countered, at("2026-12-13", "00:00")).status).toBe("counter_expired");
+  });
+
+  it("closes the family's choice exactly at their deadline", () => {
+    const option = at("2026-12-14", "17:00");
+    const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [option] });
+    const deadline = at("2026-12-13", "00:00");
+    expect(chooseCounterOption(countered, { option, now: deadline - 1 }).ok).toBe(true);
+    expect(chooseCounterOption(countered, { option, now: deadline })).toEqual({ ok: false, error: "deadline_passed" });
+    expect(declineCounter(countered, deadline)).toEqual({ ok: false, error: "deadline_passed" });
   });
 });

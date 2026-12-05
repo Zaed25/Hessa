@@ -11,7 +11,7 @@ describe("one trial per child, teacher and subject (acceptance 6, PRD 17.3)", ()
   });
 
   it("allows a new trial after a decline, expiry, time taken or withdrawal", () => {
-    for (const status of ["declined", "expired", "time_taken", "withdrawn", "counter_declined"] as const) {
+    for (const status of ["declined", "expired", "time_taken", "withdrawn", "counter_declined", "counter_expired"] as const) {
       expect(ask([trial({ status })]).ok).toBe(true);
     }
   });
