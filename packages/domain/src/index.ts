@@ -12,3 +12,6 @@ export * from "./trial/deadline";
 export * from "./trial/transitions";
 export * from "./trial/time-taken";
 export * from "./trial/eligibility";
+export * from "./search/rank";
+export * from "./search/match";
+export * from "./plan/limits";

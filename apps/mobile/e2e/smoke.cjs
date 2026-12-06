@@ -1,0 +1,106 @@
+// Round-1 journeys in a real browser against the web export.
+// Run: pnpm --filter @hessa/mobile export:web && node e2e/serve.cjs & BASE_URL=http://localhost:8099 node e2e/smoke.cjs
+// The mockup keeps data in memory, so each journey navigates by clicking, never by reloading.
+const { chromium } = require("playwright");
+const B = process.env.BASE_URL ?? "http://localhost:8099";
+const ok = (cond, msg) => {
+  if (!cond) throw new Error("FAIL: " + msg);
+  console.log("PASS:", msg);
+};
+
+// Tabs keep hidden screens mounted (and inert), so pick the demo button of the active screen.
+const openDemo = (p) => p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
+
+async function asTeacher(p) {
+  await openDemo(p);
+  await p.getByRole("button", { name: "أ. سامر (أستاذ رياضيات)" }).locator("visible=true").first().click();
+  await p.waitForTimeout(600);
+}
+
+async function asGuardian(p) {
+  await openDemo(p);
+  await p.getByRole("button", { name: "رنا (ولي أمر كريم وسلمى)" }).locator("visible=true").first().click();
+  await p.waitForTimeout(600);
+}
+
+async function advance(p, label) {
+  await openDemo(p);
+  await p.getByRole("button", { name: label }).locator("visible=true").first().click();
+  await p.goBack();
+  await p.waitForTimeout(400);
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  const started = Date.now();
+
+  // G4 → G5 → G6 → G7: Salma books a maths trial with Samer.
+  await p.goto(B + "/search");
+  await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("أقرب وقت: اليوم ٦:٤٥ م").count()) === 1, "search shows Samer's first free time (PRD 16.2 example)");
+  await p.getByRole("button", { name: "سامر الحلبي" }).click();
+  await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
+  await p.waitForTimeout(500);
+  ok((await p.getByRole("button", { name: "٦:٣٠ م" }).count()) === 0, "18:30 is not offered (inside the gap)");
+  // Tuesday, so it does not clash with Rami's Sunday request accepted later.
+  await p.getByRole("button", { name: "التلاتا ٨ كانون الأول" }).click();
+  await p.getByRole("button", { name: "٤:٠٠ م" }).click();
+  ok((await p.getByText("إذا لغيت قبل أقل من ٢٤ ساعة: ١٥٬٠٠٠ ل.س").count()) === 1, "late fee preview is half of 30,000");
+  await p.getByRole("button", { name: "ابعت الطلب" }).click();
+  await p.waitForTimeout(600);
+  ok((await p.getByText("بانتظار رد الأستاذ").count()) >= 1, "new request is pending in G7");
+  ok((await p.getByText("الأستاذ ما رد بالوقت").count()) === 1, "Wassim's unanswered request shows as expired");
+  const bookingSeconds = (Date.now() - started) / 1000;
+
+  // Same child, same teacher and subject: blocked.
+  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
+  await p.getByRole("button", { name: "سامر الحلبي" }).click();
+  await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("هالولد أخد حصة تجريبية مع هالأستاذ بهالمادة.").count()) === 1, "booking screen warns that the trial is used");
+  ok(await p.getByRole("button", { name: "ابعت الطلب" }).isDisabled(), "and sending is disabled");
+
+  // T3: Samer accepts Rami at Sunday 16:00; Dana (16:30) closes as time taken.
+  await asTeacher(p);
+  await p.getByRole("tab", { name: /الطلبات/ }).click();
+  await p.waitForTimeout(500);
+  await p.getByRole("button", { name: "قبول" }).first().click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("الوقت انحجز").count()) >= 1, "clashing request closes as time taken");
+
+  // Countered request: Samer offers times on Salma's request.
+  await p.getByRole("button", { name: "اقترح وقت تاني" }).first().click();
+  await p.getByRole("button", { name: "٧:٠٠ م" }).first().click();
+  await p.getByRole("button", { name: "ابعت الأوقات" }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("بانتظار الأهل يختاروا من الأوقات اللي اقترحتها").count()) === 1, "counter-offer sent");
+
+  // T2: record an unrecorded lesson → charge 60,000.
+  await p.getByRole("tab", { name: /يومي/ }).click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: "صارت" }).first().click();
+  await p.waitForTimeout(300);
+  ok((await p.getByText("انسجلت. انضاف ٦٠٬٠٠٠ ل.س عالدفتر.").count()) === 1, "recording a lesson adds its price to the ledger");
+
+  // G7: Salma picks one of the offered times.
+  await asGuardian(p);
+  await p.getByRole("tab", { name: /طلباتي/ }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("الأستاذ اقترح أوقات تانية").count()) >= 1, "family sees the counter-offer");
+
+  // Clock: 12 hours later Reem's counter-offer to Salma has expired on the family side.
+  await advance(p, "+ ١٢ ساعة");
+  ok((await p.getByText("ما اخترت وقت بالوقت").count()) >= 1, "family deadline expiry after 12h");
+
+  ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
+  console.log(`booking journey took ${bookingSeconds.toFixed(1)}s in automation (the 60s target is for real parents)`);
+  await browser.close();
+})().catch((e) => {
+  console.error(e.message);
+  process.exit(1);
+});

@@ -1,0 +1,57 @@
+import { createContext, useContext, useEffect, useEffectEvent, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createMemoryRepositories } from "./memory";
+import type { Repositories } from "./repositories";
+
+const created = createMemoryRepositories();
+const RepositoriesContext = createContext(created);
+
+export function RepositoriesProvider({ children }: { children: ReactNode }) {
+  return <RepositoriesContext.Provider value={created}>{children}</RepositoriesContext.Provider>;
+}
+
+export function useRepos(): Repositories {
+  return useContext(RepositoriesContext).repos;
+}
+
+/** Bumps whenever data changes, so screens reload after any write or clock move. */
+function useDataVersion(): number {
+  const { store } = useContext(RepositoriesContext);
+  return useSyncExternalStore(store.subscribe, store.getVersion, store.getVersion);
+}
+
+export interface QueryState<T> {
+  data: T | undefined;
+  error: unknown;
+  loading: boolean;
+}
+
+/**
+ * Loads data through the repositories. `key` identifies the inputs: when it changes, or
+ * when any data changes, the query runs again.
+ */
+export function useQuery<T>(key: string, load: (repos: Repositories) => Promise<T>): QueryState<T> {
+  const repos = useRepos();
+  const version = useDataVersion();
+  const [state, setState] = useState<QueryState<T>>({ data: undefined, error: undefined, loading: true });
+  const run = useEffectEvent(() => load(repos));
+
+  useEffect(() => {
+    let alive = true;
+    run().then(
+      (data) => alive && setState({ data, error: undefined, loading: false }),
+      (error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [key, version]);
+
+  return state;
+}
+
+/** The demo clock and session, read synchronously for rendering. */
+export function useDemo() {
+  const repos = useRepos();
+  useDataVersion();
+  return { now: repos.demo.now(), session: repos.demo.session(), demo: repos.demo };
+}

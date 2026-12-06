@@ -39,6 +39,12 @@ export default tseslint.config(
     rules: { "no-restricted-imports": ["error", { patterns: ["@/*", "@hessa/mobile", "**/apps/**"] }] },
   },
   {
+    // Browser journeys and their static server run by plain Node against the web build.
+    files: ["apps/mobile/e2e/**/*.cjs"],
+    languageOptions: { sourceType: "commonjs", globals: { ...globals.node, ...globals.browser } },
+    rules: { "@typescript-eslint/no-require-imports": "off", "no-console": "off", "max-lines-per-function": "off" },
+  },
+  {
     files: ["**/*.test.ts"],
     rules: { "max-lines-per-function": "off" },
   },

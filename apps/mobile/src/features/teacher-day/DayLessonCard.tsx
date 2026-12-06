@@ -1,0 +1,64 @@
+import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
+import type { Lesson } from "../../data/types";
+import { ar, errorText } from "../../i18n/ar";
+import { fill, formatDayLabel, formatMoney, formatTime } from "../../lib/format";
+import type { useRecordLesson } from "./useTeacherDay";
+
+type Recorder = ReturnType<typeof useRecordLesson>;
+
+interface Props {
+  lesson: Lesson;
+  studentName: string;
+  subjectName: string;
+  place: string;
+  now: number;
+  showDay?: boolean;
+  recorder: Recorder;
+}
+
+function statusLabel(lesson: Lesson, now: number): string {
+  if (lesson.status === "scheduled" && lesson.end <= now) return ar.day.awaitingOne;
+  return ar.day.status[lesson.status];
+}
+
+export function DayLessonCard({ lesson, studentName, subjectName, place, now, showDay = false, recorder }: Props) {
+  const open = lesson.status === "scheduled";
+
+  return (
+    <Card style={{ opacity: open ? 1 : 0.75 }}>
+      <Row style={{ justifyContent: "space-between" }}>
+        <Text variant="heading">{`${formatTime(lesson.start)} – ${formatTime(lesson.end)}`}</Text>
+        <Row>
+          {lesson.isTrial ? <Badge tone="brand" label={ar.day.trial} /> : null}
+          <Badge tone={open && lesson.start <= now ? "warning" : "neutral"} label={statusLabel(lesson, now)} />
+        </Row>
+      </Row>
+      {showDay ? <Text variant="caption" color={colors.warning}>{formatDayLabel(lesson.start, now)}</Text> : null}
+      <Text variant="label">{`${studentName} · ${subjectName}`}</Text>
+      <Text variant="caption" color={colors.muted}>{place}</Text>
+      {open ? <RecordActions lesson={lesson} now={now} recorder={recorder} /> : null}
+      <RecordNotice lessonId={lesson.id} recorder={recorder} />
+    </Card>
+  );
+}
+
+/** Before the start a teacher can only apologise; after it, record what happened (PRD H-T5). */
+function RecordActions({ lesson, now, recorder }: { lesson: Lesson; now: number; recorder: Recorder }) {
+  const record = (status: Lesson["status"]) => () => recorder.record(lesson.id, status);
+  if (lesson.start > now) return <Button kind="ghost" label={ar.day.apologize} onPress={record("teacher_cancelled")} />;
+  return (
+    <Row wrap>
+      <Button label={ar.day.done} onPress={record("done")} style={{ flexGrow: 1 }} />
+      <Button kind="secondary" label={ar.day.absent} onPress={record("student_absent")} />
+      <Button kind="danger" label={ar.day.apologize} onPress={record("teacher_cancelled")} />
+    </Row>
+  );
+}
+
+function RecordNotice({ lessonId, recorder }: { lessonId: string; recorder: Recorder }) {
+  const notice = recorder.notice?.lessonId === lessonId ? recorder.notice : undefined;
+  if (!notice) return null;
+  if (notice.error) return <Banner tone="danger" text={errorText(notice.error)} />;
+  const text = notice.amount ? fill(ar.day.recorded, { amount: formatMoney(notice.amount) }) : ar.day.recordedNoCharge;
+  return <Banner tone="success" text={text} />;
+}
