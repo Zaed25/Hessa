@@ -1,6 +1,7 @@
 import {
   acceptTrial,
   applyTimeTaken,
+  canBookOffering,
   canRequestTrial,
   chooseCounterOption,
   counterTrial,
@@ -74,7 +75,11 @@ export function trialRepo(store: MemoryStore): TrialRepository {
     forTeacher: async (teacherId) => all().filter((t) => t.teacherId === teacherId).sort((a, b) => a.sentAt - b.sentAt),
     send: async (input) => {
       const offering = store.state.offerings.find((o) => o.id === input.offeringId);
-      if (!offering) return err("not_found");
+      const teacher = store.state.teachers.find((t) => t.id === offering?.teacherId);
+      const child = store.state.students.find((s) => s.id === input.studentId);
+      if (!offering || !teacher || !child) return err("not_found");
+      const bookable = canBookOffering({ offering, teacher, child, guardianId: input.guardianId, mode: input.mode });
+      if (!bookable.ok) return bookable;
       const studentRequests = all().filter((t) => t.studentId === input.studentId);
       const allowed = canRequestTrial({ studentRequests, teacherId: offering.teacherId, subjectId: offering.subjectId });
       if (!allowed.ok) return allowed;

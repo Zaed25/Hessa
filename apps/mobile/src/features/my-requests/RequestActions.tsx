@@ -40,7 +40,7 @@ function CounterChoice({ request, action, busy }: Props & { busy: boolean }) {
       <Text variant="label">{ar.requests.pickOne}</Text>
       <Row wrap>
         {request.counterOptions.map((option) => (
-          <Chip key={option} label={formatDateTime(option)} onPress={() => action.run(request.id, (t) => t.choose({ id: request.id, option }))} />
+          <Chip key={option} label={formatDateTime(option)} onPress={() => !busy && action.run(request.id, (t) => t.choose({ id: request.id, option }))} />
         ))}
       </Row>
       <Button kind="ghost" label={ar.requests.noneFit} disabled={busy} onPress={() => action.run(request.id, (t) => t.declineCounter(request.id))} />

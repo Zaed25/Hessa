@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
 import type { Named, Student, TrialRequestRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
-import { fill, formatDateTime, formatDuration, formatRemaining, formatTime } from "../../lib/format";
+import { fill, formatDateTime, formatDuration, formatQuote, formatRemaining, formatTime } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import type { useRequestAction } from "../my-requests/useMyRequests";
 import { CounterPanel } from "./CounterPanel";
@@ -61,7 +61,7 @@ function RequestDetails({ request, child, catalog, now }: Omit<Props, "action">)
       <Text variant="label">{`${formatDateTime(request.proposedStart)} · ${formatDuration(request.durationMin)}`}</Text>
       <Text color={colors.muted}>{`${ar.modes[request.mode]} · ${area}`}</Text>
       {child?.notes ? <Text variant="caption" color={colors.muted}>{child.notes}</Text> : null}
-      {request.message ? <Banner tone="neutral" text={`«${request.message}»`} /> : null}
+      {request.message ? <Banner tone="neutral" text={formatQuote(request.message)} /> : null}
       <ReplyStatus request={request} now={now} />
     </>
   );

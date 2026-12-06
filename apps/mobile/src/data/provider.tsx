@@ -32,20 +32,22 @@ export interface QueryState<T> {
 export function useQuery<T>(key: string, load: (repos: Repositories) => Promise<T>): QueryState<T> {
   const repos = useRepos();
   const version = useDataVersion();
-  const [state, setState] = useState<QueryState<T>>({ data: undefined, error: undefined, loading: true });
+  const [state, setState] = useState<QueryState<T> & { key?: string }>({ data: undefined, error: undefined, loading: true });
   const run = useEffectEvent(() => load(repos));
 
   useEffect(() => {
     let alive = true;
     run().then(
-      (data) => alive && setState({ data, error: undefined, loading: false }),
-      (error: unknown) => alive && setState((s) => ({ ...s, error, loading: false })),
+      (data) => alive && setState({ key, data, error: undefined, loading: false }),
+      (error: unknown) => alive && setState({ key, data: undefined, error, loading: false }),
     );
     return () => {
       alive = false;
     };
   }, [key, version]);
 
+  // Results for other inputs (e.g. the previous child) are never shown as if they were current.
+  if (state.key !== key) return { data: undefined, error: undefined, loading: true };
   return state;
 }
 

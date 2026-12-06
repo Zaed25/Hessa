@@ -46,6 +46,7 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
   await p.waitForTimeout(500);
   ok((await p.getByRole("button", { name: "٦:٣٠ م" }).count()) === 0, "18:30 is not offered (inside the gap)");
+  ok((await p.getByText("وين الحصة؟").count()) === 1, "a teacher with two places asks where the lesson is");
   // Tuesday, so it does not clash with Rami's Sunday request accepted later.
   await p.getByRole("button", { name: "التلاتا ٨ كانون الأول" }).click();
   await p.getByRole("button", { name: "٤:٠٠ م" }).click();

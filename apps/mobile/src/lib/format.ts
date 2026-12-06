@@ -1,16 +1,18 @@
-import { toLocal, type Instant, type LocalDate } from "@hessa/domain";
+import { DAY_MS, toLocal, type Instant, type LocalDate } from "@hessa/domain";
+import { ar } from "../i18n/ar";
 
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 const toArabicDigits = (text: string) => text.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]!);
+const t = ar.format;
 
-const WEEKDAYS = ["الأحد", "الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت"];
-// Levantine month names, as families say them.
-const MONTHS = ["كانون التاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين التاني", "كانون الأول"];
+/** Replaces {name} placeholders in translation strings. */
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+}
 
 /** Hand-rolled instead of Intl: Hermes on older Android ships without Arabic locale data. */
 export function formatNumber(value: number): string {
-  const grouped = Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "٬");
-  return toArabicDigits(grouped);
+  return toArabicDigits(Math.round(value).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "٬"));
 }
 
 export function formatDecimal(value: number, digits = 1): string {
@@ -18,65 +20,57 @@ export function formatDecimal(value: number, digits = 1): string {
 }
 
 export function formatMoney(value: number): string {
-  return `${formatNumber(value)} ل.س`;
+  return fill(t.currency, { amount: formatNumber(value) });
 }
 
 export function formatTime(instant: Instant): string {
   const { minuteOfDay } = toLocal(instant);
   const hours24 = Math.floor(minuteOfDay / 60);
-  const minutes = minuteOfDay % 60;
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
-  const period = hours24 < 12 ? "ص" : "م";
-  return toArabicDigits(`${hours12}:${String(minutes).padStart(2, "0")}`) + ` ${period}`;
+  const clock = toArabicDigits(`${hours12}:${String(minuteOfDay % 60).padStart(2, "0")}`);
+  return `${clock} ${hours24 < 12 ? t.am : t.pm}`;
 }
 
 export function formatDayName(instant: Instant): string {
-  return WEEKDAYS[toLocal(instant).weekday]!;
+  return t.weekdays[toLocal(instant).weekday]!;
 }
 
 export function formatDate(date: LocalDate): string {
   const [, month, day] = date.split("-").map(Number);
-  return `${toArabicDigits(String(day))} ${MONTHS[(month ?? 1) - 1]}`;
+  return `${toArabicDigits(String(day))} ${t.months[(month ?? 1) - 1]}`;
 }
 
-/** "السبت ١٢ كانون الأول، ٥:٠٠ م" */
 export function formatDateTime(instant: Instant): string {
-  return `${formatDayName(instant)} ${formatDate(toLocal(instant).date)}، ${formatTime(instant)}`;
+  return fill(t.dateTime, { day: formatDayName(instant), date: formatDate(toLocal(instant).date), time: formatTime(instant) });
 }
 
 /** Relative day label used on chips: today, tomorrow, or the weekday and date. */
 export function formatDayLabel(instant: Instant, now: Instant): string {
   const day = toLocal(instant).date;
-  const today = toLocal(now).date;
-  const tomorrow = toLocal(now + 86_400_000).date;
-  if (day === today) return "اليوم";
-  if (day === tomorrow) return "بكرا";
+  if (day === toLocal(now).date) return t.today;
+  if (day === toLocal(now + DAY_MS).date) return t.tomorrow;
   return `${formatDayName(instant)} ${formatDate(day)}`;
 }
 
 export function formatDuration(minutes: number): string {
-  const named: Record<number, string> = { 60: "ساعة", 90: "ساعة ونص", 120: "ساعتين" };
-  return named[minutes] ?? `${toArabicDigits(String(minutes))} دقيقة`;
+  return t.namedDurations[minutes] ?? fill(t.minutes, { n: toArabicDigits(String(minutes)) });
 }
 
-/** "بعد ٣ ساعات و١٥ دقيقة" style countdown, rounded down to minutes. */
+/** Countdown rounded down to minutes. */
 export function formatRemaining(ms: number): string {
   const totalMin = Math.max(0, Math.floor(ms / 60_000));
-  const hours = Math.floor(totalMin / 60);
-  const minutes = totalMin % 60;
-  if (hours === 0) return `${toArabicDigits(String(minutes))} دقيقة`;
-  if (minutes === 0) return `${toArabicDigits(String(hours))} ساعة`;
-  return `${toArabicDigits(String(hours))} ساعة و${toArabicDigits(String(minutes))} دقيقة`;
+  const h = toArabicDigits(String(Math.floor(totalMin / 60)));
+  const m = toArabicDigits(String(totalMin % 60));
+  if (totalMin < 60) return fill(t.minutes, { n: m });
+  return totalMin % 60 === 0 ? fill(t.hours, { n: h }) : fill(t.hoursMinutes, { h, m });
 }
 
-/** Years with Levantine counting: سنة, سنتين, ٣–١٠ سنين, ١١+ سنة. */
+/** Levantine counting: سنة, سنتين, ٣–١٠ سنين, ١١+ سنة. */
 export function formatYears(n: number): string {
-  if (n === 1) return "سنة";
-  if (n === 2) return "سنتين";
-  return `${formatNumber(n)} ${n <= 10 ? "سنين" : "سنة"}`;
+  if (n === 1) return t.oneYear;
+  if (n === 2) return t.twoYears;
+  return fill(n <= 10 ? t.fewYears : t.manyYears, { n: formatNumber(n) });
 }
 
-/** Replaces {name} placeholders in translation strings. */
-export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
-}
+export const formatList = (items: string[]): string => items.join(t.listSeparator);
+export const formatQuote = (text: string): string => fill(t.quoted, { text });

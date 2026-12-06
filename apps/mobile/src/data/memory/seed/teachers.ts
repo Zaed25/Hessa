@@ -43,7 +43,7 @@ export const teachers: Teacher[] = [
 ];
 
 export const offerings: Offering[] = [
-  { id: "o-samer-math", teacherId: "t-samer", subjectId: "math", gradeIds: ["bac-sci"], modes: ["student_home"], price: 60_000, durationMin: 90, trialPrice: 30_000, trialDurationMin: 60 },
+  { id: "o-samer-math", teacherId: "t-samer", subjectId: "math", gradeIds: ["bac-sci"], modes: ["student_home", "online"], price: 60_000, durationMin: 90, trialPrice: 30_000, trialDurationMin: 60 },
   { id: "o-reem-physics", teacherId: "t-reem", subjectId: "physics", gradeIds: ["g9", "bac-sci"], modes: ["teacher_home"], price: 45_000, durationMin: 60, trialPrice: 20_000, trialDurationMin: 60 },
   { id: "o-basel-english", teacherId: "t-basel", subjectId: "english", gradeIds: ["g9"], modes: ["online"], price: 35_000, durationMin: 60, trialPrice: 0, trialDurationMin: 45 },
   { id: "o-lama-math", teacherId: "t-lama", subjectId: "math", gradeIds: ["g9"], modes: ["student_home"], price: 40_000, durationMin: 60, trialPrice: 20_000, trialDurationMin: 60 },

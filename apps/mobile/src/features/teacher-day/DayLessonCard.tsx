@@ -1,3 +1,4 @@
+import { canRecord } from "@hessa/domain";
 import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
 import type { Lesson } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
@@ -45,12 +46,14 @@ export function DayLessonCard({ lesson, studentName, subjectName, place, now, sh
 /** Before the start a teacher can only apologise; after it, record what happened (PRD H-T5). */
 function RecordActions({ lesson, now, recorder }: { lesson: Lesson; now: number; recorder: Recorder }) {
   const record = (status: Lesson["status"]) => () => recorder.record(lesson.id, status);
-  if (lesson.start > now) return <Button kind="ghost" label={ar.day.apologize} onPress={record("teacher_cancelled")} />;
+  const busy = recorder.busyId === lesson.id;
+  const started = canRecord({ lesson, status: "done", now }).ok;
+  if (!started) return <Button kind="ghost" label={ar.day.apologize} disabled={busy} onPress={record("teacher_cancelled")} />;
   return (
     <Row wrap>
-      <Button label={ar.day.done} onPress={record("done")} style={{ flexGrow: 1 }} />
-      <Button kind="secondary" label={ar.day.absent} onPress={record("student_absent")} />
-      <Button kind="danger" label={ar.day.apologize} onPress={record("teacher_cancelled")} />
+      <Button label={ar.day.done} loading={busy} onPress={record("done")} style={{ flexGrow: 1 }} />
+      <Button kind="secondary" label={ar.day.absent} disabled={busy} onPress={record("student_absent")} />
+      <Button kind="danger" label={ar.day.apologize} disabled={busy} onPress={record("teacher_cancelled")} />
     </Row>
   );
 }

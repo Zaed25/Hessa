@@ -1,4 +1,4 @@
-import type { DeclineReason, Instant, Result, TrialError } from "@hessa/domain";
+import type { BookingError, DeclineReason, Instant, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Lesson, Mode, Named, Offering, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -33,10 +33,12 @@ export interface LessonRepository {
   byStudent(studentId: string): Promise<Lesson[]>;
   /** Distinct students with upcoming plan lessons in the booking horizon. */
   activePlanStudents(teacherId: string): Promise<number>;
-  record(input: { lessonId: string; status: Lesson["status"] }): Promise<Result<Charge, "not_found" | "not_started">>;
+  record(input: { lessonId: string; status: Lesson["status"] }): Promise<Result<Charge, "not_found" | RecordError>>;
 }
 
 export type SendTrialInput = {
+  /** The family sending it: the mockup's stand-in for the signed-in user on the server. */
+  guardianId: string;
   studentId: string;
   offeringId: string;
   mode: Mode;
@@ -44,7 +46,7 @@ export type SendTrialInput = {
   message?: string;
 };
 
-export type TrialActionError = TrialError | "not_found" | "slot_unavailable";
+export type TrialActionError = TrialError | BookingError | "not_found" | "slot_unavailable";
 
 export interface TrialRepository {
   forStudents(studentIds: string[]): Promise<TrialRequestRecord[]>;

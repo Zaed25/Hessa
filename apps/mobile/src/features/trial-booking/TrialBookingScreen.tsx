@@ -12,6 +12,7 @@ import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { SlotPicker } from "../shared/SlotPicker";
 import { BookingSummary } from "./BookingSummary";
+import { PlacePicker } from "./PlacePicker";
 import { useBookingData, useSendTrial } from "./useTrialBooking";
 
 export function TrialBookingScreen({ teacherId, childId }: { teacherId: string; childId?: string }) {
@@ -20,16 +21,18 @@ export function TrialBookingScreen({ teacherId, childId }: { teacherId: string; 
   const data = useBookingData({ teacherId, guardianId: session.userId, childId: pickedChild });
   const [start, setStart] = useState<Instant>();
   const [message, setMessage] = useState("");
+  const [pickedMode, setPickedMode] = useState<Mode>();
   const { send, sending, error } = useSendTrial();
 
   return (
     <QueryGate query={data}>
-      {({ teacher, offering, children, child, slots, blockedBy }) => {
-        if (!teacher || !offering || !child) return <Banner tone="danger" text={ar.teacher.notFound} />;
-        const mode: Mode = offering.modes[0]!;
+      {(booking) => {
+        if (!booking) return <Banner tone="danger" text={ar.teacher.notFound} />;
+        const { teacher, offering, modes, children, child, slots, blockedBy } = booking;
+        const mode: Mode = pickedMode && modes.includes(pickedMode) ? pickedMode : modes[0]!;
         const submit = async () => {
           if (start === undefined) return;
-          const sent = await send({ studentId: child.id, offering, mode, start, message });
+          const sent = await send({ guardianId: session.userId, studentId: child.id, offering, mode, start, message });
           if (sent) router.replace("/requests");
         };
         return (
@@ -42,12 +45,14 @@ export function TrialBookingScreen({ teacherId, childId }: { teacherId: string; 
                 ))}
               </Row>
             </Section>
+            <PlacePicker modes={modes} mode={mode} onPick={setPickedMode} />
             {blockedBy ? <Banner tone="warning" text={errorText(blockedBy)} /> : null}
             <SlotPicker slots={slots} now={now} selected={start === undefined ? [] : [start]} onToggle={setStart} />
             <Section title={ar.booking.message}>
               <TextInput
                 value={message}
                 onChangeText={setMessage}
+                accessibilityLabel={ar.booking.message}
                 placeholder={ar.booking.messageHint}
                 placeholderTextColor={colors.muted}
                 multiline

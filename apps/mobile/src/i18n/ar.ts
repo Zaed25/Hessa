@@ -1,5 +1,26 @@
 /** Every user-facing string, in plain Levantine Arabic. Placeholders use {name}. */
 export const ar = {
+  format: {
+    weekdays: ["الأحد", "الاتنين", "التلاتا", "الأربعا", "الخميس", "الجمعة", "السبت"],
+    // Levantine month names, as families say them.
+    months: ["كانون التاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين التاني", "كانون الأول"],
+    currency: "{amount} ل.س",
+    am: "ص",
+    pm: "م",
+    today: "اليوم",
+    tomorrow: "بكرا",
+    dateTime: "{day} {date}، {time}",
+    namedDurations: { 60: "ساعة", 90: "ساعة ونص", 120: "ساعتين" } as Record<number, string>,
+    minutes: "{n} دقيقة",
+    hours: "{n} ساعة",
+    hoursMinutes: "{h} ساعة و{m} دقيقة",
+    oneYear: "سنة",
+    twoYears: "سنتين",
+    fewYears: "{n} سنين",
+    manyYears: "{n} سنة",
+    listSeparator: "، ",
+    quoted: "«{text}»",
+  },
   common: {
     loading: "عم نحمّل…",
     loadError: "صار خطأ بالتحميل. جرّب كمان مرة.",
@@ -44,6 +65,7 @@ export const ar = {
     title: "حصة تجريبية مع {name}",
     child: "لمين الحصة؟",
     day: "أي يوم؟",
+    place: "وين الحصة؟",
     time: "أي ساعة؟",
     noTimes: "ما في أوقات فاضية بهاليوم",
     message: "رسالة للأستاذ (اختياري)",
@@ -122,6 +144,10 @@ export const ar = {
     not_found: "ما لقينا الطلب.",
     slot_unavailable: "هالوقت ما عاد فاضي. اختار وقت تاني.",
     not_started: "الحصة لسا ما بلّشت.",
+    already_recorded: "هالحصة انسجلت قبل.",
+    not_your_child: "هالولد مش مسجّل بحسابك.",
+    offering_mismatch: "هالأستاذ ما بيدرّس هالصف.",
+    mode_not_allowed: "هالمكان مش متاح لهالولد مع هالأستاذ.",
   },
   demo: {
     title: "لوحة التجريب",

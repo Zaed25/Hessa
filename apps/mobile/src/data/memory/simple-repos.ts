@@ -1,4 +1,4 @@
-import { AVAILABILITY_RULES, chargeFor, computeFreeSlots, DAY_MS, err, MINUTE_MS, ok } from "@hessa/domain";
+import { AVAILABILITY_RULES, canRecord, chargeFor, computeFreeSlots, countActivePlanStudents, err, MINUTE_MS, ok } from "@hessa/domain";
 import type {
   AvailabilityRepository,
   CatalogRepository,
@@ -47,19 +47,17 @@ export function lessonRepo(store: MemoryStore): LessonRepository {
   return {
     byTeacher: async (teacherId) => sorted(store.state.lessons.filter((l) => l.teacherId === teacherId)),
     byStudent: async (studentId) => sorted(store.state.lessons.filter((l) => l.studentId === studentId)),
-    activePlanStudents: async (teacherId) => {
-      const { now } = store.state;
-      const horizon = now + AVAILABILITY_RULES.horizonDays * DAY_MS;
-      const upcoming = store.state.lessons.filter(
-        (l) => l.teacherId === teacherId && l.fromPlan && l.status === "scheduled" && l.start >= now && l.start <= horizon,
-      );
-      return new Set(upcoming.map((l) => l.studentId)).size;
-    },
+    activePlanStudents: async (teacherId) =>
+      countActivePlanStudents({
+        lessons: store.state.lessons.filter((l) => l.teacherId === teacherId),
+        now: store.state.now,
+        horizonDays: AVAILABILITY_RULES.horizonDays,
+      }),
     record: async ({ lessonId, status }) => {
       const lesson = store.state.lessons.find((l) => l.id === lessonId);
       if (!lesson) return err("not_found");
-      // Outcomes other than a teacher apology can only be recorded once the lesson has started.
-      if (status !== "teacher_cancelled" && lesson.start > store.state.now) return err("not_started");
+      const allowed = canRecord({ lesson, status, now: store.state.now });
+      if (!allowed.ok) return allowed;
       const teacher = store.state.teachers.find((t) => t.id === lesson.teacherId);
       const amount = chargeFor({ status, price: lesson.price, policy: teacher?.policy ?? "half" });
       store.update((s) => ({ ...s, lessons: s.lessons.map((l) => (l.id === lessonId ? { ...l, status } : l)) }));
