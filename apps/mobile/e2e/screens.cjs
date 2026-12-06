@@ -1,4 +1,4 @@
-// Captures round-1 screens at phone and desktop width. Usage: OUT=dir node e2e/screens.cjs
+// Captures mockup screens at phone and desktop width. Usage: OUT=dir node e2e/screens.cjs
 // Teacher screens are reached through the demo panel, because a reload resets the mockup data.
 const { chromium } = require("playwright");
 const B = process.env.BASE_URL ?? "http://localhost:8099";
@@ -9,6 +9,8 @@ const guardianPages = [
   ["G5-teacher", "/teacher/t-samer?childId=s-salma"],
   ["G6-book", "/book/t-samer?childId=s-salma"],
   ["G7-requests", "/requests"],
+  ["G8-schedule", "/schedule"],
+  ["G10-plans", "/plans"],
 ];
 
 const openDemo = (p) => p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
@@ -34,6 +36,11 @@ async function shoot(page, name, label) {
     await shoot(page, "T2-day", label);
     await page.getByRole("tab", { name: /الطلبات/ }).click();
     await shoot(page, "T3-inbox", label);
+    await page.getByRole("tab", { name: /الخطط/ }).click();
+    await shoot(page, "T7-plans", label);
+    await page.getByRole("button", { name: "ابعت عرض خطة" }).first().click();
+    await page.getByRole("button", { name: "السبت", exact: true }).click();
+    await shoot(page, "T7-offer-conflict", label);
     await page.close();
   }
   await browser.close();

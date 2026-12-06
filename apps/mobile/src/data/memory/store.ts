@@ -1,5 +1,7 @@
 import type { Instant } from "@hessa/domain";
-import type { Lesson, Named, Offering, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import type { Lesson, Named, Offering, PlanRecord, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import { syncPlans } from "./plan-sync";
+import { seedPlans } from "./seed/plans";
 import { seedLessons, seedTrials, DEMO_NOW } from "./seed/activity";
 import { areas, grades, subjects } from "./seed/catalog";
 import { students } from "./seed/families";
@@ -16,18 +18,21 @@ export interface State {
   students: Student[];
   lessons: Lesson[];
   trials: TrialRequestRecord[];
+  plans: PlanRecord[];
   nextId: number;
 }
 
 function initialState(): State {
-  return {
+  const seeded: State = {
     now: DEMO_NOW,
     session: { role: "guardian", userId: "g-rana" },
     subjects, grades, areas, teachers, offerings, students,
     lessons: seedLessons(),
     trials: seedTrials(),
+    plans: seedPlans(),
     nextId: 1,
   };
+  return syncPlans(seeded, true);
 }
 
 type Listener = () => void;

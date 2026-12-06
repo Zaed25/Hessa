@@ -1,5 +1,5 @@
-import type { BookingError, DeclineReason, Instant, RecordError, Result, TrialError } from "@hessa/domain";
-import type { Charge, Lesson, Mode, Named, Offering, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { BookingError, DeclineReason, Instant, LocalDate, Occurrence, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Charge, Lesson, Mode, Named, Offering, PlanRecord, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -60,6 +60,35 @@ export interface TrialRepository {
   withdraw(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
 }
 
+export interface PlanDraft {
+  teacherId: string;
+  studentId: string;
+  offeringId: string;
+  mode: Mode;
+  slots: PlanSlot[];
+  price: number;
+  startsOn: LocalDate;
+}
+
+export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "change_pending" | "no_change";
+
+export interface PlanRepository {
+  forTeacher(teacherId: string): Promise<PlanRecord[]>;
+  forStudents(studentIds: string[]): Promise<PlanRecord[]>;
+  get(id: string): Promise<PlanRecord | undefined>;
+  /** First four weeks of a draft, split into lessons that fit and lessons that clash. */
+  preview(draft: PlanDraft): Promise<{ ok: Occurrence[]; conflicts: Occurrence[] }>;
+  offer(draft: PlanDraft): Promise<Result<PlanRecord, PlanActionError>>;
+  accept(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+  decline(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+  proposePrice(input: { id: string; price: number; effectiveFrom: LocalDate }): Promise<Result<PlanRecord, PlanActionError>>;
+  /** How many booked lessons a pending price change would touch. */
+  previewPrice(id: string): Promise<{ count: number; first?: Instant; oldPrice?: number }>;
+  answerPrice(input: { id: string; accept: boolean }): Promise<Result<PlanRecord, PlanActionError>>;
+  pause(input: { id: string; from: LocalDate; to: LocalDate }): Promise<Result<PlanRecord, PlanActionError>>;
+  end(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+}
+
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
   session(): Session;
@@ -76,5 +105,6 @@ export interface Repositories {
   students: StudentRepository;
   lessons: LessonRepository;
   trials: TrialRepository;
+  plans: PlanRepository;
   demo: DemoRepository;
 }

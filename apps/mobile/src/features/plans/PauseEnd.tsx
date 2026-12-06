@@ -1,0 +1,48 @@
+import { addDays, toLocal } from "@hessa/domain";
+import { useState } from "react";
+import { Button, Card, Chip, Row, Text } from "@hessa/ui";
+import type { PlanRecord } from "../../data/types";
+import { ar } from "../../i18n/ar";
+import type { PlanAction } from "./usePlans";
+
+const PAUSE_DAYS = [7, 14, 30] as const;
+
+/** Either side can pause or end a running plan (PRD 16.4, 17.3); ending asks once more. */
+export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number; action: PlanAction }) {
+  const [panel, setPanel] = useState<"pause" | "end">();
+  const tomorrow = addDays(toLocal(now).date, 1);
+  const busy = action.busyId === plan.id;
+  if (plan.status !== "active" && plan.status !== "paused") return null;
+
+  if (panel === "pause") {
+    return (
+      <Card>
+        <Text variant="label">{ar.plans.pauseFor}</Text>
+        <Row wrap>
+          {PAUSE_DAYS.map((days) => (
+            <Chip key={days} label={ar.plans.pauseOptions[days]}
+              onPress={() => !busy && action.run(plan.id, (p) => p.pause({ id: plan.id, from: tomorrow, to: addDays(tomorrow, days - 1) })).then(() => setPanel(undefined))} />
+          ))}
+        </Row>
+        <Button kind="ghost" label={ar.common.cancel} onPress={() => setPanel(undefined)} />
+      </Card>
+    );
+  }
+  if (panel === "end") {
+    return (
+      <Card>
+        <Text>{ar.plans.endConfirm}</Text>
+        <Row>
+          <Button kind="danger" label={ar.plans.endYes} loading={busy} onPress={() => action.run(plan.id, (p) => p.end(plan.id))} style={{ flexGrow: 1 }} />
+          <Button kind="ghost" label={ar.common.cancel} onPress={() => setPanel(undefined)} />
+        </Row>
+      </Card>
+    );
+  }
+  return (
+    <Row wrap>
+      {plan.status === "active" ? <Button kind="secondary" label={ar.plans.pause} onPress={() => setPanel("pause")} /> : null}
+      <Button kind="danger" label={ar.plans.end} onPress={() => setPanel("end")} />
+    </Row>
+  );
+}

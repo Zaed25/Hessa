@@ -24,6 +24,9 @@ export const colors = {
   dangerSoft: "#fde8e6",
 } as const;
 
+/** One colour per child in shared views (schedule); all pass AA as text on surface. */
+export const childColors = ["#2a40c4", "#a3420f", "#2f7a47", "#7a2fa0"] as const;
+
 export const fonts = {
   regular: "IBMPlexSansArabic_400Regular",
   bold: "IBMPlexSansArabic_700Bold",

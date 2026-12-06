@@ -38,7 +38,7 @@
     "export:web": "expo export -p web",
     "e2e:serve": "node e2e/serve.cjs",
     "e2e": "node e2e/smoke.cjs",
-    "screens": "OUT=../../docs/screens/round-1 node e2e/screens.cjs"
+    "screens": "node e2e/screens.cjs"
   },
   "private": true
 }

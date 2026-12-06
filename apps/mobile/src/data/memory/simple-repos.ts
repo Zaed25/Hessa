@@ -7,6 +7,7 @@ import type {
   StudentRepository,
   TeacherRepository,
 } from "../repositories";
+import { syncPlans } from "./plan-sync";
 import { slotQuery } from "./slot-query";
 import type { MemoryStore } from "./store";
 
@@ -71,7 +72,7 @@ export function demoRepo(store: MemoryStore): DemoRepository {
     session: () => store.state.session,
     setSession: (session) => store.update((s) => ({ ...s, session })),
     now: () => store.state.now,
-    advance: (minutes) => store.update((s) => ({ ...s, now: s.now + minutes * MINUTE_MS })),
+    advance: (minutes) => store.update((s) => syncPlans({ ...s, now: s.now + minutes * MINUTE_MS })),
     reset: () => store.reset(),
   };
 }

@@ -24,7 +24,11 @@ export function formatMoney(value: number): string {
 }
 
 export function formatTime(instant: Instant): string {
-  const { minuteOfDay } = toLocal(instant);
+  return formatClock(toLocal(instant).minuteOfDay);
+}
+
+/** Wall-clock time from minutes after midnight, e.g. 1020 → "٥:٠٠ م". */
+export function formatClock(minuteOfDay: number): string {
   const hours24 = Math.floor(minuteOfDay / 60);
   const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
   const clock = toArabicDigits(`${hours12}:${String(minuteOfDay % 60).padStart(2, "0")}`);
@@ -74,3 +78,12 @@ export function formatYears(n: number): string {
 
 export const formatList = (items: string[]): string => items.join(t.listSeparator);
 export const formatQuote = (text: string): string => fill(t.quoted, { text });
+
+/** "السبت ٥:٠٠ م، التلاتا ٦:٠٠ م" */
+export function formatSlots(slots: { weekday: number; startMin: number }[]): string {
+  return formatList(slots.map((s) => `${t.weekdays[s.weekday]} ${formatClock(s.startMin)}`));
+}
+
+export function formatDates(dates: LocalDate[]): string {
+  return formatList(dates.map(formatDate));
+}
