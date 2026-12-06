@@ -5,7 +5,6 @@ import {
   planOccurrences,
   splitConflicts,
   toLocal,
-  effectiveStatus,
   type Occurrence,
 } from "@hessa/domain";
 import type { Lesson, PlanRecord } from "../types";
@@ -32,8 +31,10 @@ export function syncPlans(state: State, withHistory = false): State {
   const today = toLocal(state.now).date;
   let lessons = state.lessons;
   const plans = state.plans.map((plan) => {
-    const status = effectiveStatus(plan, today);
-    if (status !== "active" && status !== "paused") return plan;
+    if (plan.status !== "active" && plan.status !== "paused") return plan;
+    // A finished pause becomes active again; a coming or current pause stays "paused" so both sides see it.
+    const pauseOver = plan.status === "paused" && !!plan.pause && today > plan.pause.to;
+    const status = pauseOver ? "active" : plan.status;
     const window = generationWindow(plan, today);
     const from = withHistory ? plan.startsOn : window.from;
     const existing = new Set(lessons.map((l) => l.id));
@@ -46,8 +47,9 @@ export function syncPlans(state: State, withHistory = false): State {
     });
     const recordedBefore = addDays(today, -SEED_RECORDED_BEFORE_DAYS);
     lessons = [...lessons, ...ok.map((o) => toLesson(plan, o, o.date < recordedBefore ? "done" : "scheduled"))];
-    const skipped = [...new Set([...plan.skipped, ...conflicts.map((c) => c.date)])];
-    return { ...plan, status, skipped };
+    // Recomputed each run: a clash that went away stops being listed, and past dates drop off.
+    const skipped = [...new Set(conflicts.map((c) => c.date))].filter((d) => d >= today);
+    return { ...plan, status, pause: pauseOver ? undefined : plan.pause, skipped };
   });
   return { ...state, plans, lessons };
 }

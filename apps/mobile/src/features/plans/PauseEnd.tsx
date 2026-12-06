@@ -21,7 +21,7 @@ export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number;
         <Row wrap>
           {PAUSE_DAYS.map((days) => (
             <Chip key={days} label={ar.plans.pauseOptions[days]}
-              onPress={() => !busy && action.run(plan.id, (p) => p.pause({ id: plan.id, from: tomorrow, to: addDays(tomorrow, days - 1) })).then(() => setPanel(undefined))} />
+              onPress={() => !busy && action.run(plan.id, (p) => p.pause({ id: plan.id, from: tomorrow, to: addDays(tomorrow, days - 1) })).then((done) => done && setPanel(undefined))} />
           ))}
         </Row>
         <Button kind="ghost" label={ar.common.cancel} onPress={() => setPanel(undefined)} />

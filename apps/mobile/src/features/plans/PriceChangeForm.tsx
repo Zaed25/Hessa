@@ -1,7 +1,7 @@
 import { addDays, toLocal } from "@hessa/domain";
 import { useState } from "react";
 import { ScrollView, TextInput } from "react-native";
-import { Button, Card, Chip, colors, fonts, radius, Row, space, Text } from "@hessa/ui";
+import { Button, Card, Chip, colors, fonts, radius, Row, space, TAP_MIN, Text } from "@hessa/ui";
 import type { PlanRecord } from "../../data/types";
 import { ar } from "../../i18n/ar";
 import { formatDayLabel } from "../../lib/format";
@@ -23,7 +23,7 @@ export function PriceChangeForm({ plan, now, action, onDone }: { plan: PlanRecor
     <Card>
       <Section title={ar.plans.newPrice}>
         <TextInput value={price} onChangeText={setPrice} keyboardType="number-pad" accessibilityLabel={ar.plans.newPrice}
-          style={{ minHeight: 44, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, paddingHorizontal: space.md, fontFamily: fonts.regular, fontSize: 16 }} />
+          style={{ minHeight: TAP_MIN, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, paddingHorizontal: space.md, fontFamily: fonts.regular, fontSize: 16 }} />
       </Section>
       <Section title={ar.plans.effectiveFrom}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>

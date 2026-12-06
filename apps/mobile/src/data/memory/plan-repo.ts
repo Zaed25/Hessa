@@ -29,7 +29,10 @@ type Outcome = Result<PlanRecord, PlanActionError>;
 /** Shared helpers for the plan operations below. */
 function planContext(store: MemoryStore) {
   const today = () => toLocal(store.state.now).date;
-  const find = (id: string) => store.state.plans.find((p) => p.id === id);
+  const find = (id: string) => {
+    const plan = store.state.plans.find((p) => p.id === id);
+    return plan && expireOnRead(plan, store.state.now);
+  };
   const save = (plan: PlanRecord, sync = false) =>
     store.update((s) => {
       const next = { ...s, plans: s.plans.map((p) => (p.id === plan.id ? plan : p)) };
@@ -84,14 +87,12 @@ export function planRepo(store: MemoryStore): PlanRepository {
   const ctx = planContext(store);
   const { today, find, move, cancelLessons, preview } = ctx;
   return {
-    forTeacher: async (teacherId) => store.state.plans.filter((p) => p.teacherId === teacherId).map((p) => expireOffer(p, store.state.now)),
-    forStudents: async (ids) => store.state.plans.filter((p) => ids.includes(p.studentId)).map((p) => expireOffer(p, store.state.now)),
-    get: async (id) => {
-      const plan = find(id);
-      return plan && expireOffer(plan, store.state.now);
-    },
+    forTeacher: async (teacherId) => store.state.plans.filter((p) => p.teacherId === teacherId).map((p) => expireOnRead(p, store.state.now)),
+    forStudents: async (ids) => store.state.plans.filter((p) => ids.includes(p.studentId)).map((p) => expireOnRead(p, store.state.now)),
+    get: async (id) => find(id),
     preview: async (draft) => preview(draft),
     offer: async (draft) => {
+      if (!store.state.offerings.some((o) => o.id === draft.offeringId)) return err("not_found");
       const plan = draftToPlan(store, draft);
       const valid = validateOffer({ plan, today: today() });
       if (!valid.ok) return valid;
@@ -101,14 +102,15 @@ export function planRepo(store: MemoryStore): PlanRepository {
       return ok(record);
     },
     accept: async (id) => move(id, (p) => acceptOffer(p, store.state.now)),
-    decline: async (id) => move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err("invalid_state"))),
+    decline: async (id) => move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err(p.status === "expired" ? "offer_expired" : "invalid_state"))),
     ...priceOperations(store, ctx),
     pause: async ({ id, from, to }) => move(id, (p) => pausePlan({ plan: p, from, to }), () => cancelLessons(id, from, to)),
-    end: async (id) => move(id, endPlan, () => cancelLessons(id, today(), addDays(today(), 3650))),
+    end: async (id) => move(id, endPlan, () => cancelLessons(id, today(), addDays(today(), END_CANCEL_DAYS))),
   };
 }
 
 function draftToPlan(store: MemoryStore, draft: PlanDraft): Plan {
+  // Callers check the offering exists first; 0 only reaches previews of a broken draft.
   const durationMin = store.state.offerings.find((o) => o.id === draft.offeringId)?.durationMin ?? 0;
   return {
     slots: draft.slots, durationMin, prices: [{ price: draft.price, effectiveFrom: draft.startsOn }],
@@ -116,10 +118,20 @@ function draftToPlan(store: MemoryStore, draft: PlanDraft): Plan {
   };
 }
 
-/** An unanswered offer closes after 72 hours (PRD 16.4); checked on every read. */
-function expireOffer(plan: PlanRecord, now: number): PlanRecord {
-  const late = plan.status === "offered" && plan.offeredAt !== undefined && now >= plan.offeredAt + PLAN_RULES.offerValidHours * HOUR_MS;
-  return late ? { ...plan, status: "expired" } : plan;
+/** Ending cancels every booked lesson from today on; plans never run this far ahead. */
+const END_CANCEL_DAYS = PLAN_RULES.horizonDays * 2;
+
+/**
+ * Read-time expiry (PRD 16.4): an unanswered offer closes after 72 hours, and a price change
+ * drops when unanswered for 72 hours or when its start date is no longer in the future.
+ */
+function expireOnRead(plan: PlanRecord, now: number): PlanRecord {
+  const window = PLAN_RULES.offerValidHours * HOUR_MS;
+  const offerLate = plan.status === "offered" && plan.offeredAt !== undefined && now >= plan.offeredAt + window;
+  const change = plan.change;
+  const changeLate = !!change && (now >= change.proposedAt + window || change.effectiveFrom <= toLocal(now).date);
+  if (!offerLate && !changeLate) return plan;
+  return { ...plan, status: offerLate ? "expired" : plan.status, change: changeLate ? undefined : change };
 }
 
 /** Done lessons keep their price; only booked lessons on or after the date change (PRD 16.4). */
@@ -155,16 +167,18 @@ function priceOperations(store: MemoryStore, { find, save, move }: PlanContext):
       const current = find(id);
       if (!current?.change) return err("no_change");
       const { change } = current;
-      const expired = store.state.now >= change.proposedAt + PLAN_RULES.offerValidHours * HOUR_MS;
-      if (!accept || expired) {
+      if (!accept) {
         save({ ...current, change: undefined });
-        return expired ? err("offer_expired") : ok({ ...current, change: undefined });
+        return ok({ ...current, change: undefined });
       }
       // The family accepts the teacher's proposal, so the change is applied as the teacher's.
-      return move(id, (p) => changePrice({ plan: p, price: change.price, effectiveFrom: change.effectiveFrom, now: store.state.now, by: "teacher" }), (p) => {
+      const applied = move(id, (p) => changePrice({ plan: p, price: change.price, effectiveFrom: change.effectiveFrom, now: store.state.now, by: "teacher" }), (p) => {
         p.change = undefined;
         repriceFrom(store, { planId: id, from: change.effectiveFrom, price: change.price });
       });
+      // A proposal that can no longer apply is dropped, so neither side stays stuck on it.
+      if (!applied.ok) save({ ...current, change: undefined });
+      return applied;
     },
   };
 }
