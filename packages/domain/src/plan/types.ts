@@ -44,4 +44,5 @@ export type PlanError =
   | "pause_too_long"
   | "pause_invalid"
   | "invalid_state"
-  | "offer_expired";
+  | "offer_expired"
+  | "not_allowed";

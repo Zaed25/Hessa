@@ -15,7 +15,10 @@ export function priceOn(plan: Pick<Plan, "prices">, date: LocalDate): number {
 
 const isPaused = (pause: PlanPause | undefined, date: LocalDate) => !!pause && date >= pause.from && date <= pause.to;
 
-/** Every lesson the plan wants between two dates (inclusive), before any conflict check. */
+/**
+ * Every lesson the plan wants between two dates (inclusive), before any conflict check.
+ * It ignores status on purpose (offers are previewed with it); callers generate only for running plans.
+ */
 export function planOccurrences(input: { plan: Plan; from: LocalDate; to: LocalDate }): Occurrence[] {
   const { plan } = input;
   const out: Occurrence[] = [];

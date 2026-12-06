@@ -1,5 +1,5 @@
 import { DAY_MS, type Instant } from "../time/units";
-import { LEDGER_RULES, type LedgerEntry } from "./types";
+import { LEDGER_RULES, type EntryKind, type LedgerEntry } from "./types";
 
 /** Disputed charges still count, shown in another colour (PRD 17.3); pending payments do not. */
 const counts = (e: LedgerEntry) => e.status === "confirmed" || e.status === "disputed";
@@ -12,6 +12,15 @@ export interface LedgerSummary {
   paid: number;
 }
 
+/**
+ * Counted lines of these kinds, plus the reversals that cancel them, so a reversed charge
+ * lowers "charged" instead of looking like a payment.
+ */
+function byOriginalKind(entries: LedgerEntry[], kinds: EntryKind[]): LedgerEntry[] {
+  const ids = new Set(entries.filter((e) => kinds.includes(e.kind)).map((e) => e.id));
+  return entries.filter((e) => counts(e) && (kinds.includes(e.kind) || (e.reversalOf !== undefined && ids.has(e.reversalOf))));
+}
+
 export function summarize(entries: LedgerEntry[]): LedgerSummary {
   const sum = (list: LedgerEntry[]) => list.reduce((total, e) => total + e.amount, 0);
   // Negated sums of payments; "+ 0" turns -0 into 0 for display and comparisons.
@@ -20,8 +29,8 @@ export function summarize(entries: LedgerEntry[]): LedgerSummary {
     balance: sum(entries.filter(counts)),
     pendingPayments: owedBack(entries.filter((e) => e.kind === "payment" && e.status === "pending")),
     disputed: sum(entries.filter((e) => e.status === "disputed")),
-    charged: sum(entries.filter((e) => counts(e) && e.amount > 0)),
-    paid: owedBack(entries.filter((e) => counts(e) && e.amount < 0)),
+    charged: sum(byOriginalKind(entries, ["charge", "adjustment"])),
+    paid: owedBack(byOriginalKind(entries, ["payment"])),
   };
 }
 
@@ -35,5 +44,5 @@ export function shouldRemind(input: {
 }): boolean {
   const threshold = (input.thresholdLessons ?? LEDGER_RULES.reminderLessons) * input.lessonPrice;
   const recent = input.lastRemindedAt !== undefined && input.now - input.lastRemindedAt < LEDGER_RULES.reminderEveryDays * DAY_MS;
-  return input.balance >= threshold && !recent;
+  return input.balance > 0 && input.balance >= threshold && !recent;
 }
