@@ -1,0 +1,12 @@
+import { Tabs } from "expo-router";
+import { tabScreenOptions } from "../../features/shared/tabScreenOptions";
+import { ar } from "../../i18n/ar";
+
+export default function TeacherTabs() {
+  return (
+    <Tabs screenOptions={tabScreenOptions}>
+      <Tabs.Screen name="day" options={{ title: ar.tabs.day }} />
+      <Tabs.Screen name="inbox" options={{ title: ar.tabs.inbox }} />
+    </Tabs>
+  );
+}

@@ -1,0 +1,47 @@
+import { IBMPlexSansArabic_400Regular, IBMPlexSansArabic_700Bold, useFonts } from "@expo-google-fonts/ibm-plex-sans-arabic";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import { Platform, View } from "react-native";
+import { colors, fonts } from "@hessa/ui";
+import { RepositoriesProvider } from "../data/provider";
+import { DemoButton } from "../features/shared/DemoButton";
+import { ar } from "../i18n/ar";
+
+SplashScreen.preventAutoHideAsync();
+
+export default function RootLayout() {
+  const [loaded, failed] = useFonts({ IBMPlexSansArabic_400Regular, IBMPlexSansArabic_700Bold });
+  useEffect(() => {
+    if (loaded || failed) SplashScreen.hideAsync();
+  }, [loaded, failed]);
+  useEffect(() => {
+    // Native RTL comes from expo-localization's forcesRTL; the web needs it on the document.
+    if (Platform.OS !== "web") return;
+    document.documentElement.dir = "rtl";
+    document.documentElement.lang = "ar";
+  }, []);
+  // A missing font should not block the app: it falls back to the system font.
+  if (!loaded && !failed) return null;
+
+  return (
+    <RepositoriesProvider>
+      <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+        <Stack
+          screenOptions={{
+            headerTitleStyle: { fontFamily: fonts.bold },
+            headerBackTitle: ar.common.back,
+            headerRight: () => <DemoButton />,
+            contentStyle: { backgroundColor: colors.canvas },
+          }}
+        >
+          <Stack.Screen name="(guardian)" options={{ headerShown: false }} />
+          <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
+          <Stack.Screen name="teacher/[id]" options={{ title: "" }} />
+          <Stack.Screen name="book/[teacherId]" options={{ title: ar.teacher.book }} />
+          <Stack.Screen name="demo" options={{ presentation: "modal", title: ar.demo.title, headerRight: () => null }} />
+        </Stack>
+      </View>
+    </RepositoriesProvider>
+  );
+}

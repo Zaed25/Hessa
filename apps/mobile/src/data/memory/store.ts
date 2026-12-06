@@ -1,0 +1,66 @@
+import type { Instant } from "@hessa/domain";
+import type { Lesson, Named, Offering, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import { seedLessons, seedTrials, DEMO_NOW } from "./seed/activity";
+import { areas, grades, subjects } from "./seed/catalog";
+import { students } from "./seed/families";
+import { offerings, teachers } from "./seed/teachers";
+
+export interface State {
+  now: Instant;
+  session: Session;
+  subjects: Named[];
+  grades: Named[];
+  areas: Named[];
+  teachers: Teacher[];
+  offerings: Offering[];
+  students: Student[];
+  lessons: Lesson[];
+  trials: TrialRequestRecord[];
+  nextId: number;
+}
+
+function initialState(): State {
+  return {
+    now: DEMO_NOW,
+    session: { role: "guardian", userId: "g-rana" },
+    subjects, grades, areas, teachers, offerings, students,
+    lessons: seedLessons(),
+    trials: seedTrials(),
+    nextId: 1,
+  };
+}
+
+type Listener = () => void;
+
+/**
+ * The mockup's in-memory database. Every write bumps `version` so hooks reload.
+ * It resets on app reload; persistence arrives with the real API.
+ */
+export class MemoryStore {
+  state: State = initialState();
+  version = 0;
+  private listeners = new Set<Listener>();
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  getVersion = (): number => this.version;
+
+  update(change: (state: State) => State): void {
+    this.state = change(this.state);
+    this.version += 1;
+    this.listeners.forEach((listener) => listener());
+  }
+
+  newId(prefix: string): string {
+    const id = `${prefix}-${this.state.nextId}`;
+    this.state = { ...this.state, nextId: this.state.nextId + 1 };
+    return id;
+  }
+
+  reset(): void {
+    this.update(() => initialState());
+  }
+}
