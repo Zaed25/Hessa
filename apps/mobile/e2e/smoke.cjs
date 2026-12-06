@@ -98,6 +98,45 @@ async function advance(p, label) {
   await advance(p, "+ ١٢ ساعة");
   ok((await p.getByText("ما اخترت وقت بالوقت").count()) >= 1, "family deadline expiry after 12h");
 
+  // Round 2 — G10: Rana accepts Basel's English plan for Karim; G8 shows its lessons.
+  await p.getByRole("tab", { name: /الخطط/ }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("عرض جديد").count()) === 1, "family sees the new plan offer");
+  await p.getByRole("button", { name: "قبول الخطة" }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("عرض جديد").count()) === 0, "offer accepted");
+  await p.getByRole("tab", { name: /جدولي/ }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("إنكليزي · باسل عيسى").count()) >= 1, "accepted plan's lessons appear in the family week");
+
+  // T7: Samer offers Yara a Saturday plan; 16:00 clashes with Lian, 19:00 fits.
+  await asTeacher(p);
+  await p.getByRole("tab", { name: /الخطط/ }).click();
+  await p.waitForTimeout(500);
+  await p.getByRole("button", { name: "ابعت عرض خطة" }).first().click();
+  await p.waitForTimeout(500);
+  await p.getByRole("button", { name: "السبت", exact: true }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText(/تعارض:/).count()) === 1, "clashing Saturday 16:00 is flagged before sending");
+  ok(await p.getByRole("button", { name: "ابعت العرض" }).isDisabled(), "and sending is blocked");
+  await p.getByRole("button", { name: "٧:٠٠ م" }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText(/تعارض:/).count()) === 0, "19:00 has no clash");
+  await p.getByRole("button", { name: "ابعت العرض" }).click();
+  await p.waitForTimeout(600);
+  ok((await p.getByText("عرض جديد").count()) === 1, "offer sent and listed");
+
+  // Price change and pause on running plans.
+  await p.getByRole("button", { name: "غيّر السعر" }).first().click();
+  await p.getByLabel("السعر الجديد").fill("70000");
+  await p.getByRole("button", { name: "ابعت التعديل للأهل" }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText(/بانتظار موافقة الأهل على ٧٠٬٠٠٠/).count()) === 1, "price change waits for the family");
+  await p.getByRole("button", { name: "إيقاف مؤقت" }).first().click();
+  await p.getByRole("button", { name: "أسبوع", exact: true }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("موقوفة مؤقتاً").count()) >= 1, "plan paused");
+
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   console.log(`booking journey took ${bookingSeconds.toFixed(1)}s in automation (the 60s target is for real parents)`);
   await browser.close();

@@ -15,7 +15,7 @@ export const students: Student[] = [
   { id: "s-majd", guardianId: "g-other", name: "مجد", gradeId: "bac-sci", areaId: "mezzeh" },
   { id: "s-hala", guardianId: "g-other", name: "هلا", gradeId: "g9", areaId: "mezzeh" },
   { id: "s-tim", guardianId: "g-other", name: "تيم", gradeId: "g9", areaId: "mezzeh" },
-  { id: "s-nour", guardianId: "g-other", name: "نور", gradeId: "g9", areaId: "mezzeh" },
   { id: "s-rami", guardianId: "g-other", name: "رامي", gradeId: "bac-sci", areaId: "mezzeh", notes: "عندو امتحان تجريبي بعد أسبوعين" },
+  { id: "s-yara", guardianId: "g-other", name: "يارا", gradeId: "bac-sci", areaId: "malki" },
   { id: "s-dana", guardianId: "g-other", name: "دانة", gradeId: "bac-sci", areaId: "malki" },
 ];

@@ -1,4 +1,4 @@
-import type { CancellationPolicy, Instant, LessonMode, LessonStatus, TeacherSchedule, TrialRequest } from "@hessa/domain";
+import type { CancellationPolicy, Instant, LessonMode, LessonStatus, LocalDate, Plan, TeacherSchedule, TrialRequest } from "@hessa/domain";
 
 export type Mode = LessonMode;
 
@@ -58,6 +58,25 @@ export interface Lesson {
   isTrial: boolean;
   /** True for lessons from an active weekly plan; drives the free-tier limit. */
   fromPlan: boolean;
+  planId?: string;
+}
+
+/** A price change the teacher proposed; the family accepts or declines it within 72 hours. */
+export interface PendingPriceChange {
+  price: number;
+  effectiveFrom: LocalDate;
+  proposedAt: Instant;
+}
+
+export interface PlanRecord extends Plan {
+  id: string;
+  teacherId: string;
+  studentId: string;
+  offeringId: string;
+  mode: LessonMode;
+  change?: PendingPriceChange;
+  /** Days a lesson could not be created because of a clash; both sides see them (PRD 16.4). */
+  skipped: LocalDate[];
 }
 
 /** A trial request plus what the app needs to show it. */
