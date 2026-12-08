@@ -1,4 +1,4 @@
-import { addDays, toLocal } from "@hessa/domain";
+import { addDays, parseAmount, toLocal } from "@hessa/domain";
 import { useState } from "react";
 import { ScrollView, TextInput } from "react-native";
 import { Button, Card, Chip, colors, fonts, radius, Row, space, TAP_MIN, Text } from "@hessa/ui";
@@ -15,7 +15,7 @@ export function PriceChangeForm({ plan, now, action, onDone }: { plan: PlanRecor
   const tomorrow = addDays(toLocal(now).date, 1);
   const [price, setPrice] = useState("");
   const [from, setFrom] = useState(tomorrow);
-  const amount = Number(price.replace(/[^\d]/g, ""));
+  const amount = parseAmount(price);
   const send = async () => {
     if (await action.run(plan.id, (p) => p.proposePrice({ id: plan.id, price: amount, effectiveFrom: from }))) onDone();
   };

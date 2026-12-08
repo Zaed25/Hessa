@@ -1,4 +1,4 @@
-import type { CancellationPolicy, Instant, LessonMode, LessonStatus, LocalDate, Plan, TeacherSchedule, TrialRequest } from "@hessa/domain";
+import type { CancellationPolicy, Instant, LedgerEntry, LessonMode, LessonStatus, LocalDate, Plan, TeacherSchedule, TrialRequest } from "@hessa/domain";
 
 export type Mode = LessonMode;
 
@@ -94,4 +94,24 @@ export type Role = "guardian" | "teacher";
 export interface Session {
   role: Role;
   userId: string;
+}
+
+/** One ledger line between a teacher and a student (PRD 16.6). */
+export interface LedgerRecord extends LedgerEntry {
+  teacherId: string;
+  studentId: string;
+}
+
+export type NoteRating = "excellent" | "good" | "needs_work";
+
+/** The teacher's short note after a lesson; the family sees it (PRD H-F7). */
+export interface ProgressNote {
+  id: string;
+  lessonId: string;
+  teacherId: string;
+  studentId: string;
+  covered: string;
+  homework: string;
+  rating: NoteRating;
+  at: Instant;
 }

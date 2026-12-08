@@ -1,5 +1,8 @@
 import type { Repositories } from "../repositories";
-import { availabilityRepo, catalogRepo, demoRepo, lessonRepo, studentRepo, teacherRepo } from "./simple-repos";
+import { ledgerRepo } from "./ledger-repo";
+import { lessonRepo } from "./lesson-repo";
+import { noteRepo } from "./note-repo";
+import { availabilityRepo, catalogRepo, demoRepo, studentRepo, teacherRepo } from "./simple-repos";
 import { MemoryStore } from "./store";
 import { planRepo } from "./plan-repo";
 import { trialRepo } from "./trial-repo";
@@ -16,6 +19,8 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
       lessons: lessonRepo(store),
       trials: trialRepo(store),
       plans: planRepo(store),
+      ledger: ledgerRepo(store),
+      notes: noteRepo(store),
       demo: demoRepo(store),
     },
   };

@@ -1,4 +1,5 @@
-import { canRecord } from "@hessa/domain";
+import { canRecord, canWriteNote } from "@hessa/domain";
+import { router } from "expo-router";
 import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
 import type { Lesson } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
@@ -38,6 +39,9 @@ export function DayLessonCard({ lesson, studentName, subjectName, place, now, sh
       <Text variant="label">{`${studentName} · ${subjectName}`}</Text>
       <Text variant="caption" color={colors.muted}>{place}</Text>
       {open ? <RecordActions lesson={lesson} now={now} recorder={recorder} /> : null}
+      {canWriteNote(lesson.status) ? (
+        <Button kind="secondary" label={ar.note.write} accessibilityLabel={`${ar.note.write} · ${studentName}`} onPress={() => router.push({ pathname: "/note/[lessonId]", params: { lessonId: lesson.id } })} />
+      ) : null}
       <RecordNotice lessonId={lesson.id} recorder={recorder} />
     </Card>
   );

@@ -1,4 +1,4 @@
-import { addDays, toLocal } from "@hessa/domain";
+import { addDays, lessonsNeedingNote, toLocal } from "@hessa/domain";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 import { Chip, EmptyState, space, Text } from "@hessa/ui";
@@ -31,7 +31,7 @@ export function DayScreen() {
         ))}
       </ScrollView>
       <QueryGate query={data}>
-        {({ lessons, offerings, subjects, areas, students }) => {
+        {({ lessons, offerings, subjects, areas, students, notedLessonIds }) => {
           const card = (lesson: Lesson, showDay = false) => {
             const student = students.find((s) => s.id === lesson.studentId);
             const offering = offerings.find((o) => o.id === lesson.offeringId);
@@ -45,6 +45,7 @@ export function DayScreen() {
           const justRecorded = recorder.notice?.lessonId;
           const awaiting = lessons.filter((l) => (isAwaitingRecord(l, now) || l.id === justRecorded) && !onDate(date)(l));
           const ofDay = lessons.filter(onDate(date));
+          const needNote = lessonsNeedingNote({ lessons, notedLessonIds, now }).filter((l) => !onDate(date)(l) && !awaiting.includes(l));
           return (
             <>
               {awaiting.length > 0 ? (
@@ -53,6 +54,7 @@ export function DayScreen() {
                 </Section>
               ) : null}
               {ofDay.length === 0 ? <EmptyState title={ar.day.empty} /> : ofDay.map((l) => card(l))}
+              {needNote.length > 0 ? <Section title={ar.day.needNote}>{needNote.map((l) => card(l, true))}</Section> : null}
             </>
           );
         }}

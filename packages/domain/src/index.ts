@@ -23,3 +23,5 @@ export * from "./plan/changes";
 export * from "./ledger/types";
 export * from "./ledger/balance";
 export * from "./ledger/entries";
+export * from "./lesson/notes";
+export * from "./shared/amount";

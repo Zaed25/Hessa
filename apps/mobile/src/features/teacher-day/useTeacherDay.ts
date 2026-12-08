@@ -12,8 +12,13 @@ export function useTeacherDay(teacherId: string) {
       repos.catalog.subjects(),
       repos.catalog.areas(),
     ]);
-    const students = await Promise.all([...new Set(lessons.map((l) => l.studentId))].map((id) => repos.students.get(id)));
-    return { lessons, offerings, subjects, areas, students: students.filter((s) => s !== undefined) };
+    const studentIds = [...new Set(lessons.map((l) => l.studentId))];
+    const [students, notes] = await Promise.all([
+      Promise.all(studentIds.map((id) => repos.students.get(id))),
+      Promise.all(studentIds.map((id) => repos.notes.forStudent(id))),
+    ]);
+    const notedLessonIds = new Set(notes.flat().map((n) => n.lessonId));
+    return { lessons, offerings, subjects, areas, notedLessonIds, students: students.filter((s) => s !== undefined) };
   });
 }
 
