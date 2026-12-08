@@ -86,7 +86,7 @@ async function advance(p, label) {
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "صارت" }).first().click();
   await p.waitForTimeout(300);
-  ok((await p.getByText("انسجلت. انضاف ٦٠٠ ل.س عالدفتر.").count()) === 1, "recording a lesson adds its price to the ledger");
+  ok((await p.getByText("انسجلت. انضاف ٦٠٠ ل.س عالحساب.").count()) === 1, "recording a lesson adds its price to the ledger");
 
   // G7: Salma picks one of the offered times.
   await asGuardian(p);
@@ -152,21 +152,25 @@ async function advance(p, label) {
   await p.locator('[role="button"]:not([inert] *)', { hasText: "ليان" }).first().click();
   await p.waitForTimeout(400);
   ok((await p.getByText("التكامل بالتجزئة").count()) === 1, "note saved and shown on the student page (T6)");
-  await p.getByRole("button", { name: "الدفتر" }).last().click();
+  await p.getByRole("button", { name: "الحساب" }).last().click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("إلك عندن ٢٬٤٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
+  ok((await p.getByText("الباقي إلك ٢٬٤٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
 
   // G12: Rana withdraws her pending payment to Lama, then logs a new one.
   await asGuardian(p);
   await p.getByRole("tab", { name: /ولادي/ }).click();
   await p.waitForTimeout(400);
-  await p.getByRole("button", { name: /الدفتر · لمى الصباغ/ }).click();
+  await p.getByRole("button", { name: /الحساب · لمى الصباغ/ }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("٨٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
-  await p.getByRole("button", { name: "اسحب" }).click();
+  await p.getByRole("button", { name: "خيارات أكتر" }).first().click();
+  await p.getByRole("button", { name: "اسحب الدفعة" }).click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /التفاصيل/ }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("سحبها ولي الأمر").count()) === 1, "withdrawn payment stays in the history");
-  await p.getByRole("button", { name: "سجّل دفعة" }).click();
+  await p.getByRole("button", { name: "دفعت" }).click();
+  ok((await p.getByLabel("المبلغ").inputValue()) !== "", "the amount starts with what is left");
   await p.getByLabel("المبلغ").fill("400");
   await p.getByRole("button", { name: "سجّل", exact: true }).click();
   await p.waitForTimeout(400);
