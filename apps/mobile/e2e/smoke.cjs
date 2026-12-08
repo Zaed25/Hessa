@@ -137,6 +137,54 @@ async function advance(p, label) {
   await p.waitForTimeout(500);
   ok((await p.getByText("موقوفة مؤقتاً").count()) >= 1, "plan paused");
 
+  // Round 2b — T8: a note on the lesson Samer recorded earlier; T6 and the ledger show it.
+  await p.getByRole("tab", { name: /يومي/ }).click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: "اكتب ملاحظة · ليان" }).first().click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: "ممتاز" }).click();
+  await p.getByLabel("شو انشرح؟").fill("التكامل بالتجزئة");
+  await p.getByLabel("الوظيفة").fill("تمارين ٤ و٥");
+  await p.getByRole("button", { name: "احفظ" }).click();
+  await p.waitForTimeout(500);
+  await p.getByRole("tab", { name: /طلابي/ }).click();
+  await p.waitForTimeout(400);
+  await p.locator('[role="button"]:not([inert] *)', { hasText: "ليان" }).first().click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("التكامل بالتجزئة").count()) === 1, "note saved and shown on the student page (T6)");
+  await p.getByRole("button", { name: "الدفتر" }).last().click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("إلك عندن ٢٤٠٬٠٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
+
+  // G12: Rana withdraws her pending payment to Lama, then logs a new one.
+  await asGuardian(p);
+  await p.getByRole("tab", { name: /ولادي/ }).click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /الدفتر · لمى الصباغ/ }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("٨٠٬٠٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
+  await p.getByRole("button", { name: "اسحب" }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("سحبها ولي الأمر").count()) === 1, "withdrawn payment stays in the history");
+  await p.getByRole("button", { name: "سجّل دفعة" }).click();
+  await p.getByLabel("المبلغ").fill("40000");
+  await p.getByRole("button", { name: "سجّل", exact: true }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("٤٠٬٠٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "new family payment waits for the teacher");
+  await p.goBack();
+  await p.waitForTimeout(400);
+
+  // G9: cancelling a lesson two days away is free, and says so before confirming.
+  await p.getByRole("tab", { name: /جدولي/ }).click();
+  await p.waitForTimeout(400);
+  await p.locator('[role="button"]:not([inert] *)', { hasText: "رياضيات · لمى الصباغ" }).first().click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: "ألغي الحصة" }).click();
+  ok((await p.getByText("إذا لغيتها هلق: بلا رسوم.").count()) === 1, "free cancellation is stated before confirming");
+  await p.getByRole("button", { name: "إي، ألغيها" }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("ملغاة", { exact: true }).count()) === 1, "lesson cancelled");
+
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   console.log(`booking journey took ${bookingSeconds.toFixed(1)}s in automation (the 60s target is for real parents)`);
   await browser.close();

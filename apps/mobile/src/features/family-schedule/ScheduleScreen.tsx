@@ -1,5 +1,6 @@
 import { addDays, toLocal } from "@hessa/domain";
-import { View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, View } from "react-native";
 import { Card, childColors, colors, EmptyState, radius, Row, space, Text } from "@hessa/ui";
 import { useDemo, useQuery } from "../../data/provider";
 import { ar } from "../../i18n/ar";
@@ -42,7 +43,8 @@ export function ScheduleScreen() {
           return days.map((day) => (
             <Section key={day} title={formatDayLabel(Date.parse(`${day}T12:00:00Z`), now)}>
               {week.filter((l) => toLocal(l.start).date === day).map((l) => (
-                <Card key={l.id} style={{ borderStartWidth: 6, borderStartColor: colorOf(l.studentId) }}>
+                <Pressable key={l.id} accessibilityRole="button" onPress={() => router.push({ pathname: "/lesson/[id]", params: { id: l.id } })}>
+                <Card style={{ borderStartWidth: 6, borderStartColor: colorOf(l.studentId) }}>
                   <Row style={{ justifyContent: "space-between" }}>
                     <Text variant="heading">{`${formatTime(l.start)} – ${formatTime(l.end)}`}</Text>
                     <View style={{ backgroundColor: colorOf(l.studentId), borderRadius: radius.pill, paddingHorizontal: space.sm }}>
@@ -52,6 +54,7 @@ export function ScheduleScreen() {
                   <Text variant="label">{`${nameOf(subjects, offerings.find((o) => o.id === l.offeringId)?.subjectId ?? "")} · ${teachers.find((t) => t.id === l.teacherId)?.name ?? ""}`}</Text>
                   <Text variant="caption" color={colors.muted}>{ar.modes[l.mode]}</Text>
                 </Card>
+                </Pressable>
               ))}
             </Section>
           ));

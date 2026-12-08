@@ -9,6 +9,7 @@ export default function GuardianTabs() {
       <Tabs.Screen name="requests" options={{ title: ar.tabs.requests }} />
       <Tabs.Screen name="schedule" options={{ title: ar.tabs.schedule }} />
       <Tabs.Screen name="plans" options={{ title: ar.tabs.plans }} />
+      <Tabs.Screen name="children" options={{ title: ar.tabs.children }} />
     </Tabs>
   );
 }

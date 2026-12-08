@@ -1,0 +1,81 @@
+import {
+  confirmPayment,
+  disputeCharge,
+  err,
+  logPayment,
+  ok,
+  rejectPayment,
+  reverseEntry,
+  summarize,
+  upholdCharge,
+  withdrawPayment,
+  type LedgerEntry,
+  type LedgerError,
+  type Party,
+  type Result,
+} from "@hessa/domain";
+import type { LedgerRepository, PairLedger } from "../repositories";
+import type { LedgerRecord } from "../types";
+import type { MemoryStore } from "./store";
+
+type Outcome = Result<LedgerRecord, LedgerError | "not_found">;
+
+/** The signed-in person decides which side they act for. */
+const partyOf = (store: MemoryStore): Party => (store.state.session.role === "teacher" ? "teacher" : "family");
+
+export function ledgerRepo(store: MemoryStore): LedgerRepository {
+  const pairOf = (e: LedgerRecord) => store.state.ledger.filter((x) => x.teacherId === e.teacherId && x.studentId === e.studentId);
+  const add = (records: LedgerRecord[]) => store.update((s) => ({ ...s, ledger: [...s.ledger, ...records] }));
+  const replace = (record: LedgerRecord) => store.update((s) => ({ ...s, ledger: s.ledger.map((e) => (e.id === record.id ? record : e)) }));
+
+  /** Applies a pure ledger rule to one line and stores the result. */
+  const move = (id: string, step: (entry: LedgerRecord, by: Party) => Result<LedgerEntry, LedgerError>): Outcome => {
+    const entry = store.state.ledger.find((e) => e.id === id);
+    if (!entry) return err("not_found");
+    const result = step(entry, partyOf(store));
+    if (!result.ok) return result;
+    const next = { ...entry, ...result.value };
+    replace(next);
+    return ok(next);
+  };
+
+  const pairs = (filter: (e: LedgerRecord) => boolean): PairLedger[] => {
+    const keys = [...new Set(store.state.ledger.filter(filter).map((e) => `${e.teacherId}|${e.studentId}`))];
+    return keys.map((key) => {
+      const [teacherId = "", studentId = ""] = key.split("|");
+      const entries = store.state.ledger.filter((e) => e.teacherId === teacherId && e.studentId === studentId);
+      return { teacherId, studentId, summary: summarize(entries) };
+    });
+  };
+
+  return {
+    forPair: async ({ teacherId, studentId }) => {
+      const entries = store.state.ledger.filter((e) => e.teacherId === teacherId && e.studentId === studentId).sort((a, b) => b.at - a.at);
+      return { entries, summary: summarize(entries) };
+    },
+    pairsForStudents: async (ids) => pairs((e) => ids.includes(e.studentId)),
+    pairsForTeacher: async (teacherId) => pairs((e) => e.teacherId === teacherId),
+    logPayment: async ({ teacherId, studentId, amount, method }) => {
+      const draft = logPayment({ amount, method, by: partyOf(store), now: store.state.now });
+      if (!draft.ok) return draft;
+      const record = { ...draft.value, id: store.newId("pay"), teacherId, studentId };
+      add([record]);
+      return ok(record);
+    },
+    confirm: async (id) => move(id, confirmPayment),
+    reject: async ({ id, reason }) => move(id, (entry, by) => rejectPayment({ entry, by, reason })),
+    withdraw: async (id) => move(id, withdrawPayment),
+    dispute: async (id) => move(id, (entry, by) => disputeCharge({ entry, all: pairOf(entry), by, now: store.state.now })),
+    uphold: async (id) => move(id, upholdCharge),
+    reverse: async ({ id, reason }) => {
+      const entry = store.state.ledger.find((e) => e.id === id);
+      if (!entry) return err("not_found");
+      const result = reverseEntry({ entry, all: pairOf(entry), by: partyOf(store), reason, now: store.state.now });
+      if (!result.ok) return result;
+      const reversal = { ...result.value.reversal, id: store.newId("rev"), teacherId: entry.teacherId, studentId: entry.studentId };
+      replace({ ...entry, ...result.value.original });
+      add([reversal]);
+      return ok(reversal);
+    },
+  };
+}

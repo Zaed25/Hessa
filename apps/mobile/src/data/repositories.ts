@@ -1,5 +1,5 @@
-import type { BookingError, DeclineReason, Instant, LocalDate, Occurrence, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
-import type { Charge, Lesson, Mode, Named, Offering, PlanRecord, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { BookingError, DeclineReason, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Charge, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -33,7 +33,13 @@ export interface LessonRepository {
   byStudent(studentId: string): Promise<Lesson[]>;
   /** Distinct students with upcoming plan lessons in the booking horizon. */
   activePlanStudents(teacherId: string): Promise<number>;
+  get(id: string): Promise<Lesson | undefined>;
   record(input: { lessonId: string; status: Lesson["status"] }): Promise<Result<Charge, "not_found" | RecordError>>;
+  /** What a family cancellation would cost now, shown before they confirm (PRD 16.5). */
+  previewCancel(lessonId: string): Promise<FamilyCancellation | undefined>;
+  cancelByFamily(lessonId: string): Promise<Result<FamilyCancellation, "not_found" | "invalid_state">>;
+  /** After a dispute: change a recorded outcome; the old charge is reversed and the new one added (PRD 18). */
+  correct(input: { lessonId: string; status: Lesson["status"]; reason: string }): Promise<Result<Charge, "not_found" | "invalid_state" | LedgerError>>;
 }
 
 export type SendTrialInput = {
@@ -58,6 +64,32 @@ export interface TrialRepository {
   choose(input: { id: string; option: Instant }): Promise<Result<TrialRequestRecord, TrialActionError>>;
   declineCounter(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
   withdraw(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
+}
+
+export interface PairLedger {
+  teacherId: string;
+  studentId: string;
+  summary: LedgerSummary;
+}
+
+/** Ledger actions act as the signed-in person: family or teacher (PRD 16.14). */
+export interface LedgerRepository {
+  forPair(input: { teacherId: string; studentId: string }): Promise<{ entries: LedgerRecord[]; summary: LedgerSummary }>;
+  pairsForStudents(studentIds: string[]): Promise<PairLedger[]>;
+  pairsForTeacher(teacherId: string): Promise<PairLedger[]>;
+  logPayment(input: { teacherId: string; studentId: string; amount: number; method: PaymentMethod }): Promise<Result<LedgerRecord, LedgerError>>;
+  confirm(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  reject(input: { id: string; reason: string }): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  withdraw(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  dispute(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  uphold(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  reverse(input: { id: string; reason: string }): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+}
+
+export interface NoteRepository {
+  forStudent(studentId: string): Promise<ProgressNote[]>;
+  forLesson(lessonId: string): Promise<ProgressNote | undefined>;
+  save(input: { lessonId: string; covered: string; homework: string; rating: NoteRating }): Promise<Result<ProgressNote, "not_found" | "not_done">>;
 }
 
 export interface PlanDraft {
@@ -106,5 +138,7 @@ export interface Repositories {
   lessons: LessonRepository;
   trials: TrialRepository;
   plans: PlanRepository;
+  ledger: LedgerRepository;
+  notes: NoteRepository;
   demo: DemoRepository;
 }
