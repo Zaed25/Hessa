@@ -1,4 +1,4 @@
-import { TRIAL_RULES, type Instant } from "@hessa/domain";
+import type { Instant } from "@hessa/domain";
 import { useState } from "react";
 import { Button, Card, Row, Text } from "@hessa/ui";
 import { ar } from "../../i18n/ar";
@@ -15,16 +15,11 @@ interface Props {
   onClose: () => void;
 }
 
-/** Pick up to 3 free times to offer instead (PRD 16.3). */
+/** Pick one free time to offer instead; anything more is a phone call (PRD §19.3). */
 export function CounterPanel({ teacherId, studentId, durationMin, now, onSend, onClose }: Props) {
   const slots = useTeacherSlots({ teacherId, studentId, durationMin, enabled: true });
   const [picked, setPicked] = useState<Instant[]>([]);
-  const toggle = (slot: Instant) =>
-    setPicked((current) =>
-      current.includes(slot)
-        ? current.filter((s) => s !== slot)
-        : current.length < TRIAL_RULES.maxCounterOptions ? [...current, slot] : current,
-    );
+  const toggle = (slot: Instant) => setPicked((current) => (current.includes(slot) ? [] : [slot]));
 
   return (
     <Card>

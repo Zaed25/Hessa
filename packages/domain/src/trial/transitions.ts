@@ -1,15 +1,15 @@
 import { err, ok, type Result } from "../shared/result";
 import type { Instant } from "../time/units";
-import { currentDeadline } from "./deadline";
+import { closesAt } from "./deadline";
 import { TRIAL_RULES, type DeclineReason, type TrialError, type TrialRequest, type TrialStatus } from "./types";
 
 type Outcome = Result<TrialRequest, TrialError>;
 
-/** Guards shared by every move: the request must be open in an allowed state, and on time. */
+/** Guards shared by every move: the request must be open in an allowed state, and its time not passed. */
 function guard(request: TrialRequest, allowed: TrialStatus[], now: Instant): TrialError | undefined {
   if (!allowed.includes(request.status)) return "invalid_state";
-  const deadline = currentDeadline(request);
-  if (deadline !== undefined && now >= deadline) return "deadline_passed";
+  const closes = closesAt(request);
+  if (closes !== undefined && now >= closes) return "deadline_passed";
   return undefined;
 }
 
@@ -37,6 +37,7 @@ export function chooseCounterOption(request: TrialRequest, input: { option: Inst
   const problem = guard(request, ["countered"], input.now);
   if (problem) return err(problem);
   if (!request.counterOptions.includes(input.option)) return err("option_not_offered");
+  if (input.option <= input.now) return err("deadline_passed");
   return ok({ ...request, status: "confirmed", confirmedStart: input.option, lessonStatus: "scheduled" });
 }
 
@@ -50,18 +51,15 @@ export function declineTrial(request: TrialRequest, input: { reason: DeclineReas
   return problem ? err(problem) : ok({ ...request, status: "declined", declineReason: input.reason });
 }
 
-/**
- * The family can withdraw while the request is open. Past the deadline it has already
- * expired, so a teacher who never answered still counts as a miss.
- */
+/** The family can withdraw while the request is open. */
 export function withdrawTrial(request: TrialRequest, now: Instant): Outcome {
   const problem = guard(request, ["pending", "countered"], now);
   return problem ? err(problem) : ok({ ...request, status: "withdrawn" });
 }
 
-/** Run on every read and by the nightly job: closes requests whose deadline has passed. */
+/** Run on every read and by the nightly job: closes requests whose time has passed. */
 export function expireIfDue(request: TrialRequest, now: Instant): TrialRequest {
-  const deadline = currentDeadline(request);
-  if (deadline === undefined || now < deadline) return request;
+  const closes = closesAt(request);
+  if (closes === undefined || now < closes) return request;
   return { ...request, status: request.status === "countered" ? "counter_expired" : "expired" };
 }

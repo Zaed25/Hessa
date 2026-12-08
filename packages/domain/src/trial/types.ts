@@ -7,9 +7,9 @@ export type TrialStatus =
   | "confirmed"
   | "declined"
   | "counter_declined"
-  /** The teacher did not answer in time; counts against response time (PRD 16.3). */
+  /** The asked time passed before the teacher answered (PRD §19.3). */
   | "expired"
-  /** The family did not pick one of the offered times in time. */
+  /** The teacher's offered time passed before the family picked it. */
   | "counter_expired"
   | "time_taken"
   | "withdrawn";
@@ -26,7 +26,7 @@ export interface TrialRequest {
   sentAt: Instant;
   proposedStart: Instant;
   status: TrialStatus;
-  /** Times the teacher offered instead (1–3). */
+  /** The time the teacher offered instead: one, the rest is a phone call (PRD §19.3). */
   counterOptions: Instant[];
   counteredAt?: Instant;
   confirmedStart?: Instant;
@@ -37,10 +37,9 @@ export interface TrialRequest {
 }
 
 export const TRIAL_RULES = {
-  responseWindowHours: 12,
-  /** The teacher must answer at least this long before the lesson. */
-  responseCutoffBeforeLessonHours: 2,
-  maxCounterOptions: 3,
+  remindTeacherAfterHours: 6,
+  nudgeFamilyAfterHours: 24,
+  maxCounterOptions: 1,
   maxOpenRequestsPerStudent: 5,
 } as const;
 
@@ -51,5 +50,4 @@ export type TrialError =
   | "too_many_options"
   | "duplicate_options"
   | "option_not_offered"
-  | "trial_already_used"
   | "too_many_open_requests";

@@ -23,6 +23,7 @@ export interface Plan {
   durationMin: number;
   prices: PlanPrice[];
   startsOn: LocalDate;
+  /** "expired" is kept for old data only: offers no longer time out (PRD §19.3). */
   status: "offered" | "active" | "paused" | "ended" | "declined" | "expired";
   pause?: PlanPause;
   offeredAt?: Instant;
@@ -31,7 +32,6 @@ export interface Plan {
 export const PLAN_RULES = {
   /** Lessons exist this far ahead; a nightly job keeps extending it. */
   horizonDays: 28,
-  offerValidHours: 72,
   maxPauseDays: 60,
 } as const;
 
@@ -44,5 +44,4 @@ export type PlanError =
   | "pause_too_long"
   | "pause_invalid"
   | "invalid_state"
-  | "offer_expired"
   | "not_allowed";

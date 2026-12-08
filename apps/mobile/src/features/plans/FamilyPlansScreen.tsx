@@ -18,7 +18,7 @@ export function FamilyPlansScreen() {
     <Screen>
       <Text variant="title">{ar.plans.title}</Text>
       <QueryGate query={data}>
-        {({ plans, children, teachers, offerings, subjects, previews }) =>
+        {({ plans, children, teachers, offerings, subjects }) =>
           plans.length === 0 ? (
             <EmptyState title={ar.plans.empty} body={ar.plans.emptyFamily} />
           ) : (
@@ -26,7 +26,7 @@ export function FamilyPlansScreen() {
               const child = children.find((c) => c.id === plan.studentId)?.name ?? "";
               const teacher = teachers.find((t) => t.id === plan.teacherId)?.name ?? "";
               const subject = nameOf(subjects, offerings.find((o) => o.id === plan.offeringId)?.subjectId ?? "");
-              return <FamilyPlanCard key={plan.id} plan={plan} now={now} action={action} preview={previews.get(plan.id)} title={`${child} · ${subject} · ${teacher}`} />;
+              return <FamilyPlanCard key={plan.id} plan={plan} now={now} action={action} title={`${child} · ${subject} · ${teacher}`} />;
             })
           )
         }

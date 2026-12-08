@@ -33,7 +33,7 @@ async function loadBooking(repos: Repositories, input: BookingInput) {
     repos.trials.forStudents([child.id]),
   ]);
   // Tell the family up front, before they pick a time, if this trial is not possible.
-  const allowed = canRequestTrial({ studentRequests, teacherId: teacher.id, subjectId: match.offering.subjectId });
+  const allowed = canRequestTrial({ studentRequests });
   return { teacher, ...match, children: eligible, child, slots, blockedBy: allowed.ok ? undefined : allowed.error };
 }
 
