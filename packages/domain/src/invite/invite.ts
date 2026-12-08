@@ -7,12 +7,13 @@ import { err, ok, type Result } from "../shared/result";
  * Only the guardian's number is stored; a child's number is never asked for.
  */
 
-export type InviteError = "name_required" | "grade_required" | "phone_invalid" | "phone_mismatch" | "already_joined";
+export type InviteError =
+  | "name_required" | "grade_required" | "grade_not_taught" | "mode_not_offered" | "phone_invalid" | "phone_mismatch" | "already_joined";
 
 /** Syrian mobile numbers as "09XXXXXXXX", from local or international forms, in any digits. */
 export function normalizeSyrianMobile(text: string): Result<string, InviteError> {
   const digits = toAsciiDigits(text).replace(/\D/g, "");
-  const local = digits.startsWith("00963") ? `0${digits.slice(5)}` : digits.startsWith("963") ? `0${digits.slice(3)}` : digits;
+  const local = digits.startsWith("00963") ? `0${digits.slice(5)}` : digits.startsWith("963") ? `0${digits.slice(3)}` : digits.length === 9 ? `0${digits}` : digits;
   return /^09\d{8}$/.test(local) ? ok(local) : err("phone_invalid");
 }
 
@@ -35,6 +36,13 @@ export function validateNewStudent(input: NewStudent): Result<NewStudent, Invite
   const phone = normalizeSyrianMobile(input.guardianPhone);
   if (!phone.ok) return phone;
   return ok({ name, gradeId: input.gradeId, guardianPhone: phone.value });
+}
+
+/** The grade and place must be ones the teacher's offering actually lists. */
+export function fitsOffering(input: { gradeId: string; mode: string; offered: { gradeIds: string[]; modes: string[] } }): Result<true, InviteError> {
+  if (!input.offered.gradeIds.includes(input.gradeId)) return err("grade_not_taught");
+  if (!input.offered.modes.includes(input.mode)) return err("mode_not_offered");
+  return ok(true);
 }
 
 /**

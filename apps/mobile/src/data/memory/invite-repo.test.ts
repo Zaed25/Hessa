@@ -29,4 +29,11 @@ describe("teacher adds a student, guardian joins by link (PRD §19.4)", () => {
     const { repos } = createMemoryRepositories();
     expect(await repos.invites.add({ ...input, offeringId: "o-lama-math" })).toEqual({ ok: false, error: "not_found" });
   });
+
+  it("refuses a grade or place the offering doesn't list", async () => {
+    const { repos } = createMemoryRepositories();
+    expect(await repos.invites.add({ ...input, gradeId: "no-such-grade" })).toEqual({ ok: false, error: "grade_not_taught" });
+    expect(await repos.invites.add({ ...input, mode: "no-such-mode" as never })).toEqual({ ok: false, error: "mode_not_offered" });
+    expect(await repos.invites.pending()).toEqual([]);
+  });
 });

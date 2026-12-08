@@ -241,6 +241,8 @@ export const ar = {
     deadline_passed: "فات وقت هالحصة.",
     name_required: "اكتب اسم الطالب.",
     grade_required: "اختار الصف.",
+    grade_not_taught: "هالصف مش من الصفوف اللي بتدرّسها بهالمادة.",
+    mode_not_offered: "هالمكان مش من الأماكن اللي بتدرّس فيها بهالمادة.",
     phone_invalid: "اكتب رقم موبايل سوري صحيح، متل 0933 123 456.",
     phone_mismatch: "هالرابط لرقم موبايل تاني. تأكد مع الأستاذ من الرقم.",
     already_joined: "هالرابط انفتح قبل.",

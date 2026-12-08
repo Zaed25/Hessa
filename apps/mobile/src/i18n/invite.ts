@@ -6,6 +6,7 @@ export const invite = {
   name: "اسم الطالب",
   grade: "الصف",
   subject: "المادة",
+  mode: "وين الدرس",
   guardianPhone: "موبايل ولي الأمر",
   phoneHint: "متل 0933 123 456. رقم ولي الأمر بس، مش رقم الولد.",
   notes: "ملاحظة (إذا بدك)",

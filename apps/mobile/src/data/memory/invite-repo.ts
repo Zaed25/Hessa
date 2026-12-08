@@ -1,4 +1,4 @@
-import { canJoin, err, ok, validateNewStudent } from "@hessa/domain";
+import { canJoin, err, fitsOffering, ok, validateNewStudent } from "@hessa/domain";
 import type { InviteRepository } from "../repositories";
 import type { Invite, Student } from "../types";
 import type { MemoryStore } from "./store";
@@ -10,10 +10,12 @@ export function inviteRepo(store: MemoryStore): InviteRepository {
   const find = (code: string) => store.state.invites.find((i) => i.code === code);
   return {
     add: async (input) => {
-      const teaches = store.state.offerings.some((o) => o.id === input.offeringId && o.teacherId === input.teacherId);
-      if (!teaches) return err("not_found");
+      const offering = store.state.offerings.find((o) => o.id === input.offeringId && o.teacherId === input.teacherId);
+      if (!offering) return err("not_found");
       const checked = validateNewStudent(input);
       if (!checked.ok) return checked;
+      const fits = fitsOffering({ gradeId: checked.value.gradeId, mode: input.mode, offered: offering });
+      if (!fits.ok) return fits;
       const teacher = store.state.teachers.find((t) => t.id === input.teacherId);
       const studentId = store.newId("s");
       // No guardian yet: the child belongs to nobody's account until the guardian confirms.

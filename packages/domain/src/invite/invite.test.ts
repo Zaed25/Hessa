@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { canJoin, normalizeSyrianMobile, validateNewStudent } from "./invite";
+import { canJoin, fitsOffering, normalizeSyrianMobile, validateNewStudent } from "./invite";
 
 describe("Syrian mobile numbers", () => {
   it("accepts local, international and Arabic-digit forms", () => {
-    for (const text of ["0933 222 001", "+963 933 222 001", "00963933222001", "٠٩٣٣٢٢٢٠٠١"]) {
+    for (const text of ["0933 222 001", "+963 933 222 001", "00963933222001", "963933222001", "933 222 001", "٠٩٣٣٢٢٢٠٠١"]) {
       expect(normalizeSyrianMobile(text)).toEqual({ ok: true, value: "0933222001" });
     }
   });
@@ -23,6 +23,17 @@ describe("adding a student (PRD §19.4)", () => {
     expect(validateNewStudent({ ...base, name: "  " })).toEqual({ ok: false, error: "name_required" });
     expect(validateNewStudent({ ...base, gradeId: "" })).toEqual({ ok: false, error: "grade_required" });
     expect(validateNewStudent({ ...base, guardianPhone: "123" })).toEqual({ ok: false, error: "phone_invalid" });
+  });
+});
+
+describe("the student fits the teacher's offering", () => {
+  const offered = { gradeIds: ["bac-sci", "g9"], modes: ["teacher_home"] };
+  it("accepts a listed grade and place", () => {
+    expect(fitsOffering({ gradeId: "g9", mode: "teacher_home", offered })).toEqual({ ok: true, value: true });
+  });
+  it("refuses a grade the teacher doesn't teach, or a place not offered", () => {
+    expect(fitsOffering({ gradeId: "g7", mode: "teacher_home", offered })).toEqual({ ok: false, error: "grade_not_taught" });
+    expect(fitsOffering({ gradeId: "g9", mode: "online", offered })).toEqual({ ok: false, error: "mode_not_offered" });
   });
 });
 
