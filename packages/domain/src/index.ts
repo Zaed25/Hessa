@@ -13,6 +13,7 @@ export * from "./trial/transitions";
 export * from "./trial/time-taken";
 export * from "./trial/eligibility";
 export * from "./search/rank";
+export * from "./search/filters";
 export * from "./search/match";
 export * from "./plan/limits";
 export * from "./lesson/recording";

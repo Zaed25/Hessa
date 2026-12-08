@@ -1,4 +1,4 @@
-import { isAtFreeLimit, matchingModes, rankTeachers, type Instant } from "@hessa/domain";
+import { applyFilters, isAtFreeLimit, matchingModes, rankTeachers, type Instant, type SearchFilters } from "@hessa/domain";
 import { useQuery } from "../../data/provider";
 import type { Repositories } from "../../data/repositories";
 import type { Mode, Offering, Student, Teacher } from "../../data/types";
@@ -14,13 +14,21 @@ export interface SearchResult {
   isFull: boolean;
 }
 
-async function search(repos: Repositories, child: Student, subjectId: string): Promise<SearchResult[]> {
+export interface SearchQuery {
+  child: Student | undefined;
+  subjectId: string;
+  filters: SearchFilters;
+}
+
+async function search(repos: Repositories, query: SearchQuery & { child: Student }): Promise<SearchResult[]> {
+  const { child, subjectId, filters } = query;
   const [teachers, offerings] = await Promise.all([repos.teachers.list(), repos.teachers.offerings()]);
   const need = { subjectId, gradeId: child.gradeId, areaId: child.areaId };
   const results: SearchResult[] = [];
   for (const offering of offerings) {
     const teacher = teachers.find((t) => t.id === offering.teacherId);
-    const modes = teacher ? matchingModes({ offering, teacher, need }) : [];
+    const matched = teacher ? matchingModes({ offering, teacher, need }) : [];
+    const modes = teacher ? applyFilters({ teacher, price: offering.price, modes: matched, filters }) : [];
     if (!teacher || modes.length === 0) continue;
     const [slots, activePlanStudents] = await Promise.all([
       repos.availability.freeSlots({ teacherId: teacher.id, durationMin: offering.trialDurationMin, studentId: child.id }),
@@ -35,8 +43,9 @@ async function search(repos: Repositories, child: Student, subjectId: string): P
   return rankTeachers(results);
 }
 
-export function useTeacherSearch(child: Student | undefined, subjectId: string) {
-  return useQuery(`search:${child?.id}:${subjectId}`, (repos) => (child ? search(repos, child, subjectId) : Promise.resolve([])));
+export function useTeacherSearch(query: SearchQuery) {
+  const { child } = query;
+  return useQuery(`search:${child?.id}:${query.subjectId}:${JSON.stringify(query.filters)}`, (repos) => (child ? search(repos, { ...query, child }) : Promise.resolve([])));
 }
 
 export function useGuardianChildren(guardianId: string) {

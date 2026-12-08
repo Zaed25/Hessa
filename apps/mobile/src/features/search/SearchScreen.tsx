@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import { isNarrowed, type SearchFilters } from "@hessa/domain";
 import { useState } from "react";
 import { Linking } from "react-native";
 import { Button, Chip, EmptyState, Row, Text } from "@hessa/ui";
@@ -9,6 +10,7 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { FilterPanel } from "./FilterPanel";
 import { TeacherCard } from "./TeacherCard";
 import { useCatalog, useGuardianChildren, useTeacherSearch } from "./useTeacherSearch";
 
@@ -22,7 +24,8 @@ export function SearchScreen() {
   const [childId, setChildId] = useState<string>();
   const [subjectId, setSubjectId] = useState("math");
   const child = children.data?.find((c) => c.id === childId) ?? children.data?.[0];
-  const results = useTeacherSearch(child, subjectId);
+  const [filters, setFilters] = useState<SearchFilters>({});
+  const results = useTeacherSearch({ child, subjectId, filters });
 
   return (
     <Screen>
@@ -41,14 +44,11 @@ export function SearchScreen() {
           ))}
         </Row>
       </Section>
+      <FilterPanel filters={filters} onChange={setFilters} />
       <QueryGate query={results}>
         {(list) =>
           list.length === 0 ? (
-            <EmptyState
-              title={ar.search.empty}
-              body={ar.search.emptyBody}
-              action={<Button kind="secondary" label={ar.search.whatsapp} onPress={() => Linking.openURL(SUPPORT_WHATSAPP)} />}
-            />
+            <NoResults narrowed={isNarrowed(filters)} onWiden={() => setFilters({})} />
           ) : (
             <>
               <Text variant="label">{list.length === 1 ? ar.search.resultsOne : fill(ar.search.results, { count: formatNumber(list.length) })}</Text>
@@ -67,5 +67,21 @@ export function SearchScreen() {
         }
       </QueryGate>
     </Screen>
+  );
+}
+
+/** Nothing matched: widen first if the family narrowed it, then talk to us (round 3 decision 4). */
+function NoResults({ narrowed, onWiden }: { narrowed: boolean; onWiden: () => void }) {
+  return (
+    <EmptyState
+      title={ar.search.empty}
+      body={narrowed ? ar.search.emptyNarrowed : ar.search.emptyBody}
+      action={
+        <Row wrap>
+          {narrowed ? <Button label={ar.search.widen} onPress={onWiden} /> : null}
+          <Button kind="secondary" label={ar.search.whatsapp} onPress={() => void Linking.openURL(SUPPORT_WHATSAPP)} />
+        </Row>
+      }
+    />
   );
 }
