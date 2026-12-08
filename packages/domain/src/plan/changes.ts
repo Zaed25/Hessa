@@ -68,7 +68,7 @@ export function effectiveStatus(plan: Plan, today: LocalDate): Plan["status"] {
   return plan.status;
 }
 
-/** "6 lessons go from 500 to 60,000, first one on 1 March" (PRD 16.4 preview). */
+/** "6 lessons go from 500 to 600, first one on 1 March" (PRD 16.4 preview). */
 export function previewPriceChange(input: {
   lessons: { start: Instant; price: number; status: string }[];
   effectiveFrom: LocalDate;

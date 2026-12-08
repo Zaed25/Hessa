@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { at } from "../test/clock";
 import { chargeFor, lateFee, previewFamilyCancellation } from "./fees";
 
-describe("lesson fees (PRD 16.5, price 50,000, policy half)", () => {
+describe("lesson fees (PRD 16.5, price 500, policy half)", () => {
   const base = { price: 500, policy: "half" as const };
 
   it("charges per outcome", () => {
@@ -17,7 +17,7 @@ describe("lesson fees (PRD 16.5, price 50,000, policy half)", () => {
   it("applies each policy and rounds an uneven half down", () => {
     expect(lateFee(500, "none")).toBe(0);
     expect(lateFee(500, "full")).toBe(500);
-    expect(lateFee(45_001, "half")).toBe(22_500);
+    expect(lateFee(451, "half")).toBe(225);
   });
 
   it("previews a family cancellation 10 hours before as late (acceptance 10)", () => {
