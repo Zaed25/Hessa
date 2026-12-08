@@ -25,7 +25,6 @@ export function availabilityRepo(store: MemoryStore): AvailabilityRepository {
   };
 }
 
-
 export function demoRepo(store: MemoryStore): DemoRepository {
   return {
     session: () => store.state.session,

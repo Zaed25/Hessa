@@ -17,14 +17,15 @@ describe("adding or editing a child (G2)", () => {
 });
 
 describe("archiving a child", () => {
-  const clear = { runningPlans: 0, upcomingLessons: 0, openBalances: 0 };
+  const clear = { runningPlans: 0, openRequests: 0, upcomingLessons: 0, openBalances: 0 };
   it("is allowed once nothing ties the child to a teacher", () => {
     expect(canArchive(clear)).toEqual({ ok: true, value: true });
   });
   it("waits for a running plan to end", () => {
     expect(canArchive({ ...clear, runningPlans: 1, upcomingLessons: 3 })).toEqual({ ok: false, error: "plan_running" });
   });
-  it("waits for booked lessons and an open balance, either way", () => {
+  it("waits for an open request, booked lessons and an open balance", () => {
+    expect(canArchive({ ...clear, openRequests: 1 })).toEqual({ ok: false, error: "request_open" });
     expect(canArchive({ ...clear, upcomingLessons: 1 })).toEqual({ ok: false, error: "lessons_booked" });
     expect(canArchive({ ...clear, openBalances: 1 })).toEqual({ ok: false, error: "balance_open" });
   });

@@ -76,7 +76,8 @@ export function trialRepo(store: MemoryStore): TrialRepository {
     send: async (input) => {
       const offering = store.state.offerings.find((o) => o.id === input.offeringId);
       const teacher = store.state.teachers.find((t) => t.id === offering?.teacherId);
-      const child = store.state.students.find((s) => s.id === input.studentId);
+      // An archived child is out of search and booking (G2).
+      const child = store.state.students.find((s) => s.id === input.studentId && !s.archived);
       if (!offering || !teacher || !child) return err("not_found");
       const bookable = canBookOffering({ offering, teacher, child, guardianId: input.guardianId, mode: input.mode });
       if (!bookable.ok) return bookable;

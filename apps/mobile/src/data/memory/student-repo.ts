@@ -4,6 +4,7 @@ import type { Student } from "../types";
 import type { MemoryStore } from "./store";
 
 const RUNNING = new Set(["offered", "active", "paused"]);
+const OPEN_REQUEST = new Set(["pending", "countered"]);
 
 /*
  * G2 "ولادي". TODO(backend): the API takes the guardian from the session token and checks
@@ -23,6 +24,7 @@ export function studentRepo(store: MemoryStore, ledger: LedgerRepository): Stude
     const pairs = await ledger.pairsForStudents([child.id]);
     return canArchive({
       runningPlans: state.plans.filter((p) => p.studentId === child.id && RUNNING.has(p.status)).length,
+      openRequests: state.trials.filter((t) => t.studentId === child.id && OPEN_REQUEST.has(t.status)).length,
       upcomingLessons: state.lessons.filter((l) => l.studentId === child.id && l.status === "scheduled" && l.end > state.now).length,
       openBalances: pairs.filter((p) => p.summary.balance !== 0).length,
     });

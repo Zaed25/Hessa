@@ -8,7 +8,7 @@ import { ar } from "../../i18n/ar";
 import { fill } from "../../lib/format";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
-import { useSave } from "../teacher-setup/useSetup";
+import { useSave } from "../shared/useSave";
 import { ArchiveChild } from "./ArchiveChild";
 import { ChildForm } from "./ChildForm";
 

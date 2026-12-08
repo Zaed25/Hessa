@@ -6,7 +6,7 @@ import { ar, errorText } from "../../i18n/ar";
 import { fill } from "../../lib/format";
 import { MoreToggle } from "../shared/MoreToggle";
 import { Section } from "../shared/Section";
-import { useSave } from "../teacher-setup/useSetup";
+import { useSave } from "../shared/useSave";
 
 /** One tap away, and closed with the reason while a plan, a booking or money is still open. */
 export function ArchiveChild({ child, guardianId }: { child: Student; guardianId: string }) {

@@ -62,4 +62,30 @@ describe("archiving a child", () => {
     store.update((s) => ({ ...s, ledger: [...s.ledger, { id: "c-nour", teacherId: "t-lama", studentId: id, kind: "charge", amount: 400, status: "confirmed", createdBy: "teacher", at: s.now }] }));
     expect(await repos.students.archive({ id, guardianId: "g-rana" })).toEqual({ ok: false, error: "balance_open" });
   });
+
+  it("waits for an open trial request, so a teacher never books a child the family can't see", async () => {
+    const { repos, store } = asRana();
+    const added = await repos.students.add({ guardianId: "g-rana", name: "نور", gradeId: "g9", areaId: "mezzeh" });
+    if (!added.ok) throw new Error(added.error);
+    const id = added.value.id;
+    const request = store.state.trials[0]!;
+    store.update((s) => ({ ...s, trials: [...s.trials, { ...request, id: "r-nour", studentId: id, status: "pending" }] }));
+    expect(await repos.students.archive({ id, guardianId: "g-rana" })).toEqual({ ok: false, error: "request_open" });
+  });
+
+  it("keeps an archived child out of new trial requests and plan offers", async () => {
+    const { repos, store } = asRana();
+    const added = await repos.students.add({ guardianId: "g-rana", name: "نور", gradeId: "g9", areaId: "mezzeh" });
+    if (!added.ok) throw new Error(added.error);
+    const id = added.value.id;
+    await repos.students.archive({ id, guardianId: "g-rana" });
+    const offering = store.state.offerings.find((o) => o.id === "o-lama-math")!;
+    const sent = await repos.trials.send({ guardianId: "g-rana", studentId: id, offeringId: offering.id, mode: offering.modes[0]!, start: store.state.now + 86_400_000 });
+    expect(sent).toEqual({ ok: false, error: "not_found" });
+
+    repos.demo.setSession({ role: "teacher", userId: "t-lama" });
+    const today = new Date(store.state.now + 2 * 86_400_000).toISOString().slice(0, 10);
+    const offered = await repos.plans.offer({ teacherId: "t-lama", studentId: id, offeringId: offering.id, mode: offering.modes[0]!, slots: [{ weekday: 1, startMin: 600 }], price: 400, startsOn: today });
+    expect(offered).toEqual({ ok: false, error: "not_found" });
+  });
 });
