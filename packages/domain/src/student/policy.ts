@@ -28,11 +28,17 @@ export type StudentError = "too_young" | "age_required" | "guardian_required";
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/** A real calendar day: "2024-13-45" and "2023-02-29" are not. */
+const isRealDate = (m: RegExpExecArray) => {
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]);
+};
+
 /** Full years on `today`, both Damascus dates ("YYYY-MM-DD"); a birthday counts from its day. */
 export function ageOn(input: { birthDate: LocalDate; today: LocalDate }): number | undefined {
   const b = DATE.exec(input.birthDate);
   const t = DATE.exec(input.today);
-  if (!b || !t || input.birthDate > input.today) return undefined;
+  if (!b || !t || !isRealDate(b) || !isRealDate(t) || input.birthDate > input.today) return undefined;
   const years = Number(t[1]) - Number(b[1]);
   const before = `${t[2]}-${t[3]}` < `${b[2]}-${b[3]}`;
   return before ? years - 1 : years;

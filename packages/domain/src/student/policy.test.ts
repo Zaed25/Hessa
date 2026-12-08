@@ -26,6 +26,8 @@ describe("a student's age, from the date of birth", () => {
   it("asks again for a missing, malformed or future date", () => {
     expect(band(undefined)).toEqual({ ok: false, error: "age_required" });
     expect(band("9/12/2010")).toEqual({ ok: false, error: "age_required" });
+    expect(band("2010-13-45")).toEqual({ ok: false, error: "age_required" });
+    expect(band("2011-02-29")).toEqual({ ok: false, error: "age_required" });
     expect(band("2027-01-01")).toEqual({ ok: false, error: "age_required" });
   });
 });
