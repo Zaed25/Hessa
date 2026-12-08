@@ -1,5 +1,6 @@
 import { err, ok, setupMissing, validateOffering, validatePlaces, validateSchedule, type Result } from "@hessa/domain";
-import type { TeacherRepository } from "../repositories";
+import { offeringActions } from "./offering-actions";
+import type { PlanRepository, TeacherRepository } from "../repositories";
 import type { Offering, Teacher } from "../types";
 import type { MemoryStore } from "./store";
 
@@ -7,7 +8,7 @@ import type { MemoryStore } from "./store";
  * TODO(backend): the API takes the teacher from the session token, never from the request.
  * The memory version stands in for that by refusing writes for anyone but the signed-in teacher.
  */
-export function teacherRepo(store: MemoryStore): TeacherRepository {
+export function teacherRepo(store: MemoryStore, plans: PlanRepository): TeacherRepository {
   const find = (id: string) => store.state.teachers.find((t) => t.id === id);
   const isMe = (id: string) => store.state.session?.role === "teacher" && store.state.session.userId === id;
   /** A teacher only edits their own record; anyone else gets "not_found", as if it weren't there. */
@@ -52,5 +53,6 @@ export function teacherRepo(store: MemoryStore): TeacherRepository {
       return change(teacherId, (t) => ({ ...t, schedule: checked.value }));
     },
     setProfile: async ({ teacherId, bio, policy }) => change(teacherId, (t) => ({ ...t, bio: bio.trim(), policy })),
+    ...offeringActions(store, { isMe, plans }),
   };
 }

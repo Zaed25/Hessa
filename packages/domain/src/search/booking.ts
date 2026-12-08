@@ -1,7 +1,7 @@
 import { err, ok, type Result } from "../shared/result";
 import { matchingModes, type ChildNeed, type LessonMode, type OfferingForMatch, type TeacherForMatch } from "./match";
 
-export type BookingError = "not_your_child" | "offering_mismatch" | "mode_not_allowed";
+export type BookingError = "not_your_child" | "offering_paused" | "offering_mismatch" | "mode_not_allowed";
 
 /**
  * Whether this family can book this offering for this child at this place: the child is
@@ -15,6 +15,7 @@ export function canBookOffering(input: {
   mode: LessonMode;
 }): Result<true, BookingError> {
   if (input.child.guardianId !== input.guardianId) return err("not_your_child");
+  if (input.offering.paused) return err("offering_paused");
   const need = { ...input.child, subjectId: input.offering.subjectId };
   const modes = matchingModes({ offering: input.offering, teacher: input.teacher, need });
   if (modes.length === 0) return err("offering_mismatch");

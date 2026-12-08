@@ -36,6 +36,8 @@ export interface Offering {
   durationMin: number;
   trialPrice: number;
   trialDurationMin: number;
+  /** Paused by the teacher: out of search and new requests; plans carry on (T9). */
+  paused?: boolean;
 }
 
 export interface Student {

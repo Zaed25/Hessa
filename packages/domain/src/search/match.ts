@@ -4,6 +4,8 @@ export interface OfferingForMatch {
   subjectId: string;
   gradeIds: string[];
   modes: LessonMode[];
+  /** Paused by the teacher (T9): out of search and new bookings; existing plans carry on. */
+  paused?: boolean;
 }
 
 export interface TeacherForMatch {
@@ -22,6 +24,7 @@ export interface ChildNeed {
  */
 export function matchingModes(input: { offering: OfferingForMatch; teacher: TeacherForMatch; need: ChildNeed }): LessonMode[] {
   const { offering, teacher, need } = input;
+  if (offering.paused) return [];
   if (offering.subjectId !== need.subjectId || !offering.gradeIds.includes(need.gradeId)) return [];
   return offering.modes.filter((mode) => mode !== "student_home" || teacher.serviceAreaIds.includes(need.areaId));
 }

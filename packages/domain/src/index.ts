@@ -29,3 +29,4 @@ export * from "./contact/phone";
 export * from "./invite/invite";
 export * from "./auth/login";
 export * from "./teacher/setup";
+export * from "./teacher/offerings";

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Banner, Button, Chip, Row, Text } from "@hessa/ui";
 import { ar, errorText } from "../../i18n/ar";
 import { Section } from "../shared/Section";
-import { toggle } from "./toggle";
+import { toggle } from "../shared/toggle";
 import { useSave, type SetupData } from "./useSetup";
 
 /** Step 2: asked only for the places the subject offers — home area, areas travelled to. */

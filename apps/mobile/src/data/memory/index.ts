@@ -12,18 +12,19 @@ import { trialRepo } from "./trial-repo";
 
 export function createMemoryRepositories(): { repos: Repositories; store: MemoryStore } {
   const store = new MemoryStore();
+  const plans = planRepo(store);
   return {
     store,
     repos: {
       auth: authRepo(store),
       catalog: catalogRepo(store),
-      teachers: teacherRepo(store),
+      teachers: teacherRepo(store, plans),
       availability: availabilityRepo(store),
       students: studentRepo(store),
       invites: inviteRepo(store),
       lessons: lessonRepo(store),
       trials: trialRepo(store),
-      plans: planRepo(store),
+      plans,
       ledger: ledgerRepo(store),
       notes: noteRepo(store),
       demo: demoRepo(store),

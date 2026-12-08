@@ -1,6 +1,7 @@
 /** Every user-facing string, in plain Levantine Arabic. Placeholders use {name}. */
 import { auth } from "./auth";
 import { setup } from "./setup";
+import { offerings } from "./offerings";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -227,6 +228,7 @@ export const ar = {
   invite,
   auth,
   setup,
+  offerings,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -255,6 +257,7 @@ export const ar = {
     service_areas_required: "اختار منطقة وحدة على الأقل بتروح عليها.",
     days_required: "اختار يوم واحد على الأقل.",
     hours_invalid: "وقت النهاية لازم يكون بعد البداية.",
+    offering_paused: "الأستاذ موقّف هالمادة هلق. جرّب أستاذ تاني أو اتصل فيه.",
     hours_too_short: "الوقت أقصر من حصة وحدة. طوّلو شوي.",
     window_invalid: "في وقت غلط بالجدول.",
     adult_required: "التطبيق للكبار بس (١٨ سنة وأكتر). إذا انت طالب أصغر، خلّي أهلك يعملوا الحساب ويضيفوك.",
