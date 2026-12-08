@@ -27,6 +27,12 @@ function switchTo(person: (typeof PEOPLE)[number], setSession: (s: Session) => v
   router.replace(person.home);
 }
 
+function signOut(signOutNow: () => void) {
+  signOutNow();
+  if (router.canDismiss()) router.dismissAll();
+  router.replace("/welcome");
+}
+
 /** Mockup-only: switch who is using the app and move the clock to see deadlines play out. */
 export function DemoScreen() {
   const { now, session, demo } = useDemo();
@@ -54,7 +60,7 @@ export function DemoScreen() {
         ))}
       </Section>
       <PendingLinks />
-      <Button kind="secondary" label={ar.auth.signOut} onPress={() => { repos.auth.signOut(); if (router.canDismiss()) router.dismissAll(); router.replace("/welcome"); }} />
+      <Button kind="secondary" label={ar.auth.signOut} onPress={() => signOut(repos.auth.signOut)} />
       <Button kind="danger" label={ar.demo.reset} onPress={() => demo.reset()} />
     </Screen>
   );

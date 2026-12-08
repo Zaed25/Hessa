@@ -7,7 +7,7 @@ import { err, ok, type Result } from "../shared/result";
  * the code by SMS and checks it; these rules only decide what the screens accept.
  */
 
-export type LoginError = "phone_invalid" | "code_invalid" | "name_required" | "area_required" | "gender_required";
+export type LoginError = "phone_invalid" | "code_invalid" | "name_required" | "area_required" | "gender_required" | "adult_required";
 
 export const LOGIN_RULES = { codeLength: 6 } as const;
 
@@ -46,6 +46,11 @@ export interface NewAccount {
   areaId?: string;
   /** Teachers only: shown as "أ." or "آنسة" and used by the search filter. */
   gender?: "male" | "female";
+  /**
+   * The person says they are 18 or older (PRD §19.5). Minors never get an account of their
+   * own: a parent signs up and adds them, so nothing reaches a child that the parent can't see.
+   */
+  adult?: boolean;
 }
 
 /** Checked when a new person finishes signing up. A role can't be added twice on one number. */
@@ -54,6 +59,7 @@ export function validateNewAccount(input: NewAccount & { existing: Account[] }):
   if (!name) return err("name_required");
   if (input.role === "guardian" && !input.areaId) return err("area_required");
   if (input.role === "teacher" && !input.gender) return err("gender_required");
+  if (input.adult !== true) return err("adult_required");
   if (input.existing.some((a) => a.role === input.role)) return err("already_registered");
-  return ok(input.role === "teacher" ? { role: "teacher", name, gender: input.gender } : { role: "guardian", name, areaId: input.areaId });
+  return ok(input.role === "teacher" ? { role: "teacher", name, gender: input.gender, adult: true } : { role: "guardian", name, areaId: input.areaId, adult: true });
 }

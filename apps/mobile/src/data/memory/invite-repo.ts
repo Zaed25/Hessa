@@ -1,4 +1,4 @@
-import { canJoin, err, fitsOffering, ok, validateNewStudent } from "@hessa/domain";
+import { canJoin, err, fitsOffering, normalizeSyrianMobile, ok, validateNewStudent } from "@hessa/domain";
 import type { InviteRepository } from "../repositories";
 import type { Invite, Student } from "../types";
 import type { MemoryStore } from "./store";
@@ -53,7 +53,9 @@ export function inviteRepo(store: MemoryStore): InviteRepository {
     },
     waitingFor: async (guardianId) => {
       const guardian = store.state.guardians.find((g) => g.id === guardianId);
-      const open = store.state.invites.filter((i) => i.joinedAt === undefined && i.guardianPhone === guardian?.phone);
+      const mine = guardian ? normalizeSyrianMobile(guardian.phone) : undefined;
+      const sameNumber = (phone: string) => { const n = normalizeSyrianMobile(phone); return !!mine?.ok && n.ok && n.value === mine.value; };
+      const open = store.state.invites.filter((i) => i.joinedAt === undefined && sameNumber(i.guardianPhone));
       return open.map((invite) => ({
         invite,
         childName: store.state.students.find((s) => s.id === invite.studentId)?.name ?? "",

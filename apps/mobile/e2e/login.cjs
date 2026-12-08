@@ -32,6 +32,9 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   ok((await p.getByText("اختار أستاذ أو آنسة.").count()) === 1, "a teacher must pick أستاذ or آنسة");
   await visible(p, "آنسة").click();
   await visible(p, "يلا نبلّش").click();
+  ok((await p.getByText(/التطبيق للكبار بس/).count()) >= 1, "sign-up is refused without saying 18 or older (minor protection)");
+  await visible(p, "عمري ١٨ سنة أو أكتر").click();
+  await visible(p, "يلا نبلّش").click();
   await p.waitForTimeout(700);
   ok((await p.getByRole("tab", { name: /يومي/ }).count()) >= 1, `the new teacher lands on her day in ${((Date.now() - started) / 1000).toFixed(1)}s`);
 
@@ -50,9 +53,10 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await visible(p, "اطلع من الحساب").click();
   await p.waitForTimeout(600);
   await signIn(p, "+963 955 000 222");
-  await visible(p, "أنا أهل أو طالب").click();
+  await visible(p, "أنا ولي أمر، أو طالب عمري ١٨ أو أكتر").click();
   await p.getByLabel("اسمك").fill("أم نور");
   await visible(p, "المزة").click();
+  await visible(p, "عمري ١٨ سنة أو أكتر").click();
   await visible(p, "يلا نبلّش").click();
   await p.waitForTimeout(700);
   ok((await p.getByText(/سامر الحلبي ضاف نور/).count()) === 1, "the new parent sees Samer's link waiting on ولادي");
@@ -61,6 +65,12 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await visible(p, "إي، أكّد").click();
   await p.waitForTimeout(700);
   ok((await p.getByText(/سامر الحلبي ضاف نور/).count()) === 0 && (await p.getByText("نور").count()) >= 1, "after confirming, Noor is on her home");
+
+  // A parent opening a teacher-only page is sent to their own home, and nothing shows first.
+  await p.goto(B + "/student/s-lian");
+  await p.getByText("أهلا بحصّة").waitFor();
+  await signIn(p, "0933 222 001");
+  ok(p.url().endsWith("/children") && (await p.getByText("ليان").locator("visible=true").count()) === 0, "a parent can't open a teacher's student page");
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   await browser.close();

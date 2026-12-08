@@ -21,7 +21,7 @@ describe("signing in with a mobile number (G1)", () => {
 
   it("signs up a new teacher hidden from search until setup", async () => {
     const { repos } = createMemoryRepositories();
-    const made = await repos.auth.signUp({ phone: "0955 000 111", role: "teacher", name: "هبة", gender: "female" });
+    const made = await repos.auth.signUp({ adult: true, phone: "0955 000 111", role: "teacher", name: "هبة", gender: "female" });
     if (!made.ok) throw new Error(made.error);
     expect(await repos.teachers.offerings(made.value.userId)).toEqual([]);
     expect((await repos.teachers.get(made.value.userId))?.schedule.windows).toEqual([]);
@@ -30,7 +30,7 @@ describe("signing in with a mobile number (G1)", () => {
   it("shows a new parent the links a teacher already sent to their number", async () => {
     const { repos } = createMemoryRepositories();
     await repos.invites.add({ teacherId: "t-samer", name: "نور", gradeId: "bac-sci", offeringId: "o-samer-math", mode: "student_home", guardianPhone: "0955 000 222" });
-    const made = await repos.auth.signUp({ phone: "+963 955 000 222", role: "guardian", name: "هبة", areaId: "mezzeh" });
+    const made = await repos.auth.signUp({ adult: true, phone: "+963 955 000 222", role: "guardian", name: "هبة", areaId: "mezzeh" });
     if (!made.ok) throw new Error(made.error);
     expect((await repos.invites.waitingFor(made.value.userId)).map((w) => [w.childName, w.teacherName])).toEqual([["نور", "سامر الحلبي"]]);
   });

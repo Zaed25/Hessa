@@ -31,14 +31,20 @@ describe("finding the person behind a number", () => {
 });
 
 describe("signing up", () => {
+  it("is for adults only: a minor never gets an account of their own (PRD §19.5)", () => {
+    for (const adult of [undefined, false]) {
+      expect(validateNewAccount({ adult, role: "guardian", name: "سلمى", areaId: "mezzeh", existing: [] })).toEqual({ ok: false, error: "adult_required" });
+      expect(validateNewAccount({ adult, role: "teacher", name: "هبة", gender: "female", existing: [] })).toEqual({ ok: false, error: "adult_required" });
+    }
+  });
   it("needs a name, and an area for families", () => {
-    expect(validateNewAccount({ role: "teacher", name: "  ", existing: [] })).toEqual({ ok: false, error: "name_required" });
-    expect(validateNewAccount({ role: "teacher", name: "هبة", existing: [] })).toEqual({ ok: false, error: "gender_required" });
-    expect(validateNewAccount({ role: "guardian", name: "هبة", existing: [] })).toEqual({ ok: false, error: "area_required" });
-    expect(validateNewAccount({ role: "guardian", name: " هبة ", areaId: "mezzeh", existing: [] })).toEqual({ ok: true, value: { role: "guardian", name: "هبة", areaId: "mezzeh" } });
+    expect(validateNewAccount({ adult: true, role: "teacher", name: "  ", existing: [] })).toEqual({ ok: false, error: "name_required" });
+    expect(validateNewAccount({ adult: true, role: "teacher", name: "هبة", existing: [] })).toEqual({ ok: false, error: "gender_required" });
+    expect(validateNewAccount({ adult: true, role: "guardian", name: "هبة", existing: [] })).toEqual({ ok: false, error: "area_required" });
+    expect(validateNewAccount({ adult: true, role: "guardian", name: " هبة ", areaId: "mezzeh", existing: [] })).toEqual({ ok: true, value: { role: "guardian", name: "هبة", areaId: "mezzeh", adult: true } });
   });
   it("lets a parent also sign up as a teacher, but not twice as the same", () => {
-    expect(validateNewAccount({ role: "teacher", name: "رنا", gender: "female", existing: [rana] }).ok).toBe(true);
-    expect(validateNewAccount({ role: "guardian", name: "رنا", areaId: "mezzeh", existing: [rana] })).toEqual({ ok: false, error: "already_registered" });
+    expect(validateNewAccount({ adult: true, role: "teacher", name: "رنا", gender: "female", existing: [rana] }).ok).toBe(true);
+    expect(validateNewAccount({ adult: true, role: "guardian", name: "رنا", areaId: "mezzeh", existing: [rana] })).toEqual({ ok: false, error: "already_registered" });
   });
 });
