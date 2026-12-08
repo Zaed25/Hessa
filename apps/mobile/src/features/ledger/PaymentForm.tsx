@@ -9,17 +9,29 @@ import type { LedgerAction } from "./useLedger";
 const METHODS = Object.keys(ar.ledger.methods) as PaymentMethod[];
 const FORM_ID = "payment-form";
 
-export function PaymentForm({ teacherId, studentId, action }: { teacherId: string; studentId: string; action: LedgerAction }) {
+interface Props {
+  teacherId: string;
+  studentId: string;
+  isTeacher: boolean;
+  /** What's left; the amount starts with it so one tap is usually enough. */
+  balance: number;
+  action: LedgerAction;
+}
+
+/** The one main button: "قبضت" for the teacher, "دفعت" for the family (PRD §19.2). */
+export function PaymentForm({ teacherId, studentId, isTeacher, balance, action }: Props) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
+  const label = isTeacher ? ar.ledger.paidTeacher : ar.ledger.paidFamily;
   const value = parseAmount(amount);
-  if (!open) return <Button kind="secondary" label={ar.ledger.logPayment} onPress={() => setOpen(true)} />;
+  const start = () => {
+    setAmount(balance > 0 ? String(balance) : "");
+    setOpen(true);
+  };
+  if (!open) return <Button label={label} onPress={start} />;
   const save = async () => {
-    if (await action.run(FORM_ID, (l) => l.logPayment({ teacherId, studentId, amount: value, method }))) {
-      setOpen(false);
-      setAmount("");
-    }
+    if (await action.run(FORM_ID, (l) => l.logPayment({ teacherId, studentId, amount: value, method }))) setOpen(false);
   };
   return (
     <Card>

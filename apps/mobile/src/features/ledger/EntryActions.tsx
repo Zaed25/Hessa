@@ -11,42 +11,52 @@ export const reasonText = (reason: string | undefined) => (reason === WITHDRAWN_
 
 type Props = { entry: LedgerRecord; isTeacher: boolean; action: LedgerAction; reversed: boolean };
 type Run = (fn: Parameters<LedgerAction["run"]>[1]) => Promise<boolean>;
+type Ask = "reject" | "reverse";
+type Item = { label: string; danger?: boolean; onPress: () => void };
 
 /**
- * The buttons a line offers to the person looking at it. They only decide what to show;
- * the domain rules still decide what is allowed when pressed.
+ * What a line offers the person reading it (PRD §19.2). Only "وصلتني" on a payment waiting
+ * for the teacher is out in the open; everything else sits behind "⋯". The domain rules
+ * still decide what is allowed when pressed.
  */
 export function EntryActions({ entry, isTeacher, action, reversed }: Props) {
-  const [asking, setAsking] = useState<"reject" | "reverse">();
+  const [asking, setAsking] = useState<Ask>();
+  const [open, setOpen] = useState(false);
   const run: Run = (fn) => action.run(entry.id, fn);
   if (asking) return <ReasonInput entry={entry} mode={asking} run={run} onDone={() => setAsking(undefined)} />;
-  return isTeacher
-    ? <TeacherActions entry={entry} reversed={reversed} run={run} ask={setAsking} />
-    : <FamilyActions entry={entry} reversed={reversed} run={run} />;
-}
-
-function FamilyActions({ entry, reversed, run }: { entry: LedgerRecord; reversed: boolean; run: Run }) {
-  if (entry.kind === "payment" && entry.status === "pending" && entry.createdBy === "family") {
-    return <Button compact kind="ghost" label={ar.ledger.withdraw} onPress={() => run((l) => l.withdraw(entry.id))} />;
-  }
-  const disputable = entry.kind === "charge" && entry.status === "confirmed" && !entry.disputedAt && !reversed;
-  return disputable ? <Button compact kind="ghost" label={ar.ledger.dispute} onPress={() => run((l) => l.dispute(entry.id))} /> : null;
-}
-
-function TeacherActions({ entry, reversed, run, ask }: { entry: LedgerRecord; reversed: boolean; run: Run; ask: (m: "reject" | "reverse") => void }) {
-  const pendingPayment = entry.kind === "payment" && entry.status === "pending";
-  const canCorrect = !reversed && entry.kind !== "reversal" && (entry.status === "confirmed" || entry.status === "disputed");
+  const items = isTeacher ? teacherItems({ entry, reversed, run, ask: setAsking }) : familyItems(entry, run);
+  const confirm = isTeacher && entry.kind === "payment" && entry.status === "pending";
+  if (!confirm && items.length === 0) return null;
   return (
     <Row wrap>
-      {pendingPayment ? <Button compact label={ar.ledger.confirm} onPress={() => run((l) => l.confirm(entry.id))} /> : null}
-      {pendingPayment ? <Button compact kind="danger" label={ar.ledger.reject} onPress={() => ask("reject")} /> : null}
-      {entry.status === "disputed" ? <Button compact label={ar.ledger.uphold} onPress={() => run((l) => l.uphold(entry.id))} /> : null}
-      {canCorrect ? <Button compact kind="ghost" label={ar.ledger.reverse} onPress={() => ask("reverse")} /> : null}
+      {confirm ? <Button compact label={ar.ledger.confirm} onPress={() => run((l) => l.confirm(entry.id))} /> : null}
+      <More items={items} open={open} onOpen={() => setOpen(true)} />
     </Row>
   );
 }
 
-function ReasonInput({ entry, mode, run, onDone }: { entry: LedgerRecord; mode: "reject" | "reverse"; run: Run; onDone: () => void }) {
+function More({ items, open, onOpen }: { items: Item[]; open: boolean; onOpen: () => void }) {
+  if (items.length === 0) return null;
+  if (!open) return <Button compact kind="ghost" label="⋯" accessibilityLabel={ar.ledger.more} onPress={onOpen} />;
+  return <>{items.map((i) => <Button key={i.label} compact kind={i.danger ? "danger" : "ghost"} label={i.label} onPress={i.onPress} />)}</>;
+}
+
+function familyItems(entry: LedgerRecord, run: Run): Item[] {
+  const mine = entry.kind === "payment" && entry.status === "pending" && entry.createdBy === "family";
+  return mine ? [{ label: ar.ledger.withdraw, onPress: () => void run((l) => l.withdraw(entry.id)) }] : [];
+}
+
+function teacherItems({ entry, reversed, run, ask }: { entry: LedgerRecord; reversed: boolean; run: Run; ask: (m: Ask) => void }): Item[] {
+  const items: Item[] = [];
+  if (entry.kind === "payment" && entry.status === "pending") items.push({ label: ar.ledger.reject, danger: true, onPress: () => ask("reject") });
+  // Disputes can no longer be raised (§19.2); ones already in the data can still be closed.
+  if (entry.status === "disputed") items.push({ label: ar.ledger.uphold, onPress: () => void run((l) => l.uphold(entry.id)) });
+  const canCorrect = !reversed && entry.kind !== "reversal" && (entry.status === "confirmed" || entry.status === "disputed");
+  if (canCorrect) items.push({ label: ar.ledger.reverse, onPress: () => ask("reverse") });
+  return items;
+}
+
+function ReasonInput({ entry, mode, run, onDone }: { entry: LedgerRecord; mode: Ask; run: Run; onDone: () => void }) {
   const [reason, setReason] = useState("");
   const submit = async () => {
     const done = await run((l) => (mode === "reject" ? l.reject({ id: entry.id, reason }) : l.reverse({ id: entry.id, reason })));
