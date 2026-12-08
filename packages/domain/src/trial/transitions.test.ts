@@ -73,4 +73,13 @@ describe("trial lifecycle (PRD 16.3, §19.3)", () => {
     expect(chooseCounterOption(countered, { option, now: option })).toEqual({ ok: false, error: "deadline_passed" });
     expect(declineCounter(countered, option)).toEqual({ ok: false, error: "deadline_passed" });
   });
+
+  it("refuses an offered time that has already passed, even if the request is still open", () => {
+    const past = at("2026-12-13", "17:00");
+    const later = at("2026-12-14", "17:00");
+    // Two options can only come from old data; the later one keeps the request open.
+    const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [past, later] });
+    expect(chooseCounterOption(countered, { option: past, now: past })).toEqual({ ok: false, error: "deadline_passed" });
+    expect(chooseCounterOption(countered, { option: later, now: past }).ok).toBe(true);
+  });
 });

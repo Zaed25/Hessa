@@ -58,7 +58,7 @@ export function PlanOfferScreen({ studentId, offeringId, mode }: Props) {
                 <Text variant="label">{ar.offer.check}</Text>
                 <Text color={colors.success}>{preview.data.ok.length === 1 ? ar.offer.fitsOne : fill(ar.offer.fits, { count: formatNumber(preview.data.ok.length) })}</Text>
                 {conflicts.length > 0 ? <Banner tone="warning" text={`${fill(ar.offer.conflicts, { dates: formatDates(conflicts.map((c) => c.date)) })}. ${ar.offer.fixConflicts}`} /> : null}
-                <Text variant="caption" color={colors.muted}>{ar.offer.validFor}</Text>
+                <Text variant="caption" color={colors.muted}>{ar.offer.openUntilAnswered}</Text>
               </Card>
             ) : null}
             {error ? <Banner tone="danger" text={errorText(error)} /> : null}
