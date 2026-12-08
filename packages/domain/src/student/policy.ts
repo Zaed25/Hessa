@@ -1,5 +1,6 @@
 import { err, ok, type Result } from "../shared/result";
 import type { LessonMode } from "../search/match";
+import type { LocalDate } from "../time/damascus";
 
 /*
  * Student accounts (round 4, founder decision 9 Dec 2026): a student, minor or not, has an
@@ -20,22 +21,38 @@ export interface StudentPolicy {
   homeVisitApproval: "guardian" | "none";
 }
 
-export const DEFAULT_STUDENT_POLICY: StudentPolicy = { guardianLink: "before_booking", homeVisitApproval: "guardian" };
+export const DEFAULT_STUDENT_POLICY: Readonly<StudentPolicy> = Object.freeze({ guardianLink: "before_booking", homeVisitApproval: "guardian" });
 
 export type AgeBand = "minor" | "adult";
 export type StudentError = "too_young" | "age_required" | "guardian_required";
 
-/** The age band from the age the student types; under 13 can't sign up alone. */
-export function ageBandOf(age: number | undefined): Result<AgeBand, StudentError> {
-  if (age === undefined || !Number.isInteger(age) || age <= 0) return err("age_required");
+const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Full years on `today`, both Damascus dates ("YYYY-MM-DD"); a birthday counts from its day. */
+export function ageOn(input: { birthDate: LocalDate; today: LocalDate }): number | undefined {
+  const b = DATE.exec(input.birthDate);
+  const t = DATE.exec(input.today);
+  if (!b || !t || input.birthDate > input.today) return undefined;
+  const years = Number(t[1]) - Number(b[1]);
+  const before = `${t[2]}-${t[3]}` < `${b[2]}-${b[3]}`;
+  return before ? years - 1 : years;
+}
+
+/**
+ * The age band from the date of birth (PRD §17.3), worked out again each time so it never goes
+ * stale: a minor becomes an adult on their 18th birthday. Under 13 can't sign up alone.
+ */
+export function ageBandOf(input: { birthDate?: LocalDate; today: LocalDate }): Result<AgeBand, StudentError> {
+  const age = input.birthDate ? ageOn({ birthDate: input.birthDate, today: input.today }) : undefined;
+  if (age === undefined) return err("age_required");
   if (age < STUDENT_RULES.minAge) return err("too_young");
   return ok(age >= STUDENT_RULES.adultAge ? "adult" : "minor");
 }
 
 interface StudentLike {
   ageBand: AgeBand;
-  /** Empty when no guardian is linked yet. */
-  guardianId: string;
+  /** Missing or empty when no guardian is linked yet. */
+  guardianId?: string;
 }
 
 /** Whether this student can send a request or accept a plan now. */
@@ -47,8 +64,8 @@ export function canStudentBook(input: { student: StudentLike; policy: StudentPol
 
 /**
  * A teacher coming to a minor's home waits for the guardian's yes when the platform says so.
- * With no guardian linked (only possible when linking is optional) there is no one to ask, so the
- * request waits until one is linked.
+ * With no guardian linked (only possible when linking is optional) it still waits: the request
+ * stays with the student until a guardian is linked and says yes.
  */
 export function needsGuardianApproval(input: { student: StudentLike; mode: LessonMode; policy: StudentPolicy; bookedBy: "student" | "guardian" }): boolean {
   const { student, policy } = input;
@@ -57,4 +74,4 @@ export function needsGuardianApproval(input: { student: StudentLike; mode: Lesso
 }
 
 /** Who sees a minor's requests, lessons, plans, ledger and messages: the guardian always, when linked. */
-export const guardianSees = (student: StudentLike): boolean => student.ageBand === "minor" && student.guardianId !== "";
+export const guardianSees = (student: StudentLike): boolean => student.ageBand === "minor" && !!student.guardianId;
