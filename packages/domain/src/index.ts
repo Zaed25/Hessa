@@ -33,3 +33,4 @@ export * from "./teacher/setup";
 export * from "./teacher/offerings";
 export * from "./availability/holiday";
 export * from "./family/child";
+export * from "./student/policy";

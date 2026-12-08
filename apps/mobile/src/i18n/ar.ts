@@ -336,6 +336,16 @@ export const ar = {
     plus1d: "+ يوم",
     reset: "رجّع البيانات من الأول",
     open: "تجريب",
+    platform: {
+      title: "إعدادات المنصة",
+      hint: "لفريق حصّة بس. بعدين بتنتقل للوحة التحكم.",
+      guardianLink: "الطالب القاصر وولي الأمر",
+      beforeBooking: "لازم يربط ولي أمر قبل أول حجز",
+      optional: "ربط ولي الأمر اختياري",
+      homeVisit: "حصة عند الطالب القاصر",
+      guardianApproves: "بدها موافقة الأهل",
+      guardianTold: "الأهل بيوصلهم خبر بس",
+    },
   },
 } as const;
 

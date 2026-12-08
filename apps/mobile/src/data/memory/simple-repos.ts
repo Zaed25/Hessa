@@ -3,6 +3,7 @@ import type {
   AvailabilityRepository,
   CatalogRepository,
   DemoRepository,
+  PlatformRepository,
 } from "../repositories";
 import { syncPlans } from "./plan-sync";
 import { slotQuery } from "./slot-query";
@@ -21,6 +22,16 @@ export function availabilityRepo(store: MemoryStore): AvailabilityRepository {
     freeSlots: async (input) => {
       const query = slotQuery(store.state, input);
       return query ? computeFreeSlots(query) : [];
+    },
+  };
+}
+
+export function platformRepo(store: MemoryStore): PlatformRepository {
+  return {
+    policy: async () => store.state.policy,
+    setPolicy: async (policy) => {
+      store.update((s) => ({ ...s, policy }));
+      return policy;
     },
   };
 }
