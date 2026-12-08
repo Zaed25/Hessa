@@ -197,6 +197,38 @@ async function advance(p, label) {
   await p.waitForTimeout(400);
   ok((await p.getByText("ملغاة", { exact: true }).count()) === 1, "lesson cancelled");
 
+  // Round 3 — teacher first (PRD §19.4): Samer adds Nour with Rana's number; Rana opens the link and confirms.
+  await asTeacher(p);
+  await p.getByRole("tab", { name: /طلابي/ }).click();
+  await p.waitForTimeout(400);
+  const addStarted = Date.now();
+  await p.getByRole("button", { name: "ضيف طالب" }).locator("visible=true").first().click();
+  await p.waitForTimeout(400);
+  await p.getByLabel("اسم الطالب").fill("نور");
+  await p.getByLabel("موبايل ولي الأمر").fill("123");
+  await p.getByRole("button", { name: "ضيفو" }).click();
+  await p.waitForTimeout(300);
+  ok((await p.getByText(/اكتب رقم موبايل سوري صحيح/).count()) === 1, "a wrong number is refused before anything is saved");
+  await p.getByLabel("موبايل ولي الأمر").fill("0933 222 001");
+  await p.getByRole("button", { name: "ضيفو" }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("انضاف نور").count()) === 1 && (await p.getByRole("button", { name: "شارك الرابط" }).count()) === 1, "student added, link ready to share");
+  const addSeconds = (Date.now() - addStarted) / 1000;
+  await p.getByRole("button", { name: "خلص" }).click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("ناطر ولي الأمر يفتح الرابط").locator("visible=true").count()) >= 1, "the student waits for the guardian in the list");
+
+  await asGuardian(p);
+  ok((await p.getByText("نور · بكالوريا علمي").count()) === 0, "the child is not in the family before the link is opened");
+  await openDemo(p);
+  await p.getByRole("button", { name: "افتح رابط نور" }).locator("visible=true").first().click();
+  await p.waitForTimeout(600);
+  ok((await p.getByText("سامر الحلبي ضاف نور").count()) === 1, "the guardian sees who added which child");
+  await p.getByRole("button", { name: "إي، أكّد" }).click();
+  await p.waitForTimeout(600);
+  ok((await p.getByText("نور · بكالوريا علمي").locator("visible=true").count()) === 1, "after confirming, the child is on the family's home (ولادي)");
+  console.log(`adding a student took ${addSeconds.toFixed(1)}s in automation (the 90s target is for real teachers)`);
+
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   console.log(`booking journey took ${bookingSeconds.toFixed(1)}s in automation (the 60s target is for real parents)`);
   await browser.close();

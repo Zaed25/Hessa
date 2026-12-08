@@ -1,11 +1,11 @@
 import type { Instant } from "@hessa/domain";
-import type { LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import type { Guardian, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
 import { syncPlans } from "./plan-sync";
 import { seedLedger, seedNotes } from "./seed/money";
 import { seedPlans } from "./seed/plans";
 import { seedLessons, seedTrials, DEMO_NOW } from "./seed/activity";
 import { areas, grades, subjects } from "./seed/catalog";
-import { students } from "./seed/families";
+import { guardians, students } from "./seed/families";
 import { offerings, teachers } from "./seed/teachers";
 
 export interface State {
@@ -16,7 +16,9 @@ export interface State {
   areas: Named[];
   teachers: Teacher[];
   offerings: Offering[];
+  guardians: Guardian[];
   students: Student[];
+  invites: Invite[];
   lessons: Lesson[];
   trials: TrialRequestRecord[];
   plans: PlanRecord[];
@@ -29,7 +31,8 @@ function initialState(): State {
   const seeded: State = {
     now: DEMO_NOW,
     session: { role: "guardian", userId: "g-rana" },
-    subjects, grades, areas, teachers, offerings, students,
+    subjects, grades, areas, teachers, offerings, guardians, students,
+    invites: [],
     lessons: seedLessons(),
     trials: seedTrials(),
     plans: seedPlans(),

@@ -1,5 +1,5 @@
-import type { BookingError, DeclineReason, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
-import type { Charge, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { BookingError, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -31,6 +31,28 @@ export interface AvailabilityRepository {
 export interface StudentRepository {
   byGuardian(guardianId: string): Promise<Student[]>;
   get(id: string): Promise<Student | undefined>;
+}
+
+export interface NewStudentInput {
+  teacherId: string;
+  name: string;
+  gradeId: string;
+  offeringId: string;
+  mode: Mode;
+  guardianPhone: string;
+  notes?: string;
+}
+
+/** Teacher first (PRD §19.4): add a student you already teach, then the guardian joins by link. */
+export interface InviteRepository {
+  add(input: NewStudentInput): Promise<Result<Invite, InviteError | "not_found">>;
+  forTeacher(teacherId: string): Promise<Invite[]>;
+  /** What the guardian sees on opening the link. */
+  open(code: string): Promise<{ invite: Invite; student: Student; teacher: Teacher } | undefined>;
+  /** The signed-in guardian confirms the child; it moves to their account. */
+  join(input: { code: string; guardianId: string }): Promise<Result<Student, InviteError | "not_found">>;
+  /** Mockup only: links not yet opened, so the demo panel can open one. */
+  pending(): Promise<Invite[]>;
 }
 
 export interface LessonRepository {
@@ -146,6 +168,7 @@ export interface Repositories {
   teachers: TeacherRepository;
   availability: AvailabilityRepository;
   students: StudentRepository;
+  invites: InviteRepository;
   lessons: LessonRepository;
   trials: TrialRepository;
   plans: PlanRepository;

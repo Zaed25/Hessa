@@ -1,4 +1,5 @@
 /** Every user-facing string, in plain Levantine Arabic. Placeholders use {name}. */
+import { invite } from "./invite";
 import { ledger } from "./ledger";
 
 export const ar = {
@@ -221,6 +222,14 @@ export const ar = {
     homeworkLine: "الوظيفة: {text}",
   },
   ledger,
+  invite,
+  children: {
+    empty: "ما في ولاد لسا",
+    emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
+    next: "الحصة الجاية: {time} · {teacher}",
+    noNext: "ما في حصة جاية محجوزة",
+    lastNote: "آخر ملاحظة: {covered}",
+  },
   students: {
     title: "طلابي",
     empty: "ما عندك طلاب لسا",
@@ -230,6 +239,11 @@ export const ar = {
   errors: {
     invalid_state: "هالطلب تغيّرت حالتو. حدّث الصفحة.",
     deadline_passed: "فات وقت هالحصة.",
+    name_required: "اكتب اسم الطالب.",
+    grade_required: "اختار الصف.",
+    phone_invalid: "اكتب رقم موبايل سوري صحيح، متل 0933 123 456.",
+    phone_mismatch: "هالرابط لرقم موبايل تاني. تأكد مع الأستاذ من الرقم.",
+    already_joined: "هالرابط انفتح قبل.",
     no_options: "اختار وقت واحد عالأقل.",
     too_many_options: "بتقدر تقترح وقت واحد بس.",
     duplicate_options: "في وقت مكرر.",

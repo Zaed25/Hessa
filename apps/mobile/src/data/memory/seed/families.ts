@@ -1,9 +1,9 @@
-import type { Student } from "../../types";
+import type { Guardian, Student } from "../../types";
 
-export const guardians = [
-  { id: "g-rana", name: "رنا العلي", areaId: "mezzeh" },
-  { id: "g-omar", name: "أبو عمر", areaId: "rukn" },
-  { id: "g-other", name: "عيلة تانية", areaId: "mezzeh" },
+export const guardians: Guardian[] = [
+  { id: "g-rana", name: "رنا العلي", areaId: "mezzeh", phone: "0933222001" },
+  { id: "g-omar", name: "أبو عمر", areaId: "rukn", phone: "0933222002" },
+  { id: "g-other", name: "عيلة تانية", areaId: "mezzeh", phone: "0933222003" },
 ];
 
 export const students: Student[] = [

@@ -45,6 +45,8 @@ export default function RootLayout() {
           <Stack.Screen name="lesson/[id]" options={{ title: ar.lesson.title }} />
           <Stack.Screen name="note/[lessonId]" options={{ title: ar.note.title }} />
           <Stack.Screen name="student/[id]" options={{ title: ar.students.title }} />
+          <Stack.Screen name="student/new" options={{ title: ar.invite.add }} />
+          <Stack.Screen name="join/[code]" options={{ title: ar.tabs.children }} />
           <Stack.Screen name="demo" options={{ presentation: "modal", title: ar.demo.title, headerRight: () => null }} />
         </Stack>
       </View>
