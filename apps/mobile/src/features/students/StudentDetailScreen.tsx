@@ -8,7 +8,7 @@ import { NoteCard } from "../notes/NoteCard";
 import { PlanHeader } from "../plans/PlanHeader";
 import { CallButton } from "../shared/CallButton";
 import { ShareLink } from "../invite/ShareLink";
-import type { Invite } from "../../data/types";
+import type { Invite, Student } from "../../data/types";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
@@ -37,7 +37,7 @@ export function StudentDetailScreen({ studentId }: { studentId: string }) {
         <Screen footer={<Button label={ar.ledger.open} onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: session.userId, studentId } })} />}>
           <Text variant="title">{student?.name ?? ""}</Text>
           {student?.notes ? <Text color={colors.muted}>{student.notes}</Text> : null}
-          {shared && student ? <CallButton phone={student.guardianPhone} name={student.name} guardianOf /> : null}
+          {shared && student ? <GuardianCall student={student} /> : null}
           {invite && student ? <InviteStatus invite={invite} studentName={student.name} teacherName={teacherName} hasPlan={plans.length > 0} /> : null}
           {plans.map((p) => <PlanHeader key={p.id} plan={p} title={ar.plans.title} now={now} />)}
           <Section title={ar.students.upcoming}>
@@ -68,4 +68,9 @@ function InviteStatus({ invite, studentName, teacherName, hasPlan }: { invite: I
       {hasPlan ? null : <Button kind="secondary" label={ar.invite.offerPlan} onPress={offer} />}
     </>
   );
+}
+
+/** A minor with no guardian yet has no number to share; their own is never shown (PRD §20). */
+function GuardianCall({ student }: { student: Student }) {
+  return student.guardianPhone ? <CallButton phone={student.guardianPhone} name={student.name} guardianOf /> : null;
 }

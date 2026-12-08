@@ -1,6 +1,7 @@
 // Round 4b journey (PRD §20): a 15-year-old signs up as a student, is asked to link a parent
-// before booking, sends the link; Rana confirms on ولادي and sees the student.
-// Run: BASE_URL=http://localhost:8099 node e2e/student.cjs
+// before booking, sends the link; Rana confirms on ولادي and sees the student. Round 4c: Noor books
+// Lama at home; the request waits for Rana's yes before it reaches Lama.
+// Run: BASE_URL=http://localhost:8097 node e2e/student.cjs
 const { chromium } = require("playwright");
 const { signIn } = require("./sign-in.cjs");
 const B = process.env.BASE_URL ?? "http://localhost:8099";
@@ -62,6 +63,27 @@ const field = (p, label) => p.getByLabel(label, { exact: true }).locator("visibl
   await signIn(p, "0944 333 001");
   ok((await shown(p, "قبل أول حجز لازم تربط أهلك.")) === 0, "once linked, the student is no longer told to link");
   // A student opening a parent's page is covered by paths.test.ts (a reload resets the mockup).
+
+  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.waitForTimeout(500);
+  await visible(p, "لمى الصباغ").click();
+  await p.getByRole("button", { name: "احجز حصة تجريبية" }).locator("visible=true").last().click();
+  await p.waitForTimeout(500);
+  await p.getByRole("button", { name: / م$/ }).locator("visible=true").first().click();
+  await visible(p, "ابعت الطلب").click();
+  await p.waitForTimeout(600);
+  ok((await shown(p, "بيستنى موافقة الأهل")) >= 1 && (await shown(p, /فالطلب بيوصلو بس توافق أهلك/)) === 1, "Noor's home-visit request waits for her parent");
+
+  await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
+  await visible(p, "اطلع من الحساب").click();
+  await p.waitForTimeout(500);
+  await signIn(p, "0933 222 001");
+  await p.getByRole("tab", { name: /طلباتي/ }).click();
+  await p.waitForTimeout(500);
+  ok((await shown(p, /نور بدو الأستاذ يجي عالبيت/)) === 1, "Rana is asked about the home visit on طلباتي");
+  await visible(p, "موافق").click();
+  await p.waitForTimeout(600);
+  ok((await shown(p, /نور بدو الأستاذ يجي عالبيت/)) === 0 && (await shown(p, "بانتظار رد الأستاذ")) >= 1, "after Rana's yes it goes to Lama");
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   await browser.close();

@@ -53,8 +53,22 @@ export function declineTrial(request: TrialRequest, input: { reason: DeclineReas
 
 /** The family can withdraw while the request is open. */
 export function withdrawTrial(request: TrialRequest, now: Instant): Outcome {
-  const problem = guard(request, ["pending", "countered"], now);
+  const problem = guard(request, ["awaiting_guardian", "pending", "countered"], now);
   return problem ? err(problem) : ok({ ...request, status: "withdrawn" });
+}
+
+/**
+ * The guardian says yes to a minor's home-visit request (PRD §20): only now does the teacher see
+ * it, so the teacher's clock (reminders, nudges) starts from this moment.
+ */
+export function approveByGuardian(request: TrialRequest, now: Instant): Outcome {
+  const problem = guard(request, ["awaiting_guardian"], now);
+  return problem ? err(problem) : ok({ ...request, status: "pending", sentAt: now });
+}
+
+export function declineByGuardian(request: TrialRequest, now: Instant): Outcome {
+  const problem = guard(request, ["awaiting_guardian"], now);
+  return problem ? err(problem) : ok({ ...request, status: "guardian_declined" });
 }
 
 /** Run on every read and by the nightly job: closes requests whose time has passed. */

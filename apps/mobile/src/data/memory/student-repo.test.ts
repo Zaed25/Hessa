@@ -80,7 +80,7 @@ describe("archiving a child", () => {
     const id = added.value.id;
     await repos.students.archive({ id, guardianId: "g-rana" });
     const offering = store.state.offerings.find((o) => o.id === "o-lama-math")!;
-    const sent = await repos.trials.send({ guardianId: "g-rana", studentId: id, offeringId: offering.id, mode: offering.modes[0]!, start: store.state.now + 86_400_000 });
+    const sent = await repos.trials.send({ actor: { role: "guardian", id: "g-rana" }, studentId: id, offeringId: offering.id, mode: offering.modes[0]!, start: store.state.now + 86_400_000 });
     expect(sent).toEqual({ ok: false, error: "not_found" });
 
     repos.demo.setSession({ role: "teacher", userId: "t-lama" });

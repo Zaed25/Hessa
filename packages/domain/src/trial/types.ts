@@ -2,6 +2,10 @@ import type { LessonStatus } from "../lesson/types";
 import type { Instant } from "../time/units";
 
 export type TrialStatus =
+  /** A minor asked for a home visit: it waits for the guardian before the teacher sees it (PRD §20). */
+  | "awaiting_guardian"
+  /** The guardian said no to that home visit. */
+  | "guardian_declined"
   | "pending"
   | "countered"
   | "confirmed"

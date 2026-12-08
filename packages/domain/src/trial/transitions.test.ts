@@ -9,6 +9,8 @@ import {
   declineTrial,
   expireIfDue,
   withdrawTrial,
+  approveByGuardian,
+  declineByGuardian,
 } from "./transitions";
 
 const BEFORE = at("2026-12-12", "12:00");
@@ -81,5 +83,26 @@ describe("trial lifecycle (PRD 16.3, §19.3)", () => {
     const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [past, later] });
     expect(chooseCounterOption(countered, { option: past, now: past })).toEqual({ ok: false, error: "deadline_passed" });
     expect(chooseCounterOption(countered, { option: later, now: past }).ok).toBe(true);
+  });
+});
+
+describe("a minor's home visit waits for the guardian (PRD §20)", () => {
+  const waiting = () => trial({ status: "awaiting_guardian" });
+  it("goes to the teacher once the guardian says yes, and the teacher's clock starts then", () => {
+    const approved = approveByGuardian(waiting(), BEFORE);
+    expect(approved.ok && approved.value).toMatchObject({ status: "pending", sentAt: BEFORE });
+  });
+  it("the teacher can't answer it before that", () => {
+    expect(acceptTrial(waiting(), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
+    expect(counterTrial(waiting(), { options: [AT_LESSON], now: BEFORE })).toEqual({ ok: false, error: "invalid_state" });
+  });
+  it("the guardian can say no, the student can withdraw, and it closes when the time passes", () => {
+    expect(declineByGuardian(waiting(), BEFORE)).toMatchObject({ ok: true, value: { status: "guardian_declined" } });
+    expect(withdrawTrial(waiting(), BEFORE)).toMatchObject({ ok: true, value: { status: "withdrawn" } });
+    expect(expireIfDue(waiting(), AT_LESSON).status).toBe("expired");
+    expect(approveByGuardian(waiting(), AT_LESSON)).toEqual({ ok: false, error: "deadline_passed" });
+  });
+  it("only a waiting request can be approved", () => {
+    expect(approveByGuardian(trial(), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
   });
 });

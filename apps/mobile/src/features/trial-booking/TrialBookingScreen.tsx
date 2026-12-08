@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { TextInput } from "react-native";
 import { Banner, Button, Chip, colors, fonts, radius, Row, space, Text } from "@hessa/ui";
+import { actorOf } from "../../data/actor";
 import { useDemo } from "../../data/provider";
 import type { Mode } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
@@ -32,7 +33,7 @@ export function TrialBookingScreen({ teacherId, childId }: { teacherId: string; 
         const mode: Mode = pickedMode && modes.includes(pickedMode) ? pickedMode : modes[0]!;
         const submit = async () => {
           if (start === undefined) return;
-          const sent = await send({ guardianId: session.userId, studentId: child.id, offering, mode, start, message });
+          const sent = await send({ actor: actorOf(session), studentId: child.id, offering, mode, start, message });
           if (sent) router.replace("/requests");
         };
         return (

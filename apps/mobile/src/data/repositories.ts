@@ -1,4 +1,4 @@
-import type { Account, AgeBand, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -134,8 +134,8 @@ export interface LessonRepository {
 }
 
 export type SendTrialInput = {
-  /** The family sending it: the mockup's stand-in for the signed-in user on the server. */
-  guardianId: string;
+  /** Who sends it, a guardian or the student themself: the mockup's stand-in for the server session. */
+  actor: BookingActor;
   studentId: string;
   offeringId: string;
   mode: Mode;
@@ -143,7 +143,7 @@ export type SendTrialInput = {
   message?: string;
 };
 
-export type TrialActionError = TrialError | BookingError | "not_found" | "slot_unavailable";
+export type TrialActionError = TrialError | BookingError | StudentError | "not_found" | "slot_unavailable";
 
 export interface TrialRepository {
   forStudents(studentIds: string[]): Promise<TrialRequestRecord[]>;
@@ -155,6 +155,9 @@ export interface TrialRepository {
   choose(input: { id: string; option: Instant }): Promise<Result<TrialRequestRecord, TrialActionError>>;
   declineCounter(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
   withdraw(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
+  /** The linked guardian says yes to a minor's home-visit request; it then goes to the teacher (PRD §20). */
+  guardianApprove(input: { id: string; guardianId: string }): Promise<Result<TrialRequestRecord, TrialActionError>>;
+  guardianDecline(input: { id: string; guardianId: string }): Promise<Result<TrialRequestRecord, TrialActionError>>;
 }
 
 export interface PairLedger {
@@ -199,7 +202,7 @@ export interface PriceDraft {
   effectiveFrom: LocalDate;
 }
 
-export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "offering_paused";
+export type PlanActionError = PlanError | StudentError | "not_found" | "has_conflicts" | "offering_paused" | "not_your_child" | "guardian_must_accept";
 
 export interface PlanRepository {
   forTeacher(teacherId: string): Promise<PlanRecord[]>;
@@ -208,8 +211,9 @@ export interface PlanRepository {
   /** First four weeks of a draft, split into lessons that fit and lessons that clash. */
   preview(draft: PlanDraft): Promise<{ ok: Occurrence[]; conflicts: Occurrence[] }>;
   offer(draft: PlanDraft): Promise<Result<PlanRecord, PlanActionError>>;
-  accept(id: string): Promise<Result<PlanRecord, PlanActionError>>;
-  decline(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+  /** The family answers an offer: a guardian for their child, or the student themself. */
+  accept(input: { id: string; actor: BookingActor }): Promise<Result<PlanRecord, PlanActionError>>;
+  decline(input: { id: string; actor: BookingActor }): Promise<Result<PlanRecord, PlanActionError>>;
   /** The teacher's new price applies at once from its date; the family sees a notice (PRD §19.3). */
   changePrice(input: PriceDraft): Promise<Result<PlanRecord, PlanActionError>>;
   /** How many booked lessons a price change would touch, shown before the teacher sends it. */

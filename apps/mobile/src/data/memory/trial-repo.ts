@@ -1,11 +1,13 @@
 import {
   acceptTrial,
   applyTimeTaken,
+  approveByGuardian,
   canBookOffering,
   canRequestTrial,
   chooseCounterOption,
   counterTrial,
   declineCounter,
+  declineByGuardian,
   declineTrial,
   err,
   expireIfDue,
@@ -20,10 +22,13 @@ import {
 } from "@hessa/domain";
 import type { TrialActionError, TrialRepository } from "../repositories";
 import type { Lesson, TrialRequestRecord } from "../types";
+import { studentGate } from "./booking-gate";
 import { slotQuery } from "./slot-query";
 import type { MemoryStore } from "./store";
 
 type Outcome = Result<TrialRequestRecord, TrialActionError>;
+
+const HIDDEN_FROM_TEACHER: TrialRequestRecord["status"][] = ["awaiting_guardian", "guardian_declined"];
 
 export function trialRepo(store: MemoryStore): TrialRepository {
   /** Reads close requests whose deadline passed, as the nightly job will on the server. */
@@ -41,6 +46,12 @@ export function trialRepo(store: MemoryStore): TrialRepository {
     const next = { ...current, ...result.value };
     save([next]);
     return ok(next);
+  };
+
+  /** Only the guardian linked to this student answers for them. */
+  const ownGuardian = (id: string, guardianId: string) => {
+    const studentId = find(id)?.studentId;
+    return !!guardianId && store.state.students.some((s) => s.id === studentId && s.guardianId === guardianId);
   };
 
   const slotFree = (r: { teacherId: string; studentId: string; durationMin: number }, start: Instant) => {
@@ -72,15 +83,19 @@ export function trialRepo(store: MemoryStore): TrialRepository {
 
   return {
     forStudents: async (ids) => all().filter((t) => ids.includes(t.studentId)).sort((a, b) => b.sentAt - a.sentAt),
-    forTeacher: async (teacherId) => all().filter((t) => t.teacherId === teacherId).sort((a, b) => a.sentAt - b.sentAt),
+    // A request waiting for the guardian, or refused by them, never reached the teacher.
+    forTeacher: async (teacherId) =>
+      all().filter((t) => t.teacherId === teacherId && !HIDDEN_FROM_TEACHER.includes(t.status)).sort((a, b) => a.sentAt - b.sentAt),
     send: async (input) => {
       const offering = store.state.offerings.find((o) => o.id === input.offeringId);
       const teacher = store.state.teachers.find((t) => t.id === offering?.teacherId);
       // An archived child is out of search and booking (G2).
       const child = store.state.students.find((s) => s.id === input.studentId && !s.archived);
       if (!offering || !teacher || !child) return err("not_found");
-      const bookable = canBookOffering({ offering, teacher, child, guardianId: input.guardianId, mode: input.mode });
+      const bookable = canBookOffering({ offering, teacher, child, actor: input.actor, mode: input.mode });
       if (!bookable.ok) return bookable;
+      const gate = studentGate(store, { actor: input.actor, child, mode: input.mode });
+      if (!gate.ok) return gate;
       const studentRequests = all().filter((t) => t.studentId === input.studentId);
       const allowed = canRequestTrial({ studentRequests });
       if (!allowed.ok) return allowed;
@@ -88,7 +103,7 @@ export function trialRepo(store: MemoryStore): TrialRepository {
       if (!slotFree(base, input.start)) return err("slot_unavailable");
       const record: TrialRequestRecord = {
         ...base, id: store.newId("r"), subjectId: offering.subjectId, offeringId: offering.id, mode: input.mode, trialPrice: offering.trialPrice,
-        sentAt: store.state.now, proposedStart: input.start, status: "pending", counterOptions: [], message: input.message,
+        sentAt: store.state.now, proposedStart: input.start, status: gate.value.awaitGuardian ? "awaiting_guardian" : "pending", counterOptions: [], message: input.message,
       };
       store.update((s) => ({ ...s, trials: [...s.trials, record] }));
       return ok(record);
@@ -99,6 +114,10 @@ export function trialRepo(store: MemoryStore): TrialRepository {
     decline: async ({ id, reason }) => move(id, (r) => declineTrial(r, { reason, now: store.state.now })),
     declineCounter: async (id) => move(id, (r) => declineCounter(r, store.state.now)),
     withdraw: async (id) => move(id, (r) => withdrawTrial(r, store.state.now)),
+    guardianApprove: async ({ id, guardianId }) =>
+      ownGuardian(id, guardianId) ? move(id, (r) => approveByGuardian(r, store.state.now)) : err("not_your_child"),
+    guardianDecline: async ({ id, guardianId }) =>
+      ownGuardian(id, guardianId) ? move(id, (r) => declineByGuardian(r, store.state.now)) : err("not_your_child"),
   };
 }
 
