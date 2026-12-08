@@ -2,8 +2,9 @@ import { router } from "expo-router";
 import { Pressable } from "react-native";
 import { Button, Card, childColors, colors, EmptyState, Row, TAP_MIN, Text } from "@hessa/ui";
 import { useDemo, useQuery } from "../../data/provider";
+import type { Lesson, ProgressNote, Student } from "../../data/types";
 import { ar } from "../../i18n/ar";
-import { fill, formatMoney } from "../../lib/format";
+import { fill, formatDateTime, formatMoney } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
@@ -11,39 +12,65 @@ import { Screen } from "../shared/Screen";
 function useChildren(guardianId: string) {
   return useQuery(`children-hub:${guardianId}`, async (repos) => {
     const [children, teachers, grades] = await Promise.all([repos.students.byGuardian(guardianId), repos.teachers.list(), repos.catalog.grades()]);
-    const pairs = await repos.ledger.pairsForStudents(children.map((c) => c.id));
-    return { children, teachers, grades, pairs };
+    const ids = children.map((c) => c.id);
+    const [pairs, lessons, notes] = await Promise.all([
+      repos.ledger.pairsForStudents(ids),
+      Promise.all(ids.map((id) => repos.lessons.byStudent(id))).then((l) => l.flat()),
+      Promise.all(ids.map((id) => repos.notes.forStudent(id))).then((n) => n.flat()),
+    ]);
+    return { children, teachers, grades, pairs, lessons, notes };
   });
 }
 
-/** Family hub: per child, the ledger with each teacher (G12) and the notes (G11). */
+type Hub = NonNullable<ReturnType<typeof useChildren>["data"]>;
+
+/** Home for families (PRD §19.4): per child the next lesson, the last note, and what's left with each teacher. */
 export function ChildrenScreen() {
-  const { session } = useDemo();
+  const { session, now } = useDemo();
   const data = useChildren(session.userId);
   return (
     <Screen>
       <Text variant="title">{ar.tabs.children}</Text>
       <QueryGate query={data}>
-        {({ children, teachers, grades, pairs }) =>
-          children.length === 0 ? <EmptyState title={ar.requests.emptyBody} /> : children.map((child, i) => (
-            <Card key={child.id} style={{ borderStartWidth: 6, borderStartColor: childColors[i % childColors.length] }}>
-              <Text variant="heading">{`${child.name} · ${nameOf(grades, child.gradeId)}`}</Text>
-              {pairs.filter((p) => p.studentId === child.id).map((p) => (
-                <Pressable key={p.teacherId} accessibilityRole="button" style={{ minHeight: TAP_MIN, justifyContent: "center" }}
-                  onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: p.teacherId, studentId: child.id } })}>
-                  <Row style={{ justifyContent: "space-between" }}>
-                    <Text variant="label">{`${ar.ledger.open} · ${teachers.find((t) => t.id === p.teacherId)?.name ?? ""}`}</Text>
-                    <Text color={p.summary.balance > 0 ? colors.brand800 : colors.success}>
-                      {p.summary.balance > 0 ? fill(ar.ledger.owes, { amount: formatMoney(p.summary.balance) }) : ar.ledger.settled}
-                    </Text>
-                  </Row>
-                </Pressable>
-              ))}
-              <Button kind="secondary" label={ar.ledger.notes} onPress={() => router.push({ pathname: "/notes/[studentId]", params: { studentId: child.id } })} />
-            </Card>
-          ))
-        }
+        {(hub) => hub.children.length === 0 ? <EmptyState title={ar.children.empty} body={ar.children.emptyBody} /> : hub.children.map((child, i) => (
+          <ChildCard key={child.id} child={child} hub={hub} now={now} color={childColors[i % childColors.length]!} />
+        ))}
       </QueryGate>
     </Screen>
   );
+}
+
+function ChildCard({ child, hub, now, color }: { child: Student; hub: Hub; now: number; color: string }) {
+  const next = hub.lessons.filter((l) => l.studentId === child.id && l.status === "scheduled" && l.start > now).sort((a, b) => a.start - b.start)[0];
+  const note = hub.notes.filter((n) => n.studentId === child.id).sort((a, b) => b.at - a.at)[0];
+  const teacherName = (id: string) => hub.teachers.find((t) => t.id === id)?.name ?? "";
+  return (
+    <Card style={{ borderStartWidth: 6, borderStartColor: color }}>
+      <Text variant="heading">{`${child.name} · ${nameOf(hub.grades, child.gradeId)}`}</Text>
+      <NextLesson lesson={next} teacherName={next ? teacherName(next.teacherId) : ""} />
+      <LastNote note={note} />
+      {hub.pairs.filter((p) => p.studentId === child.id).map((p) => (
+        <Pressable key={p.teacherId} accessibilityRole="button" style={{ minHeight: TAP_MIN, justifyContent: "center" }}
+          onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: p.teacherId, studentId: child.id } })}>
+          <Row style={{ justifyContent: "space-between" }}>
+            <Text variant="label">{`${ar.ledger.open} · ${teacherName(p.teacherId)}`}</Text>
+            <Text color={p.summary.balance > 0 ? colors.brand800 : colors.success}>
+              {p.summary.balance > 0 ? fill(ar.ledger.owes, { amount: formatMoney(p.summary.balance) }) : ar.ledger.settled}
+            </Text>
+          </Row>
+        </Pressable>
+      ))}
+      <Button kind="secondary" label={ar.ledger.notes} onPress={() => router.push({ pathname: "/notes/[studentId]", params: { studentId: child.id } })} />
+    </Card>
+  );
+}
+
+function NextLesson({ lesson, teacherName }: { lesson: Lesson | undefined; teacherName: string }) {
+  if (!lesson) return <Text color={colors.muted}>{ar.children.noNext}</Text>;
+  return <Text>{fill(ar.children.next, { time: formatDateTime(lesson.start), teacher: teacherName })}</Text>;
+}
+
+function LastNote({ note }: { note: ProgressNote | undefined }) {
+  if (!note) return null;
+  return <Text color={colors.muted}>{fill(ar.children.lastNote, { covered: note.covered })}</Text>;
 }

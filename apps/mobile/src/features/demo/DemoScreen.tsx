@@ -6,9 +6,10 @@ import { ar } from "../../i18n/ar";
 import { fill, formatDateTime } from "../../lib/format";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { PendingLinks } from "./PendingLinks";
 
-const PEOPLE: { label: string; session: Session; home: "/search" | "/day" }[] = [
-  { label: ar.demo.guardian, session: { role: "guardian", userId: "g-rana" }, home: "/search" },
+const PEOPLE: { label: string; session: Session; home: "/children" | "/day" }[] = [
+  { label: ar.demo.guardian, session: { role: "guardian", userId: "g-rana" }, home: "/children" },
   { label: ar.demo.teacher, session: { role: "teacher", userId: "t-samer" }, home: "/day" },
 ];
 
@@ -51,6 +52,7 @@ export function DemoScreen() {
           />
         ))}
       </Section>
+      <PendingLinks />
       <Button kind="danger" label={ar.demo.reset} onPress={() => demo.reset()} />
     </Screen>
   );

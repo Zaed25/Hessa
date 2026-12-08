@@ -95,6 +95,29 @@ export interface Charge {
   amount: number;
 }
 
+export interface Guardian {
+  id: string;
+  name: string;
+  areaId: string;
+  /** The mobile number the guardian signs in with (SMS on the server). */
+  phone: string;
+}
+
+/**
+ * "ضيف طالب" (PRD §19.4): a student the teacher already teaches, waiting for the guardian
+ * to open the link and confirm the child. `code` is the link's last part.
+ */
+export interface Invite {
+  code: string;
+  teacherId: string;
+  studentId: string;
+  offeringId: string;
+  mode: Mode;
+  guardianPhone: string;
+  createdAt: Instant;
+  joinedAt?: Instant;
+}
+
 export type Role = "guardian" | "teacher";
 
 export interface Session {
