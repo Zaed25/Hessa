@@ -27,16 +27,16 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await p.getByLabel("سعر الحصة (ل.س)").fill("700");
   await visible(p, "احفظ").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/خطط على هالمادة بالسعر القديم/).count()) === 1, "a new price asks whether running plans follow");
+  ok((await p.getByText(/عدد الخطط على هالمادة بالسعر القديم/).count()) === 1, "a new price asks whether running plans follow");
   await visible(p, "إيه، غيّر سعرهن").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/تغيّر سعر .* خطط من بكرا/).count()) === 1, "running plans move from tomorrow and families are told");
+  ok((await p.getByText(/تغيّر السعر من بكرا/).count()) === 1, "running plans move from tomorrow and families are told");
   await visible(p, "خلص").click();
   await p.waitForTimeout(400);
   ok((await p.getByText("الحصة ٧٠٠ ل.س · ساعة ونص").count()) === 1, "the list shows the new price");
 
   await visible(p, "خيارات تانية").click();
-  ok((await p.getByText(/خطط و.* طلبات مفتوحة بيضلّوا متل ما هنّي/).count()) === 1, "pausing first says what stays as it is");
+  ok((await p.getByText(/اللي بيضل متل ما هو: الخطط/).count()) === 1, "pausing first says what stays as it is");
   await visible(p, "إيه، وقّفها").click();
   await p.waitForTimeout(400);
   ok((await p.getByText("موقّفة").count()) === 1, "the subject shows as paused");

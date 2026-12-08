@@ -12,6 +12,7 @@ export function inviteRepo(store: MemoryStore): InviteRepository {
     add: async (input) => {
       const offering = store.state.offerings.find((o) => o.id === input.offeringId && o.teacherId === input.teacherId);
       if (!offering) return err("not_found");
+      if (offering.paused) return err("offering_paused");
       const checked = validateNewStudent(input);
       if (!checked.ok) return checked;
       const fits = fitsOffering({ gradeId: checked.value.gradeId, mode: input.mode, offered: offering });

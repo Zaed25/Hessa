@@ -70,7 +70,7 @@ export interface NewStudentInput {
 
 /** Teacher first (PRD §19.4): add a student you already teach, then the guardian joins by link. */
 export interface InviteRepository {
-  add(input: NewStudentInput): Promise<Result<Invite, InviteError | "not_found">>;
+  add(input: NewStudentInput): Promise<Result<Invite, InviteError | "not_found" | "offering_paused">>;
   forTeacher(teacherId: string): Promise<Invite[]>;
   /** What the guardian sees on opening the link. */
   open(code: string): Promise<{ invite: Invite; student: Student; teacher: Teacher } | undefined>;
@@ -162,7 +162,7 @@ export interface PriceDraft {
   effectiveFrom: LocalDate;
 }
 
-export type PlanActionError = PlanError | "not_found" | "has_conflicts";
+export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "offering_paused";
 
 export interface PlanRepository {
   forTeacher(teacherId: string): Promise<PlanRecord[]>;

@@ -90,6 +90,8 @@ export interface PlanRecord extends Plan {
 /** A trial request plus what the app needs to show it. */
 export interface TrialRequestRecord extends TrialRequest {
   mode: Mode;
+  /** The trial price when it was sent: a later price change never moves it (T9). */
+  trialPrice?: number;
 }
 
 export interface Charge {

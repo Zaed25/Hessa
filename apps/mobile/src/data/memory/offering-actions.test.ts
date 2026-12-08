@@ -14,7 +14,7 @@ describe("my subjects and prices (T9)", () => {
     const repos = asSamer();
     const before = (await repos.plans.forTeacher("t-samer")).map((p) => p.prices);
     const saved = await repos.teachers.updateOffering(samerMaths);
-    expect(saved.ok && [saved.value.price, saved.value.trialPrice]).toEqual([700, 350]);
+    expect(saved.ok && [saved.value.price, saved.value.trialPrice]).toEqual([700, 300]);
     expect((await repos.plans.forTeacher("t-samer")).map((p) => p.prices)).toEqual(before);
   });
 
@@ -43,5 +43,43 @@ describe("my subjects and prices (T9)", () => {
     const repos = asSamer();
     expect(await repos.teachers.updateOffering({ ...samerMaths, teacherId: "t-lama", id: "o-lama-math" })).toEqual({ ok: false, error: "not_found" });
     expect(await repos.teachers.setOfferingPaused({ teacherId: "t-samer", id: "o-lama-math", paused: true })).toEqual({ ok: false, error: "not_found" });
+  });
+
+  it("keeps the subject itself and a custom trial price when not sent", async () => {
+    const repos = asSamer();
+    const saved = await repos.teachers.updateOffering({ ...samerMaths, subjectId: "physics", price: 600 });
+    expect(saved.ok && [saved.value.subjectId, saved.value.trialPrice]).toEqual(["math", 300]);
+  });
+
+  it("refuses a bad reprice before touching any plan", async () => {
+    const repos = asSamer();
+    const before = JSON.stringify(await repos.plans.forTeacher("t-samer"));
+    const today = toLocal(repos.demo.now()).date;
+    expect(await repos.teachers.repricePlans({ teacherId: "t-samer", id: "o-samer-math", price: 0, effectiveFrom: addDays(today, 1) })).toEqual({ ok: false, error: "price_invalid" });
+    expect(await repos.teachers.repricePlans({ teacherId: "t-samer", id: "o-samer-math", price: 700, effectiveFrom: today })).toEqual({ ok: false, error: "effective_too_soon" });
+    expect(JSON.stringify(await repos.plans.forTeacher("t-samer"))).toBe(before);
+  });
+
+  it("keeps a sent request at its price when the trial price changes", async () => {
+    const repos = asSamer();
+    repos.demo.setSession({ role: "guardian", userId: "g-rana" });
+    const [start] = await repos.availability.freeSlots({ teacherId: "t-samer", durationMin: 60, studentId: "s-salma" });
+    const sent = await repos.trials.send({ guardianId: "g-rana", studentId: "s-salma", offeringId: "o-samer-math", mode: "online", start: start! });
+    if (!sent.ok) throw new Error(sent.error);
+    repos.demo.setSession({ role: "teacher", userId: "t-samer" });
+    await repos.teachers.updateOffering({ ...samerMaths, trialPrice: 500 });
+    expect((await repos.trials.accept(sent.value.id)).ok).toBe(true);
+    const lesson = (await repos.lessons.byStudent("s-salma")).find((l) => l.isTrial && l.start === start);
+    expect(lesson?.price).toBe(300);
+  });
+
+  it("takes no new plan offers or students on a paused subject, and no one else's subject", async () => {
+    const repos = asSamer();
+    await repos.teachers.setOfferingPaused({ teacherId: "t-samer", id: "o-samer-math", paused: true });
+    const student = { teacherId: "t-samer", name: "نور", gradeId: "bac-sci", offeringId: "o-samer-math", mode: "online" as const, guardianPhone: "0955 000 222" };
+    expect(await repos.invites.add(student)).toEqual({ ok: false, error: "offering_paused" });
+    const draft = { teacherId: "t-samer", studentId: "s-lian", offeringId: "o-samer-math", mode: "online" as const, slots: [{ weekday: 1 as const, startMin: 600 }], price: 600, startsOn: addDays(toLocal(repos.demo.now()).date, 2) };
+    expect(await repos.plans.offer(draft)).toEqual({ ok: false, error: "offering_paused" });
+    expect(await repos.plans.offer({ ...draft, offeringId: "o-lama-math" })).toEqual({ ok: false, error: "not_found" });
   });
 });

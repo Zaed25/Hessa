@@ -91,7 +91,9 @@ export function planRepo(store: MemoryStore): PlanRepository {
     get: async (id) => find(id),
     preview: async (draft) => preview(draft),
     offer: async (draft) => {
-      if (!store.state.offerings.some((o) => o.id === draft.offeringId)) return err("not_found");
+      const offering = store.state.offerings.find((o) => o.id === draft.offeringId && o.teacherId === draft.teacherId);
+      if (!offering) return err("not_found");
+      if (offering.paused) return err("offering_paused");
       const plan = draftToPlan(store, draft);
       const valid = validateOffer({ plan, today: today() });
       if (!valid.ok) return valid;

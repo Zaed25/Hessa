@@ -31,7 +31,7 @@ function useDraft(initial?: Offering) {
   const [trial, setTrial] = useState(initial ? String(initial.trialPrice) : "");
   const [durationMin, setDuration] = useState<number>(start.durationMin);
   const amount = parseAmount(price);
-  const draft: OfferingDraft = { subjectId, gradeIds, modes, price: amount, durationMin, trialPrice: trial.trim() === "" ? undefined : parseAmount(trial) };
+  const draft: OfferingDraft = { subjectId, gradeIds, modes, price: amount, durationMin, trialPrice: trial.trim() === "" ? defaultTrialPrice(amount) : parseAmount(trial) };
   return { draft, price, trial, setSubjectId, setGradeIds, setModes, setPrice, setTrial, setDuration };
 }
 

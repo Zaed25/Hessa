@@ -1,4 +1,4 @@
-import { err, offeringImpact, ok, plansToReprice, validateOffering, type Result } from "@hessa/domain";
+import { addDays, err, offeringImpact, ok, plansToReprice, toLocal, validateOffering, type Result } from "@hessa/domain";
 import type { PlanRepository, TeacherRepository } from "../repositories";
 import type { Offering } from "../types";
 import type { MemoryStore } from "./store";
@@ -17,7 +17,8 @@ export function offeringActions(store: MemoryStore, deps: { isMe: (id: string) =
     updateOffering: async ({ teacherId, id, ...draft }) => {
       const current = mine(teacherId, id);
       if (!current) return err("not_found");
-      const checked = validateOffering(draft);
+      // The subject itself never changes under its plans, requests and lessons; the rest may.
+      const checked = validateOffering({ ...draft, subjectId: current.subjectId, trialPrice: draft.trialPrice ?? current.trialPrice });
       return checked.ok ? save({ ...current, ...checked.value }) : checked;
     },
     setOfferingPaused: async ({ teacherId, id, paused }) => {
@@ -28,6 +29,9 @@ export function offeringActions(store: MemoryStore, deps: { isMe: (id: string) =
       mine(teacherId, id) ? offeringImpact({ offeringId: id, plans: store.state.plans, requests: store.state.trials }) : { plans: 0, openRequests: 0 },
     repricePlans: async ({ teacherId, id, price, effectiveFrom }) => {
       if (!mine(teacherId, id)) return err("not_found");
+      // Checked once up front, so no plan is half-way repriced when the input is wrong.
+      if (!Number.isInteger(price) || price <= 0) return err("price_invalid");
+      if (effectiveFrom < addDays(toLocal(store.state.now).date, 1)) return err("effective_too_soon");
       let changed = 0;
       for (const plan of plansToReprice(id, store.state.plans)) {
         const result = await deps.plans.changePrice({ id: plan.id, price, effectiveFrom });

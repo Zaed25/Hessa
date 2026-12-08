@@ -86,7 +86,7 @@ export function trialRepo(store: MemoryStore): TrialRepository {
       const base = { teacherId: offering.teacherId, studentId: input.studentId, durationMin: offering.trialDurationMin };
       if (!slotFree(base, input.start)) return err("slot_unavailable");
       const record: TrialRequestRecord = {
-        ...base, id: store.newId("r"), subjectId: offering.subjectId, offeringId: offering.id, mode: input.mode,
+        ...base, id: store.newId("r"), subjectId: offering.subjectId, offeringId: offering.id, mode: input.mode, trialPrice: offering.trialPrice,
         sentAt: store.state.now, proposedStart: input.start, status: "pending", counterOptions: [], message: input.message,
       };
       store.update((s) => ({ ...s, trials: [...s.trials, record] }));
@@ -107,6 +107,6 @@ function trialLesson(store: MemoryStore, request: TrialRequestRecord): Lesson {
   return {
     id: store.newId("l"), teacherId: request.teacherId, studentId: request.studentId, offeringId: offering.id,
     mode: request.mode, start, end: start + request.durationMin * MINUTE_MS, status: "scheduled",
-    price: offering.trialPrice, isTrial: true, fromPlan: false,
+    price: request.trialPrice ?? offering.trialPrice, isTrial: true, fromPlan: false,
   };
 }

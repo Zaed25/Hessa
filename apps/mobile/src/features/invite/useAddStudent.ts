@@ -9,7 +9,8 @@ export function useAddStudentData() {
     const [teacher, offerings, grades, subjects] = await Promise.all([
       repos.teachers.get(session.userId), repos.teachers.offerings(session.userId), repos.catalog.grades(), repos.catalog.subjects(),
     ]);
-    return { teacher, offerings, grades, subjects };
+    // A paused subject takes no new students (T9).
+    return { teacher, offerings: offerings.filter((o) => !o.paused), grades, subjects };
   });
 }
 
