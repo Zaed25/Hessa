@@ -6,10 +6,11 @@ import { Screen } from "../shared/Screen";
 
 const LINKS: { label: string; href: Href }[] = [
   { label: ar.offerings.title, href: "/offerings" },
+  { label: ar.hours.title, href: "/hours" },
   { label: ar.offerings.profile, href: "/setup" },
 ];
 
-/** "حسابي": where a teacher manages what they offer. Hours (T4) join this list next. */
+/** "حسابي": where a teacher manages what they offer and when. */
 export function AccountScreen() {
   const repos = useRepos();
   const signOut = () => {

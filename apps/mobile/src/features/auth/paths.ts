@@ -5,7 +5,7 @@ const PUBLIC = [/^\/welcome$/, /^\/join\/[^/]+$/, /^\/demo$/];
 
 /** Screens that belong to one kind of person; the rest (ledger, plans) serve both sides. */
 const ROLE_PATHS: Record<Role, RegExp[]> = {
-  teacher: [/^\/(day|inbox|students|setup|me)$/, /^\/offerings(\/|$)/, /^\/student\//, /^\/note\//, /^\/plan\/new$/],
+  teacher: [/^\/(day|inbox|students|setup|me|hours)$/, /^\/offerings(\/|$)/, /^\/student\//, /^\/note\//, /^\/plan\/new$/],
   guardian: [/^\/(children|schedule|requests|search)$/, /^\/teacher\//, /^\/book\//, /^\/lesson\//, /^\/notes\//],
 };
 

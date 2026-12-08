@@ -9,6 +9,7 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { DayOffNotices } from "./DayOffNotices";
 
 const DAYS_AHEAD = 7;
 
@@ -21,7 +22,8 @@ function useFamilyWeek(guardianId: string) {
       repos.catalog.subjects(),
     ]);
     const lessons = (await Promise.all(children.map((c) => repos.lessons.byStudent(c.id)))).flat();
-    return { children, teachers, offerings, subjects, lessons: lessons.filter((l) => l.status === "scheduled").sort((a, b) => a.start - b.start) };
+    const sorted = [...lessons].sort((a, b) => a.start - b.start);
+    return { children, teachers, offerings, subjects, lessons: sorted.filter((l) => l.status === "scheduled"), dayOff: sorted.filter((l) => l.holiday) };
   });
 }
 
@@ -35,12 +37,13 @@ export function ScheduleScreen() {
     <Screen>
       <Text variant="title">{ar.schedule.title}</Text>
       <QueryGate query={data}>
-        {({ children, teachers, offerings, subjects, lessons }) => {
+        {({ children, teachers, offerings, subjects, lessons, dayOff }) => {
+          const notices = <DayOffNotices lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;
           const week = lessons.filter((l) => l.end > now && toLocal(l.start).date <= lastDay);
-          if (week.length === 0) return <EmptyState title={ar.schedule.empty} />;
+          if (week.length === 0) return <>{notices}<EmptyState title={ar.schedule.empty} /></>;
           const days = [...new Set(week.map((l) => toLocal(l.start).date))];
           const colorOf = (studentId: string) => childColors[children.findIndex((c) => c.id === studentId) % childColors.length]!;
-          return days.map((day) => (
+          return [notices, ...days.map((day) => (
             <Section key={day} title={formatDayLabel(Date.parse(`${day}T12:00:00Z`), now)}>
               {week.filter((l) => toLocal(l.start).date === day).map((l) => (
                 <Pressable key={l.id} accessibilityRole="button" onPress={() => router.push({ pathname: "/lesson/[id]", params: { id: l.id } })}>
@@ -57,7 +60,7 @@ export function ScheduleScreen() {
                 </Pressable>
               ))}
             </Section>
-          ));
+          ))];
         }}
       </QueryGate>
     </Screen>
