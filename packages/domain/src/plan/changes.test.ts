@@ -6,7 +6,7 @@ import type { Plan } from "./types";
 const plan: Plan = {
   slots: [{ weekday: 6, startMin: 17 * 60 }],
   durationMin: 90,
-  prices: [{ price: 50_000, effectiveFrom: "2026-02-07" }],
+  prices: [{ price: 500, effectiveFrom: "2026-02-07" }],
   startsOn: "2026-02-07",
   status: "offered",
   offeredAt: at("2026-02-05", "10:00"),
@@ -37,7 +37,7 @@ describe("offers", () => {
 
 describe("price changes (PRD 16.4, 18)", () => {
   const change = (input: Partial<Parameters<typeof changePrice>[0]>) =>
-    changePrice({ plan: active, price: 60_000, effectiveFrom: "2026-03-01", now: NOW, by: "teacher", ...input });
+    changePrice({ plan: active, price: 600, effectiveFrom: "2026-03-01", now: NOW, by: "teacher", ...input });
 
   it("starts tomorrow at the earliest", () => {
     expect(change({ effectiveFrom: "2026-02-20" })).toEqual({ ok: false, error: "effective_too_soon" });
@@ -55,17 +55,17 @@ describe("price changes (PRD 16.4, 18)", () => {
 
   it("replaces a price already set for the same date", () => {
     const first = change({});
-    const again = first.ok ? changePrice({ plan: first.value, price: 65_000, effectiveFrom: "2026-03-01", now: NOW, by: "teacher" }) : first;
-    expect(again.ok && again.value.prices).toEqual([{ price: 50_000, effectiveFrom: "2026-02-07" }, { price: 65_000, effectiveFrom: "2026-03-01" }]);
+    const again = first.ok ? changePrice({ plan: first.value, price: 650, effectiveFrom: "2026-03-01", now: NOW, by: "teacher" }) : first;
+    expect(again.ok && again.value.prices).toEqual([{ price: 500, effectiveFrom: "2026-02-07" }, { price: 650, effectiveFrom: "2026-03-01" }]);
   });
 
   it("previews which booked lessons change (PRD example: 6 lessons)", () => {
     const lessons = [
-      { start: at("2026-02-28", "17:00"), price: 50_000, status: "done" },
-      { start: at("2026-02-28", "17:00"), price: 50_000, status: "scheduled" },
-      ...[1, 3, 7, 10, 14, 17].map((d) => ({ start: at(`2026-03-${String(d).padStart(2, "0")}`, "17:00"), price: 50_000, status: "scheduled" })),
+      { start: at("2026-02-28", "17:00"), price: 500, status: "done" },
+      { start: at("2026-02-28", "17:00"), price: 500, status: "scheduled" },
+      ...[1, 3, 7, 10, 14, 17].map((d) => ({ start: at(`2026-03-${String(d).padStart(2, "0")}`, "17:00"), price: 500, status: "scheduled" })),
     ];
-    expect(previewPriceChange({ lessons, effectiveFrom: "2026-03-01", newPrice: 60_000 })).toEqual({ count: 6, first: at("2026-03-01", "17:00"), oldPrice: 50_000 });
+    expect(previewPriceChange({ lessons, effectiveFrom: "2026-03-01", newPrice: 600 })).toEqual({ count: 6, first: at("2026-03-01", "17:00"), oldPrice: 500 });
   });
 });
 

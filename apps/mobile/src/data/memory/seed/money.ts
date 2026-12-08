@@ -10,9 +10,9 @@ export function seedLedger(lessons: Lesson[], teachers: Teacher[]): LedgerRecord
   });
   const payments: LedgerRecord[] = [
     // Samer was paid in cash for Lian and logged it himself: confirmed at once.
-    { id: "pay-lian-1", teacherId: "t-samer", studentId: "s-lian", kind: "payment", amount: -120_000, status: "confirmed", createdBy: "teacher", method: "cash", at: fromLocal("2026-12-01", 19 * 60) },
+    { id: "pay-lian-1", teacherId: "t-samer", studentId: "s-lian", kind: "payment", amount: -1_200, status: "confirmed", createdBy: "teacher", method: "cash", at: fromLocal("2026-12-01", 19 * 60) },
     // Rana paid Lama by Sham Cash and logged it; Lama has not confirmed yet.
-    { id: "pay-karim-1", teacherId: "t-lama", studentId: "s-karim", kind: "payment", amount: -80_000, status: "pending", createdBy: "family", method: "sham_cash", at: fromLocal("2026-12-04", 20 * 60) },
+    { id: "pay-karim-1", teacherId: "t-lama", studentId: "s-karim", kind: "payment", amount: -800, status: "pending", createdBy: "family", method: "sham_cash", at: fromLocal("2026-12-04", 20 * 60) },
   ];
   return [...charges, ...payments];
 }

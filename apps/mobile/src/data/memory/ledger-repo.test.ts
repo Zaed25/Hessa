@@ -2,8 +2,8 @@ import { fromLocal, toLocal } from "@hessa/domain";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepositories } from "./index";
 
-// Demo clock: Saturday 5 Dec 2026, 10:00. Samer (policy half) teaches Lian on Saturdays at 17:00 for 60,000.
-// Lama (policy half) teaches Karim Mondays 17:00 and Thursdays 16:00 for 40,000.
+// Demo clock: Saturday 5 Dec 2026, 10:00. Samer (policy half) teaches Lian on Saturdays at 17:00 for 600.
+// Lama (policy half) teaches Karim Mondays 17:00 and Thursdays 16:00 for 400.
 const asFamily = { role: "guardian" as const, userId: "g-rana" };
 const asTeacher = (userId: string) => ({ role: "teacher" as const, userId });
 
@@ -22,11 +22,11 @@ describe("family cancellation with fee preview (stakeholder acceptance 7)", () =
     repos.demo.advance(minutesUntil("2026-12-11", 17 * 60));
     expect(await repos.lessons.previewCancel(lesson.id)).toEqual({ status: "cancelled", fee: 0 });
     repos.demo.advance(1);
-    expect(await repos.lessons.previewCancel(lesson.id)).toEqual({ status: "cancelled_late", fee: 30_000 });
+    expect(await repos.lessons.previewCancel(lesson.id)).toEqual({ status: "cancelled_late", fee: 300 });
     const before = (await repos.ledger.forPair({ teacherId: "t-samer", studentId: "s-lian" })).summary.balance;
     expect((await repos.lessons.cancelByFamily(lesson.id)).ok).toBe(true);
     const after = (await repos.ledger.forPair({ teacherId: "t-samer", studentId: "s-lian" })).summary.balance;
-    expect(after - before).toBe(30_000);
+    expect(after - before).toBe(300);
   });
 
   it("writes no ledger line for a free cancellation", async () => {
@@ -43,31 +43,31 @@ describe("payments and disputes (stakeholder acceptance 8, 10, 11)", () => {
     const { repos } = setup();
     const pair = { teacherId: "t-lama", studentId: "s-karim" };
     const { summary, entries } = await repos.ledger.forPair(pair);
-    expect(summary.pendingPayments).toBe(80_000);
+    expect(summary.pendingPayments).toBe(800);
     repos.demo.setSession(asTeacher("t-lama"));
     expect((await repos.ledger.confirm(entries.find((e) => e.kind === "payment")!.id)).ok).toBe(true);
-    expect((await repos.ledger.forPair(pair)).summary.balance).toBe(summary.balance - 80_000);
+    expect((await repos.ledger.forPair(pair)).summary.balance).toBe(summary.balance - 800);
   });
 
-  it("only the family disputes; correcting 'done' to 'absent' reverses 40,000 and adds 20,000", async () => {
+  it("only the family disputes; correcting 'done' to 'absent' reverses 400 and adds 200", async () => {
     const { repos, store } = setup();
     const pair = { teacherId: "t-lama", studentId: "s-karim" };
     const lesson = lessonAt(store, "s-karim", "2026-12-03");
     repos.demo.setSession(asTeacher("t-lama"));
-    expect(await repos.lessons.record({ lessonId: lesson.id, status: "done" })).toEqual({ ok: true, value: { lessonId: lesson.id, amount: 40_000 } });
+    expect(await repos.lessons.record({ lessonId: lesson.id, status: "done" })).toEqual({ ok: true, value: { lessonId: lesson.id, amount: 400 } });
     const charge = store.state.ledger.find((e) => e.lessonId === lesson.id)!;
     expect(await repos.ledger.dispute(charge.id)).toEqual({ ok: false, error: "not_allowed" });
 
     repos.demo.setSession(asFamily);
     expect((await repos.ledger.dispute(charge.id)).ok).toBe(true);
     const disputed = (await repos.ledger.forPair(pair)).summary;
-    expect(disputed.disputed).toBe(40_000);
+    expect(disputed.disputed).toBe(400);
 
     repos.demo.setSession(asTeacher("t-lama"));
     expect((await repos.lessons.correct({ lessonId: lesson.id, status: "student_absent", reason: "الطالب ما كان بالبيت" })).ok).toBe(true);
     const after = await repos.ledger.forPair(pair);
-    expect(after.summary.balance).toBe(disputed.balance - 20_000);
-    expect(after.entries.filter((e) => e.lessonId === lesson.id || e.reversalOf === charge.id).map((e) => e.amount).sort()).toEqual([-40_000, 20_000, 40_000]);
+    expect(after.summary.balance).toBe(disputed.balance - 200);
+    expect(after.entries.filter((e) => e.lessonId === lesson.id || e.reversalOf === charge.id).map((e) => e.amount).sort()).toEqual([-400, 200, 400]);
   });
 
   it("a withdrawn family payment stays in the history and stops counting", async () => {

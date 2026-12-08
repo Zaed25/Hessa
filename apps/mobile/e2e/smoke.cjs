@@ -50,7 +50,7 @@ async function advance(p, label) {
   // Tuesday, so it does not clash with Rami's Sunday request accepted later.
   await p.getByRole("button", { name: "التلاتا ٨ كانون الأول" }).click();
   await p.getByRole("button", { name: "٤:٠٠ م" }).click();
-  ok((await p.getByText("إذا لغيت قبل أقل من ٢٤ ساعة: ١٥٬٠٠٠ ل.س").count()) === 1, "late fee preview is half of 30,000");
+  ok((await p.getByText("إذا لغيت قبل أقل من ٢٤ ساعة: ١٥٠ ل.س").count()) === 1, "late fee preview is half of 300");
   await p.getByRole("button", { name: "ابعت الطلب" }).click();
   await p.waitForTimeout(600);
   ok((await p.getByText("بانتظار رد الأستاذ").count()) >= 1, "new request is pending in G7");
@@ -81,12 +81,12 @@ async function advance(p, label) {
   await p.waitForTimeout(400);
   ok((await p.getByText("بانتظار الأهل يختاروا من الأوقات اللي اقترحتها").count()) === 1, "counter-offer sent");
 
-  // T2: record an unrecorded lesson → charge 60,000.
+  // T2: record an unrecorded lesson → charge 600.
   await p.getByRole("tab", { name: /يومي/ }).click();
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "صارت" }).first().click();
   await p.waitForTimeout(300);
-  ok((await p.getByText("انسجلت. انضاف ٦٠٬٠٠٠ ل.س عالدفتر.").count()) === 1, "recording a lesson adds its price to the ledger");
+  ok((await p.getByText("انسجلت. انضاف ٦٠٠ ل.س عالدفتر.").count()) === 1, "recording a lesson adds its price to the ledger");
 
   // G7: Salma picks one of the offered times.
   await asGuardian(p);
@@ -128,10 +128,10 @@ async function advance(p, label) {
 
   // Price change and pause on running plans.
   await p.getByRole("button", { name: "غيّر السعر" }).first().click();
-  await p.getByLabel("السعر الجديد").fill("70000");
+  await p.getByLabel("السعر الجديد").fill("700");
   await p.getByRole("button", { name: "ابعت التعديل للأهل" }).click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/بانتظار موافقة الأهل على ٧٠٬٠٠٠/).count()) === 1, "price change waits for the family");
+  ok((await p.getByText(/بانتظار موافقة الأهل على ٧٠٠/).count()) === 1, "price change waits for the family");
   await p.getByRole("button", { name: "إيقاف مؤقت" }).first().click();
   await p.getByRole("button", { name: "أسبوع", exact: true }).click();
   await p.waitForTimeout(500);
@@ -154,7 +154,7 @@ async function advance(p, label) {
   ok((await p.getByText("التكامل بالتجزئة").count()) === 1, "note saved and shown on the student page (T6)");
   await p.getByRole("button", { name: "الدفتر" }).last().click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("إلك عندن ٢٤٠٬٠٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
+  ok((await p.getByText("إلك عندن ٢٬٤٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
 
   // G12: Rana withdraws her pending payment to Lama, then logs a new one.
   await asGuardian(p);
@@ -162,15 +162,15 @@ async function advance(p, label) {
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: /الدفتر · لمى الصباغ/ }).click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("٨٠٬٠٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
+  ok((await p.getByText("٨٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
   await p.getByRole("button", { name: "اسحب" }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("سحبها ولي الأمر").count()) === 1, "withdrawn payment stays in the history");
   await p.getByRole("button", { name: "سجّل دفعة" }).click();
-  await p.getByLabel("المبلغ").fill("40000");
+  await p.getByLabel("المبلغ").fill("400");
   await p.getByRole("button", { name: "سجّل", exact: true }).click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("٤٠٬٠٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "new family payment waits for the teacher");
+  ok((await p.getByText("٤٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "new family payment waits for the teacher");
   await p.goBack();
   await p.waitForTimeout(400);
 
