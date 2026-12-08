@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeOf, isPublicPath, roleOfPath, routeParamNames, withQuery } from "./paths";
+import { canOpen, homeOf, isPublicPath, rolesOfPath, routeParamNames, withQuery } from "./paths";
 
 const rana = { role: "guardian" as const, userId: "g-rana" };
 const samer = { role: "teacher" as const, userId: "t-samer" };
@@ -24,7 +24,15 @@ describe("where sign-in leads", () => {
     expect(["/", "/children", "/ledger/t/s", "/join/a/b"].some(isPublicPath)).toBe(false);
   });
   it("knows which side each screen belongs to", () => {
-    expect([roleOfPath("/note/l-1"), roleOfPath("/notes/s-1"), roleOfPath("/plans")]).toEqual(["teacher", "guardian", undefined]);
+    expect(rolesOfPath("/note/l-1")).toEqual(["teacher"]);
+    expect(rolesOfPath("/notes/s-1")).toEqual(["guardian", "student"]);
+    expect(rolesOfPath("/plans")).toEqual([]);
+  });
+  it("gives a student the family screens but not a parent's or a teacher's (PRD §20)", () => {
+    expect(["/search", "/schedule", "/book/t-samer", "/my-guardian", "/plans"].every((p) => canOpen("student", p))).toBe(true);
+    expect(["/children", "/child/new", "/day", "/student/s-1"].some((p) => canOpen("student", p))).toBe(false);
+    expect(canOpen("guardian", "/my-guardian")).toBe(false);
+    expect(homeOf({ role: "student", userId: "s-1" }, "/children")).toBe("/schedule");
   });
 });
 

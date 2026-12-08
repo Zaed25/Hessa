@@ -2,7 +2,7 @@ import { router, useGlobalSearchParams, usePathname, useRootNavigationState, use
 import { useEffect, type ReactNode } from "react";
 import { View } from "react-native";
 import { useDemo } from "../../data/provider";
-import { homePath, isPublicPath, roleOfPath, routeParamNames, withQuery } from "./paths";
+import { canOpen, homePath, isPublicPath, routeParamNames, withQuery } from "./paths";
 
 /**
  * Every screen but the door, an invite link and the demo panel needs someone signed in, and
@@ -17,9 +17,8 @@ export function RequireSignIn({ children }: { children: ReactNode }) {
   const params = useGlobalSearchParams();
   const segments = useSegments();
   const ready = !!useRootNavigationState()?.key;
-  const owner = roleOfPath(path);
   const signedOut = !signedIn && !isPublicPath(path);
-  const wrongSide = signedIn && owner !== undefined && owner !== session.role;
+  const wrongSide = signedIn && !canOpen(session.role, path);
   useEffect(() => {
     if (!ready) return;
     if (signedOut) router.replace({ pathname: "/welcome", params: path === "/" ? {} : { next: withQuery(path, params, routeParamNames(segments)) } });

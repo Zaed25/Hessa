@@ -7,6 +7,8 @@ import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { inputStyle } from "../shared/inputStyle";
 import { SignUp } from "./SignUp";
+
+const ROLE_LABEL = { teacher: ar.auth.asTeacher, guardian: ar.auth.asGuardian, student: ar.auth.asStudent } as const;
 import { useSignIn, type SignIn } from "./useSignIn";
 
 /** G1: one door for everyone. A known number goes home; a new one says who they are. */
@@ -55,7 +57,7 @@ function Choose({ flow }: { flow: SignIn }) {
   return (
     <Section title={ar.auth.choose}>
       {flow.accounts.map((a) => (
-        <Chip key={a.id} label={fill(a.role === "teacher" ? ar.auth.asTeacher : ar.auth.asGuardian, { name: a.name })} onPress={() => flow.choose(a.id)} />
+        <Chip key={a.id} label={fill(ROLE_LABEL[a.role], { name: a.name })} onPress={() => flow.choose(a.id)} />
       ))}
     </Section>
   );

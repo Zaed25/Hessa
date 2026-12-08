@@ -10,6 +10,7 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { FilterPanel } from "./FilterPanel";
 import { TeacherCard } from "./TeacherCard";
 import { useCatalog, useGuardianChildren, useTeacherSearch } from "./useTeacherSearch";
@@ -30,7 +31,9 @@ export function SearchScreen() {
   return (
     <Screen>
       <Text variant="title">{ar.search.title}</Text>
-      <Section title={ar.search.child}>
+      <LinkGuardianBanner />
+{session.role === "student" ? null : (
+            <Section title={ar.search.child}>
         <Row wrap>
           {children.data?.map((c) => (
             <Chip key={c.id} label={`${c.name} · ${nameOf(catalog.data?.grades, c.gradeId)}`} selected={c.id === child?.id} onPress={() => setChildId(c.id)} />
@@ -38,6 +41,7 @@ export function SearchScreen() {
         </Row>
         {children.data?.length === 0 ? <NoChild /> : null}
       </Section>
+      )}
       <Section title={ar.search.subject}>
         <Row wrap>
           {catalog.data?.subjects.map((s) => (
