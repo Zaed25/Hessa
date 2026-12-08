@@ -14,9 +14,10 @@ interface Props {
   now: number;
   action: PlanAction;
   teacherPhone: string | undefined;
+  teacherName: string | undefined;
 }
 
-export function FamilyPlanCard({ plan, title, now, action, teacherPhone }: Props) {
+export function FamilyPlanCard({ plan, title, now, action, teacherPhone, teacherName }: Props) {
   const canCall = !!teacherPhone && phonesShared({ trialStatuses: [], planStatuses: [plan.status] });
   const failed = action.error?.id === plan.id ? action.error.code : undefined;
   return (
@@ -24,7 +25,7 @@ export function FamilyPlanCard({ plan, title, now, action, teacherPhone }: Props
       <PlanHeader plan={plan} title={title} now={now} />
       {plan.status === "offered" ? <OfferAnswer plan={plan} action={action} /> : null}
       {plan.notice ? <PriceNoticeBanner notice={plan.notice} /> : null}
-      {canCall ? <CallButton phone={teacherPhone} label={ar.contact.callTeacher} /> : null}
+      {canCall ? <CallButton phone={teacherPhone} name={teacherName ?? ""} /> : null}
       <PauseEnd plan={plan} now={now} action={action} />
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}
     </Card>

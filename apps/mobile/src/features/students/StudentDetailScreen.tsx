@@ -33,7 +33,7 @@ export function StudentDetailScreen({ studentId }: { studentId: string }) {
         <Screen footer={<Button label={ar.ledger.open} onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: session.userId, studentId } })} />}>
           <Text variant="title">{student?.name ?? ""}</Text>
           {student?.notes ? <Text color={colors.muted}>{student.notes}</Text> : null}
-          {shared && student ? <CallButton phone={student.guardianPhone} label={ar.contact.callGuardian} /> : null}
+          {shared && student ? <CallButton phone={student.guardianPhone} name={student.name} guardianOf /> : null}
           {plans.map((p) => <PlanHeader key={p.id} plan={p} title={ar.plans.title} now={now} />)}
           <Section title={ar.students.upcoming}>
             {mine.filter((l) => l.status === "scheduled" && l.start > now).slice(0, UPCOMING_SHOWN).map((l) => (

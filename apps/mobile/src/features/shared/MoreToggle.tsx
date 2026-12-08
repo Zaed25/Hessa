@@ -8,11 +8,12 @@ import { ar } from "../../i18n/ar";
  */
 export function MoreToggle({ label, children }: { label: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (!open) return <Button compact kind="ghost" label={label} onPress={() => setOpen(true)} />;
+  const spoken = label.replace("⋯", "").trim();
+  if (!open) return <Button compact kind="ghost" label={label} accessibilityLabel={spoken} accessibilityState={{ expanded: false }} onPress={() => setOpen(true)} />;
   return (
     <>
       {children}
-      <Button compact kind="ghost" label={ar.common.less} onPress={() => setOpen(false)} />
+      <Button compact kind="ghost" label={ar.common.less} accessibilityState={{ expanded: true }} onPress={() => setOpen(false)} />
     </>
   );
 }

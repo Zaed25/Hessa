@@ -34,8 +34,8 @@ export const ar = {
     less: "خبّي",
   },
   contact: {
-    callTeacher: "اتصل بالأستاذ",
-    callGuardian: "اتصل بولي الأمر",
+    call: "اتصل بـ{name}",
+    callGuardian: "اتصل بأهل {name}",
     question: "عندك سؤال عن الحساب؟",
   },
   modes: { teacher_home: "عند الأستاذ", student_home: "عند الطالب", online: "أونلاين" },

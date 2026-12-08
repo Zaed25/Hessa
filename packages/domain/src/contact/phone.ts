@@ -13,6 +13,9 @@ export function phonesShared(input: { trialStatuses: TrialStatus[]; planStatuses
 
 /** A number as dialled: digits and a leading "+" only, Arabic-Indic digits turned to ASCII. */
 export function telUri(phone: string): string {
-  const ascii = phone.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  const ascii = phone.replace(/[٠-٩۰-۹]/g, (d) => {
+    const code = d.charCodeAt(0);
+    return String(code - (code >= 0x06f0 ? 0x06f0 : 0x0660));
+  });
   return `tel:${ascii.replace(/(?!^\+)[^\d]/g, "")}`;
 }

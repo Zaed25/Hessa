@@ -77,17 +77,14 @@ function History({ pair, isTeacher, action }: { pair: Pair; isTeacher: boolean; 
   );
 }
 
-/**
- * "عندك سؤال؟" replaces disputes (§19.2): one call. A ledger only exists after an agreed lesson,
- * so the numbers are already shared (§19.6).
- */
+/** "عندك سؤال؟" replaces disputes (§19.2): one call, once a lesson was agreed (§19.6). */
 function Contact({ pair, isTeacher }: { pair: Pair; isTeacher: boolean }) {
   const phone = isTeacher ? pair.student?.guardianPhone : pair.teacher?.phone;
-  if (!phone) return null;
+  if (!phone || !pair.shared) return null;
   return (
     <>
       <Text variant="caption" color={colors.muted}>{ar.contact.question}</Text>
-      <CallButton phone={phone} label={isTeacher ? ar.contact.callGuardian : ar.contact.callTeacher} />
+      <CallButton phone={phone} name={(isTeacher ? pair.student?.name : pair.teacher?.name) ?? ""} guardianOf={isTeacher} />
     </>
   );
 }

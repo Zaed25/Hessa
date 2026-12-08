@@ -43,5 +43,5 @@ export function RequestCard({ request, child, teacher, subjects, now, action }: 
 /** The teacher's number shows once the first lesson is confirmed (PRD §19.6). */
 function CallTeacher({ request, teacher }: { request: TrialRequestRecord; teacher: Teacher | undefined }) {
   if (!teacher || !phonesShared({ trialStatuses: [request.status], planStatuses: [] })) return null;
-  return <CallButton phone={teacher.phone} label={ar.contact.callTeacher} />;
+  return <CallButton phone={teacher.phone} name={teacher.name} />;
 }

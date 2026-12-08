@@ -19,5 +19,8 @@ describe("telUri", () => {
     expect(telUri("0944 111 001")).toBe("tel:0944111001");
     expect(telUri("+963 944-111-001")).toBe("tel:+963944111001");
     expect(telUri("٠٩٤٤١١١٠٠١")).toBe("tel:0944111001");
+    expect(telUri("۰۹۴۴۱۱۱۰۰۱")).toBe("tel:0944111001");
+    expect(telUri("0944+111")).toBe("tel:0944111");
+    expect(telUri("")).toBe("tel:");
   });
 });
