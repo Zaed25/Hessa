@@ -64,6 +64,29 @@ describe("a student books their own trial", () => {
     expect((await repos.trials.forTeacher("t-lama")).some((t) => t.id === sent.value.id)).toBe(false);
   });
 
+  it("stays hidden from the teacher when its time passes or the slot is taken before the guardian answers", async () => {
+    const { repos, store, id, send } = await newStudent();
+    await linkRana(repos, id);
+    const sent = await send();
+    if (!sent.ok) throw new Error(sent.error);
+    const karim = await repos.trials.send({ actor: RANA, studentId: "s-karim", offeringId: "o-lama-math", mode: "student_home", start: sent.value.proposedStart });
+    if (!karim.ok) throw new Error(karim.error);
+    repos.demo.setSession({ role: "teacher", userId: "t-lama" });
+    expect((await repos.trials.accept(karim.value.id)).ok).toBe(true);
+    expect((await repos.trials.forStudents([id]))[0]?.status).toBe("time_taken");
+    expect((await repos.trials.forTeacher("t-lama")).some((t) => t.studentId === id)).toBe(false);
+    repos.demo.advance(Math.ceil((sent.value.proposedStart - store.state.now) / 60_000) + 60);
+    expect((await repos.trials.forTeacher("t-lama")).some((t) => t.studentId === id)).toBe(false);
+  });
+
+  it("a child with a request waiting for the guardian counts it as open", async () => {
+    const { repos, id, send } = await newStudent();
+    await linkRana(repos, id);
+    await send();
+    repos.demo.setSession({ role: "guardian", userId: "g-rana" });
+    expect(await repos.students.archiveCheck({ id, guardianId: "g-rana" })).toEqual({ ok: false, error: "request_open" });
+  });
+
   it("the student can withdraw while it waits", async () => {
     const { repos, id, send } = await newStudent();
     await linkRana(repos, id);

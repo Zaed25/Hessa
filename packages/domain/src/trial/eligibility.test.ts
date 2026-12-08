@@ -14,4 +14,9 @@ describe("asking for a first lesson (PRD §19.3)", () => {
     expect(ask(open)).toEqual({ ok: false, error: "too_many_open_requests" });
     expect(ask(open.slice(1)).ok).toBe(true);
   });
+
+  it("counts a request waiting for the guardian as open (PRD §20)", () => {
+    const open = [1, 2, 3, 4, 5].map((n) => trial({ id: `r${n}`, teacherId: `t${n + 1}`, status: n === 1 ? "awaiting_guardian" : "pending" }));
+    expect(ask(open)).toEqual({ ok: false, error: "too_many_open_requests" });
+  });
 });

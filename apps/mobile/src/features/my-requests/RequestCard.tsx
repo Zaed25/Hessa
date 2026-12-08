@@ -1,4 +1,4 @@
-import { familyShouldNudge, phonesShared, type TrialStatus } from "@hessa/domain";
+import { familyShouldNudge, phonesShared, reachedTeacher, type TrialStatus } from "@hessa/domain";
 import { Badge, Banner, Card, colors, Row, Text, type Tone } from "@hessa/ui";
 import type { Named, Student, Teacher, TrialRequestRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
@@ -13,6 +13,10 @@ const TONES: Record<TrialStatus, Tone> = {
   expired: "danger", counter_expired: "neutral", time_taken: "warning", withdrawn: "neutral",
   awaiting_guardian: "warning", guardian_declined: "neutral",
 };
+
+/** A request that closed before the guardian answered never reached the teacher; say so. */
+const statusLabel = (request: TrialRequestRecord) =>
+  request.status === "expired" && !reachedTeacher(request) ? ar.student.guardianExpired : ar.requests.status[request.status];
 
 interface Props {
   request: TrialRequestRecord;
@@ -30,7 +34,7 @@ export function RequestCard({ request, child, teacher, subjects, now, action }: 
     <Card>
       <Row style={{ justifyContent: "space-between" }}>
         <Text variant="heading">{`${childName} · ${nameOf(subjects, request.subjectId)}`}</Text>
-        <Badge tone={TONES[request.status]} label={ar.requests.status[request.status]} />
+        <Badge tone={TONES[request.status]} label={statusLabel(request)} />
       </Row>
       <Text color={colors.muted}>{`${teacher?.name ?? ""} · ${ar.modes[request.mode]}`}</Text>
       <Text variant="label">{formatDateTime(request.confirmedStart ?? request.proposedStart)}</Text>

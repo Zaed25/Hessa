@@ -14,6 +14,13 @@ describe("no reply clocks (PRD §19.3)", () => {
     expect(closesAt(countered)).toBe(at("2026-12-14", "17:00"));
   });
 
+  it("closes a request waiting for the guardian at the asked time, and nudges no one meanwhile (PRD §20)", () => {
+    const waiting = trial({ status: "awaiting_guardian", sentAt: at("2026-12-12", "10:00"), proposedStart: at("2026-12-15", "16:00") });
+    expect(closesAt(waiting)).toBe(at("2026-12-15", "16:00"));
+    expect(teacherShouldBeReminded(waiting, at("2026-12-14", "10:00"))).toBe(false);
+    expect(familyShouldNudge(waiting, at("2026-12-14", "10:00"))).toBe(false);
+  });
+
   it("has nothing to close once answered", () => {
     expect(closesAt(trial({ status: "confirmed" }))).toBeUndefined();
   });

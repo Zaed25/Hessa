@@ -63,7 +63,7 @@ export function withdrawTrial(request: TrialRequest, now: Instant): Outcome {
  */
 export function approveByGuardian(request: TrialRequest, now: Instant): Outcome {
   const problem = guard(request, ["awaiting_guardian"], now);
-  return problem ? err(problem) : ok({ ...request, status: "pending", sentAt: now });
+  return problem ? err(problem) : ok({ ...request, status: "pending", sentAt: now, heldForGuardian: false });
 }
 
 export function declineByGuardian(request: TrialRequest, now: Instant): Outcome {

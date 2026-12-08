@@ -17,6 +17,7 @@ export const student = {
   confirmLink: "أكّد · {child}",
   awaitingHint: "الأستاذ رح يجي عالبيت، فالطلب بيوصلو بس توافق أهلك.",
   guardianAsk: "{child} بدو الأستاذ يجي عالبيت. إذا وافقت، بيوصل الطلب للأستاذ.",
+  guardianExpired: "فات الوقت وما ردّ الأهل",
   approve: "موافق",
   refuse: "مش موافق",
 } as const;

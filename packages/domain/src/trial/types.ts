@@ -38,7 +38,15 @@ export interface TrialRequest {
   message?: string;
   /** Status of the lesson once confirmed; decides whether the trial is used up. */
   lessonStatus?: LessonStatus;
+  /**
+   * Set when a request starts by waiting for the guardian (PRD §20) and cleared only by the
+   * guardian's yes. While set, the teacher never sees it, whatever it closes as later.
+   */
+  heldForGuardian?: boolean;
 }
+
+/** Whether the teacher may see this request: it never waited for a guardian, or the guardian said yes. */
+export const reachedTeacher = (request: Pick<TrialRequest, "heldForGuardian">): boolean => !request.heldForGuardian;
 
 export const TRIAL_RULES = {
   remindTeacherAfterHours: 6,
