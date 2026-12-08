@@ -46,7 +46,7 @@ export function seedTrials(): TrialRequestRecord[] {
     // Salma: Reem offered other times; Wassim never answered (expires on read).
     request({ id: "r-salma-reem", studentId: "s-salma", teacherId: "t-reem", subjectId: "physics", offeringId: "o-reem-physics", mode: "teacher_home",
       durationMin: 60, sentAt: at("2026-12-04", 19), proposedStart: at("2026-12-06", 17), status: "countered",
-      counteredAt: at("2026-12-05", 9), counterOptions: [at("2026-12-07", 15), at("2026-12-09", 16)] }),
+      counteredAt: at("2026-12-05", 9), counterOptions: [at("2026-12-07", 15)] }),
     request({ id: "r-salma-wassim", studentId: "s-salma", teacherId: "t-wassim", subjectId: "physics", offeringId: "o-wassim-physics", mode: "student_home",
       durationMin: 60, sentAt: at("2026-12-04", 8), proposedStart: at("2026-12-06", 17), status: "pending" }),
     request({ id: "r-yara-samer", studentId: "s-yara", teacherId: "t-samer", subjectId: "math", offeringId: "o-samer-math", mode: "student_home",

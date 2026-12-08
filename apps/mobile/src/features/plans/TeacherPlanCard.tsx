@@ -15,10 +15,10 @@ export function TeacherPlanCard({ plan, title, now, action }: { plan: PlanRecord
   return (
     <Card>
       <PlanHeader plan={plan} title={title} now={now} />
-      {plan.change ? (
-        <Text color={colors.warning}>{fill(ar.plans.changePending, { price: formatMoney(plan.change.price), date: formatDate(plan.change.effectiveFrom) })}</Text>
+      {plan.notice ? (
+        <Text color={colors.muted}>{fill(ar.plans.noticeSent, { price: formatMoney(plan.notice.price), date: formatDate(plan.notice.effectiveFrom) })}</Text>
       ) : null}
-      {running && !plan.change && !changing ? <Button kind="secondary" label={ar.plans.changePrice} onPress={() => setChanging(true)} /> : null}
+      {running && !changing ? <Button kind="secondary" label={ar.plans.changePrice} onPress={() => setChanging(true)} /> : null}
       {changing ? <PriceChangeForm plan={plan} now={now} action={action} onDone={() => setChanging(false)} /> : null}
       <PauseEnd plan={plan} now={now} action={action} />
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}

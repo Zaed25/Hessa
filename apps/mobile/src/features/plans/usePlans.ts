@@ -12,8 +12,7 @@ export function useFamilyPlans(guardianId: string) {
       repos.catalog.subjects(),
     ]);
     const plans = await repos.plans.forStudents(children.map((c) => c.id));
-    const previews = await Promise.all(plans.map(async (p) => [p.id, await repos.plans.previewPrice(p.id)] as const));
-    return { plans, children, teachers, offerings, subjects, previews: new Map(previews) };
+    return { plans, children, teachers, offerings, subjects };
   });
 }
 

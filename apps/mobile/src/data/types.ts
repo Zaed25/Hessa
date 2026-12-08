@@ -61,11 +61,13 @@ export interface Lesson {
   planId?: string;
 }
 
-/** A price change the teacher proposed; the family accepts or declines it within 72 hours. */
-export interface PendingPriceChange {
+/** The teacher's last price change, shown to the family until it starts (PRD §19.3: told, not asked). */
+export interface PriceNotice {
   price: number;
   effectiveFrom: LocalDate;
-  proposedAt: Instant;
+  at: Instant;
+  /** Booked lessons whose price changed. */
+  count: number;
 }
 
 export interface PlanRecord extends Plan {
@@ -74,7 +76,7 @@ export interface PlanRecord extends Plan {
   studentId: string;
   offeringId: string;
   mode: LessonMode;
-  change?: PendingPriceChange;
+  notice?: PriceNotice;
   /** Days a lesson could not be created because of a clash; both sides see them (PRD 16.4). */
   skipped: LocalDate[];
 }

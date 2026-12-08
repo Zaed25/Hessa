@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { at, lesson } from "../test/clock";
 import { trial } from "../test/trial-fixture";
-import { currentDeadline } from "./deadline";
+import { closesAt } from "./deadline";
 import { applyTimeTaken } from "./time-taken";
 
 describe("time taken after acceptance (acceptance 4)", () => {
@@ -42,7 +42,7 @@ describe("time taken after acceptance (acceptance 4)", () => {
     expect(result!.status).toBe("time_taken");
   });
 
-  it("keeps a countered request open on its remaining option and moves its deadline", () => {
+  it("keeps a countered request open on its remaining option until that time", () => {
     const free = at("2026-12-13", "16:00");
     const [result] = applyTimeTaken({
       requests: [trial({ status: "countered", counteredAt: at("2026-12-12", "10:00"), counterOptions: [at("2026-12-12", "16:30"), free] })],
@@ -50,8 +50,7 @@ describe("time taken after acceptance (acceptance 4)", () => {
       gapMin: 15,
       teacherId: "t1",
     });
-    // Earliest option is now tomorrow, so the family has the full 12 hours.
-    expect(currentDeadline(result!)).toBe(at("2026-12-12", "22:00"));
+    expect(closesAt(result!)).toBe(free);
   });
 
   it("ignores requests to other teachers", () => {

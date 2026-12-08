@@ -2,7 +2,7 @@ import { err, ok, type Result } from "../shared/result";
 import { addDays, toLocal, type LocalDate } from "../time/damascus";
 import { AVAILABILITY_RULES } from "../availability/rules";
 import type { Party } from "../ledger/types";
-import { DAY_MS, HOUR_MS, MINUTES_PER_DAY, type Instant } from "../time/units";
+import { DAY_MS, MINUTES_PER_DAY, type Instant } from "../time/units";
 import { PLAN_RULES, type Plan, type PlanError, type PlanSlot } from "./types";
 
 const slotValid = (s: PlanSlot) =>
@@ -18,17 +18,16 @@ export function validateOffer(input: { plan: Plan; today: LocalDate }): Result<P
   return ok(plan);
 }
 
-/** The family accepts within 72 hours of the offer. */
-export function acceptOffer(plan: Plan, now: Instant): Result<Plan, PlanError> {
-  // An offer without a send time cannot be timed out, so it is invalid rather than open forever.
-  if (plan.status !== "offered" || plan.offeredAt === undefined) return err("invalid_state");
-  if (now >= plan.offeredAt + PLAN_RULES.offerValidHours * HOUR_MS) return err("offer_expired");
+/** The family accepts an offer whenever it is ready; offers do not time out (PRD §19.3). */
+export function acceptOffer(plan: Plan): Result<Plan, PlanError> {
+  if (plan.status !== "offered") return err("invalid_state");
   return ok({ ...plan, status: "active" });
 }
 
 /**
  * A price change starts tomorrow at the earliest and never touches lessons before its date
  * (PRD 16.4). Lessons already done keep their price because charges are stored per lesson.
+ * The teacher's change applies at once; the family is told, not asked (PRD §19.3).
  */
 export function changePrice(input: {
   plan: Plan;

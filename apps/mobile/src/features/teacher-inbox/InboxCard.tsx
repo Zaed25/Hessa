@@ -1,9 +1,9 @@
-import { currentDeadline } from "@hessa/domain";
+import { teacherShouldBeReminded } from "@hessa/domain";
 import { useState } from "react";
 import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
 import type { Named, Student, TrialRequestRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
-import { fill, formatDateTime, formatDuration, formatQuote, formatRemaining, formatTime } from "../../lib/format";
+import { formatDateTime, formatDuration, formatQuote } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import type { useRequestAction } from "../my-requests/useMyRequests";
 import { CounterPanel } from "./CounterPanel";
@@ -69,11 +69,6 @@ function RequestDetails({ request, child, catalog, now }: Omit<Props, "action">)
 
 function ReplyStatus({ request, now }: { request: TrialRequestRecord; now: number }) {
   if (request.status === "countered") return <Text variant="caption" color={colors.muted}>{ar.inbox.waitingFamily}</Text>;
-  const deadline = currentDeadline(request);
-  if (request.status !== "pending" || deadline === undefined) return null;
-  return (
-    <Text variant="caption" color={colors.warning}>
-      {fill(ar.inbox.answerBy, { time: formatTime(deadline), left: formatRemaining(deadline - now) })}
-    </Text>
-  );
+  if (!teacherShouldBeReminded(request, now)) return null;
+  return <Text variant="caption" color={colors.warning}>{ar.inbox.waitingLong}</Text>;
 }

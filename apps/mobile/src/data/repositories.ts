@@ -107,7 +107,13 @@ export interface PlanDraft {
   startsOn: LocalDate;
 }
 
-export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "change_pending" | "no_change";
+export interface PriceDraft {
+  id: string;
+  price: number;
+  effectiveFrom: LocalDate;
+}
+
+export type PlanActionError = PlanError | "not_found" | "has_conflicts";
 
 export interface PlanRepository {
   forTeacher(teacherId: string): Promise<PlanRecord[]>;
@@ -118,10 +124,10 @@ export interface PlanRepository {
   offer(draft: PlanDraft): Promise<Result<PlanRecord, PlanActionError>>;
   accept(id: string): Promise<Result<PlanRecord, PlanActionError>>;
   decline(id: string): Promise<Result<PlanRecord, PlanActionError>>;
-  proposePrice(input: { id: string; price: number; effectiveFrom: LocalDate }): Promise<Result<PlanRecord, PlanActionError>>;
-  /** How many booked lessons a pending price change would touch. */
-  previewPrice(id: string): Promise<{ count: number; first?: Instant; oldPrice?: number }>;
-  answerPrice(input: { id: string; accept: boolean }): Promise<Result<PlanRecord, PlanActionError>>;
+  /** The teacher's new price applies at once from its date; the family sees a notice (PRD §19.3). */
+  changePrice(input: PriceDraft): Promise<Result<PlanRecord, PlanActionError>>;
+  /** How many booked lessons a price change would touch, shown before the teacher sends it. */
+  previewPrice(input: PriceDraft): Promise<{ count: number; first?: Instant; oldPrice?: number }>;
   pause(input: { id: string; from: LocalDate; to: LocalDate }): Promise<Result<PlanRecord, PlanActionError>>;
   end(id: string): Promise<Result<PlanRecord, PlanActionError>>;
 }

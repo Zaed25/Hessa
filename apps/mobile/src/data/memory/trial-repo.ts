@@ -81,7 +81,7 @@ export function trialRepo(store: MemoryStore): TrialRepository {
       const bookable = canBookOffering({ offering, teacher, child, guardianId: input.guardianId, mode: input.mode });
       if (!bookable.ok) return bookable;
       const studentRequests = all().filter((t) => t.studentId === input.studentId);
-      const allowed = canRequestTrial({ studentRequests, teacherId: offering.teacherId, subjectId: offering.subjectId });
+      const allowed = canRequestTrial({ studentRequests });
       if (!allowed.ok) return allowed;
       const base = { teacherId: offering.teacherId, studentId: input.studentId, durationMin: offering.trialDurationMin };
       if (!slotFree(base, input.start)) return err("slot_unavailable");

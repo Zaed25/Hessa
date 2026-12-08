@@ -27,11 +27,10 @@ describe("offers", () => {
     expect(check({ prices: [{ price: 0, effectiveFrom: "2026-02-07" }] })).toEqual({ ok: false, error: "price_invalid" });
   });
 
-  it("accepts within 72 hours only, and never an offer without a send time", () => {
-    expect(acceptOffer(plan, at("2026-02-08", "09:59")).ok).toBe(true);
-    expect(acceptOffer(plan, at("2026-02-08", "10:00"))).toEqual({ ok: false, error: "offer_expired" });
-    expect(acceptOffer({ ...plan, offeredAt: undefined }, at("2026-02-06", "10:00"))).toEqual({ ok: false, error: "invalid_state" });
-    expect(acceptOffer(active, at("2026-02-06", "10:00"))).toEqual({ ok: false, error: "invalid_state" });
+  it("accepts an offer whenever the family is ready, and only an offer (PRD §19.3)", () => {
+    expect(acceptOffer(plan).ok).toBe(true);
+    expect(acceptOffer({ ...plan, offeredAt: undefined }).ok).toBe(true);
+    expect(acceptOffer(active)).toEqual({ ok: false, error: "invalid_state" });
   });
 });
 

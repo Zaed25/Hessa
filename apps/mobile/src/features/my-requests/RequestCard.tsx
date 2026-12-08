@@ -1,8 +1,8 @@
-import { currentDeadline, type TrialStatus } from "@hessa/domain";
+import { familyShouldNudge, type TrialStatus } from "@hessa/domain";
 import { Badge, Banner, Card, colors, Row, Text, type Tone } from "@hessa/ui";
 import type { Named, Student, Teacher, TrialRequestRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
-import { fill, formatDateTime, formatRemaining, formatTime } from "../../lib/format";
+import { formatDateTime } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import { RequestActions } from "./RequestActions";
 import type { useRequestAction } from "./useMyRequests";
@@ -31,20 +31,9 @@ export function RequestCard({ request, child, teacher, subjects, now, action }: 
       </Row>
       <Text color={colors.muted}>{`${teacher?.name ?? ""} · ${ar.modes[request.mode]}`}</Text>
       <Text variant="label">{formatDateTime(request.confirmedStart ?? request.proposedStart)}</Text>
-      <DeadlineLine request={request} now={now} />
+      {familyShouldNudge(request, now) ? <Banner tone="warning" text={ar.requests.noReply} /> : null}
       <RequestActions request={request} action={action} />
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}
     </Card>
-  );
-}
-
-function DeadlineLine({ request, now }: { request: TrialRequestRecord; now: number }) {
-  const deadline = currentDeadline(request);
-  if (deadline === undefined) return null;
-  const template = request.status === "countered" ? ar.requests.chooseBy : ar.requests.replyBy;
-  return (
-    <Text variant="caption" color={colors.muted}>
-      {fill(template, { time: formatTime(deadline), left: formatRemaining(deadline - now) })}
-    </Text>
   );
 }

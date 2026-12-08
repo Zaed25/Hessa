@@ -54,17 +54,16 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "ابعت الطلب" }).click();
   await p.waitForTimeout(600);
   ok((await p.getByText("بانتظار رد الأستاذ").count()) >= 1, "new request is pending in G7");
-  ok((await p.getByText("الأستاذ ما رد بالوقت").count()) === 1, "Wassim's unanswered request shows as expired");
+  ok((await p.getByText(/صرلو يوم وما رد/).count()) === 1, "after a day without an answer the family is told to call (PRD §19.3)");
   const bookingSeconds = (Date.now() - started) / 1000;
 
-  // Same child, same teacher and subject: blocked.
+  // Same child, same teacher and subject: allowed again (PRD §19.3).
   await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
   await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
   await p.getByRole("button", { name: "سامر الحلبي" }).click();
   await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("هالولد أخد حصة تجريبية مع هالأستاذ بهالمادة.").count()) === 1, "booking screen warns that the trial is used");
-  ok(await p.getByRole("button", { name: "ابعت الطلب" }).isDisabled(), "and sending is disabled");
+  ok((await p.getByText(/أخد حصة تجريبية/).count()) === 0, "a second first lesson with the same teacher is not blocked");
 
   // T3: Samer accepts Rami at Sunday 16:00; Dana (16:30) closes as time taken.
   await asTeacher(p);
@@ -74,12 +73,12 @@ async function advance(p, label) {
   await p.waitForTimeout(500);
   ok((await p.getByText("الوقت انحجز").count()) >= 1, "clashing request closes as time taken");
 
-  // Countered request: Samer offers times on Salma's request.
+  // Countered request: Samer offers one other time on Salma's request.
   await p.getByRole("button", { name: "اقترح وقت تاني" }).first().click();
   await p.getByRole("button", { name: "٧:٠٠ م" }).first().click();
-  await p.getByRole("button", { name: "ابعت الأوقات" }).click();
+  await p.getByRole("button", { name: "ابعت الوقت" }).click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("بانتظار الأهل يختاروا من الأوقات اللي اقترحتها").count()) === 1, "counter-offer sent");
+  ok((await p.getByText("بانتظار الأهل يوافقوا عالوقت اللي اقترحتو").count()) === 1, "counter-offer sent");
 
   // T2: record an unrecorded lesson → charge 600.
   await p.getByRole("tab", { name: /يومي/ }).click();
@@ -92,11 +91,13 @@ async function advance(p, label) {
   await asGuardian(p);
   await p.getByRole("tab", { name: /طلباتي/ }).click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("الأستاذ اقترح أوقات تانية").count()) >= 1, "family sees the counter-offer");
+  ok((await p.getByText("الأستاذ اقترح وقت تاني").count()) >= 1, "family sees the counter-offer");
 
-  // Clock: 12 hours later Reem's counter-offer to Salma has expired on the family side.
+  // Clock: 12 hours later Reem's offered time (Monday) is still open: no reply clocks (PRD §19.3).
   await advance(p, "+ ١٢ ساعة");
-  ok((await p.getByText("ما اخترت وقت بالوقت").count()) >= 1, "family deadline expiry after 12h");
+  ok((await p.getByText("الأستاذ اقترح وقت تاني").count()) >= 1, "Reem's Monday time stays open after 12h");
+  // Samer offered 19:00 today: that time has now passed, so his offer closes by itself.
+  ok((await p.getByText("فات الوقت اللي اقترحو الأستاذ").count()) === 1, "an offered time that has passed closes the request");
 
   // Round 2 — G10: Rana accepts Basel's English plan for Karim; G8 shows its lessons.
   await p.getByRole("tab", { name: /الخطط/ }).click();
@@ -129,9 +130,11 @@ async function advance(p, label) {
   // Price change and pause on running plans.
   await p.getByRole("button", { name: "غيّر السعر" }).first().click();
   await p.getByLabel("السعر الجديد").fill("700");
-  await p.getByRole("button", { name: "ابعت التعديل للأهل" }).click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/بانتظار موافقة الأهل على ٧٠٠/).count()) === 1, "price change waits for the family");
+  ok((await p.getByText(/حصص رح يتغير سعرهن من ٦٠٠ ل.س لـ٧٠٠ ل.س/).count()) === 1, "the teacher sees which lessons change before sending");
+  await p.getByRole("button", { name: "ثبّت السعر الجديد" }).click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText(/السعر صار ٧٠٠ .*والأهل وصلهن خبر/).count()) === 1, "price change applies at once and the family is told");
   await p.getByRole("button", { name: "إيقاف مؤقت" }).first().click();
   await p.getByRole("button", { name: "أسبوع", exact: true }).click();
   await p.waitForTimeout(500);

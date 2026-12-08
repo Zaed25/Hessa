@@ -12,34 +12,31 @@ import {
 } from "./transitions";
 
 const BEFORE = at("2026-12-12", "12:00");
-const AFTER_DEADLINE = at("2026-12-12", "14:00");
+/** The asked time (fixture: 16:00). Nothing else closes a request (PRD §19.3). */
+const AT_LESSON = at("2026-12-12", "16:00");
 
-describe("trial lifecycle (PRD 16.3)", () => {
-  it("accepts a pending request before the deadline", () => {
+describe("trial lifecycle (PRD 16.3, §19.3)", () => {
+  it("accepts a pending request any time before the lesson, even hours later", () => {
+    expect(acceptTrial(trial(), at("2026-12-12", "15:59")).ok).toBe(true);
     const result = acceptTrial(trial(), BEFORE);
     expect(result.ok && result.value).toMatchObject({ status: "confirmed", confirmedStart: at("2026-12-12", "16:00") });
   });
 
-  it("refuses to accept at or after the deadline", () => {
-    expect(acceptTrial(trial(), AFTER_DEADLINE)).toEqual({ ok: false, error: "deadline_passed" });
+  it("refuses to accept once the lesson time has come", () => {
+    expect(acceptTrial(trial(), AT_LESSON)).toEqual({ ok: false, error: "deadline_passed" });
   });
 
-  it("expires an unanswered request at the deadline (acceptance 3)", () => {
-    expect(expireIfDue(trial(), at("2026-12-12", "13:59")).status).toBe("pending");
-    expect(expireIfDue(trial(), AFTER_DEADLINE).status).toBe("expired");
+  it("closes an unanswered request only when its time has passed", () => {
+    expect(expireIfDue(trial(), at("2026-12-12", "15:59")).status).toBe("pending");
+    expect(expireIfDue(trial(), AT_LESSON).status).toBe("expired");
   });
 
-  it("counters with 1–3 distinct times, sorted", () => {
+  it("counters with exactly one other time", () => {
     const options = [at("2026-12-14", "17:00"), at("2026-12-13", "17:00")];
-    const result = counterTrial(trial(), { options, now: BEFORE });
-    expect(result.ok && result.value.counterOptions).toEqual([options[1], options[0]]);
+    const result = counterTrial(trial(), { options: [options[0]!], now: BEFORE });
+    expect(result.ok && result.value.counterOptions).toEqual([options[0]]);
     expect(counterTrial(trial(), { options: [], now: BEFORE })).toEqual({ ok: false, error: "no_options" });
-    const four = [1, 2, 3, 4].map((d) => at(`2026-12-1${d + 3}`, "17:00"));
-    expect(counterTrial(trial(), { options: four, now: BEFORE })).toEqual({ ok: false, error: "too_many_options" });
-    expect(counterTrial(trial(), { options: [options[0]!, options[0]!], now: BEFORE })).toEqual({
-      ok: false,
-      error: "duplicate_options",
-    });
+    expect(counterTrial(trial(), { options, now: BEFORE })).toEqual({ ok: false, error: "too_many_options" });
   });
 
   it("lets the family pick only an offered time", () => {
@@ -61,23 +58,19 @@ describe("trial lifecycle (PRD 16.3)", () => {
     expect(acceptTrial(trial({ status: "declined" }), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
   });
 
-  it("lets the family withdraw an open request before the deadline only", () => {
+  it("lets the family withdraw an open request until its time", () => {
     expect(withdrawTrial(trial(), BEFORE).ok).toBe(true);
-    expect(withdrawTrial(trial(), AFTER_DEADLINE)).toEqual({ ok: false, error: "deadline_passed" });
+    expect(withdrawTrial(trial(), AT_LESSON)).toEqual({ ok: false, error: "deadline_passed" });
     expect(withdrawTrial(trial({ status: "confirmed" }), BEFORE)).toEqual({ ok: false, error: "invalid_state" });
   });
 
-  it("tells a family miss apart from a teacher miss", () => {
-    const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [at("2026-12-14", "17:00")] });
-    expect(expireIfDue(countered, at("2026-12-13", "00:00")).status).toBe("counter_expired");
-  });
-
-  it("closes the family's choice exactly at their deadline", () => {
+  it("keeps the teacher's offer open until that time, then closes it as a family miss", () => {
     const option = at("2026-12-14", "17:00");
     const countered = trial({ status: "countered", counteredAt: BEFORE, counterOptions: [option] });
-    const deadline = at("2026-12-13", "00:00");
-    expect(chooseCounterOption(countered, { option, now: deadline - 1 }).ok).toBe(true);
-    expect(chooseCounterOption(countered, { option, now: deadline })).toEqual({ ok: false, error: "deadline_passed" });
-    expect(declineCounter(countered, deadline)).toEqual({ ok: false, error: "deadline_passed" });
+    expect(expireIfDue(countered, at("2026-12-14", "16:59")).status).toBe("countered");
+    expect(chooseCounterOption(countered, { option, now: option - 1 }).ok).toBe(true);
+    expect(expireIfDue(countered, option).status).toBe("counter_expired");
+    expect(chooseCounterOption(countered, { option, now: option })).toEqual({ ok: false, error: "deadline_passed" });
+    expect(declineCounter(countered, option)).toEqual({ ok: false, error: "deadline_passed" });
   });
 });

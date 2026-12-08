@@ -13,7 +13,6 @@ import {
   splitConflicts,
   toLocal,
   validateOffer,
-  HOUR_MS,
   PLAN_RULES,
   type Plan,
   type PlanError,
@@ -101,8 +100,8 @@ export function planRepo(store: MemoryStore): PlanRepository {
       store.update((s) => ({ ...s, plans: [...s.plans, record] }));
       return ok(record);
     },
-    accept: async (id) => move(id, (p) => acceptOffer(p, store.state.now)),
-    decline: async (id) => move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err(p.status === "expired" ? "offer_expired" : "invalid_state"))),
+    accept: async (id) => move(id, acceptOffer),
+    decline: async (id) => move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err("invalid_state"))),
     ...priceOperations(store, ctx),
     pause: async ({ id, from, to }) => move(id, (p) => pausePlan({ plan: p, from, to }), () => cancelLessons(id, from, to)),
     end: async (id) => move(id, endPlan, () => cancelLessons(id, today(), addDays(today(), END_CANCEL_DAYS))),
@@ -121,17 +120,10 @@ function draftToPlan(store: MemoryStore, draft: PlanDraft): Plan {
 /** Ending cancels every booked lesson from today on; plans never run this far ahead. */
 const END_CANCEL_DAYS = PLAN_RULES.horizonDays * 2;
 
-/**
- * Read-time expiry (PRD 16.4): an unanswered offer closes after 72 hours, and a price change
- * drops when unanswered for 72 hours or when its start date is no longer in the future.
- */
+/** A price notice is news until its date arrives; after that the plan header shows the price. */
 function expireOnRead(plan: PlanRecord, now: number): PlanRecord {
-  const window = PLAN_RULES.offerValidHours * HOUR_MS;
-  const offerLate = plan.status === "offered" && plan.offeredAt !== undefined && now >= plan.offeredAt + window;
-  const change = plan.change;
-  const changeLate = !!change && (now >= change.proposedAt + window || change.effectiveFrom <= toLocal(now).date);
-  if (!offerLate && !changeLate) return plan;
-  return { ...plan, status: offerLate ? "expired" : plan.status, change: changeLate ? undefined : change };
+  if (!plan.notice || plan.notice.effectiveFrom > toLocal(now).date) return plan;
+  return { ...plan, notice: undefined };
 }
 
 /** Done lessons keep their price; only booked lessons on or after the date change (PRD 16.4). */
@@ -144,41 +136,19 @@ function repriceFrom(store: MemoryStore, input: { planId: string; from: string; 
   }));
 }
 
-/** Teacher proposes a new price; the family sees which lessons change and answers (PRD 16.4). */
-function priceOperations(store: MemoryStore, { find, save, move }: PlanContext): Pick<PlanRepository, "proposePrice" | "previewPrice" | "answerPrice"> {
+/** The teacher changes the price from a date; booked lessons from then on follow (PRD 16.4, §19.3). */
+function priceOperations(store: MemoryStore, { find, move }: PlanContext): Pick<PlanRepository, "changePrice" | "previewPrice"> {
+  const affected = ({ id, price, effectiveFrom }: { id: string; price: number; effectiveFrom: string }) =>
+    previewPriceChange({ lessons: store.state.lessons.filter((l) => l.planId === id), effectiveFrom, newPrice: price });
   return {
-    proposePrice: async ({ id, price, effectiveFrom }) => {
-      const current = find(id);
-      if (!current) return err("not_found");
-      if (current.change) return err("change_pending");
-      const checked = changePrice({ plan: current, price, effectiveFrom, now: store.state.now, by: "teacher" });
-      if (!checked.ok) return checked;
-      const next = { ...current, change: { price, effectiveFrom, proposedAt: store.state.now } };
-      save(next);
-      return ok(next);
-    },
-    previewPrice: async (id) => {
-      const plan = find(id);
-      if (!plan?.change) return { count: 0 };
-      const lessons = store.state.lessons.filter((l) => l.planId === id);
-      return previewPriceChange({ lessons, effectiveFrom: plan.change.effectiveFrom, newPrice: plan.change.price });
-    },
-    answerPrice: async ({ id, accept }) => {
-      const current = find(id);
-      if (!current?.change) return err("no_change");
-      const { change } = current;
-      if (!accept) {
-        save({ ...current, change: undefined });
-        return ok({ ...current, change: undefined });
-      }
-      // The family accepts the teacher's proposal, so the change is applied as the teacher's.
-      const applied = move(id, (p) => changePrice({ plan: p, price: change.price, effectiveFrom: change.effectiveFrom, now: store.state.now, by: "teacher" }), (p) => {
-        p.change = undefined;
-        repriceFrom(store, { planId: id, from: change.effectiveFrom, price: change.price });
+    previewPrice: async (draft) => affected(draft),
+    changePrice: async (draft) => {
+      if (!find(draft.id)) return err("not_found");
+      const { count } = affected(draft);
+      return move(draft.id, (p) => changePrice({ plan: p, price: draft.price, effectiveFrom: draft.effectiveFrom, now: store.state.now, by: "teacher" }), (p) => {
+        p.notice = { price: draft.price, effectiveFrom: draft.effectiveFrom, at: store.state.now, count };
+        repriceFrom(store, { planId: draft.id, from: draft.effectiveFrom, price: draft.price });
       });
-      // A proposal that can no longer apply is dropped, so neither side stays stuck on it.
-      if (!applied.ok) save({ ...current, change: undefined });
-      return applied;
     },
   };
 }
