@@ -47,7 +47,6 @@ function NoteForm({ lessonId, title, initial }: { lessonId: string; title: strin
   };
   return (
     <Screen footer={<Button label={ar.note.save} disabled={!covered.trim()} onPress={save} />}>
-      <Text variant="title">{ar.note.title}</Text>
       <Text color={colors.muted}>{title}</Text>
       <Section title={ar.note.rating}>
         <Row wrap>{RATINGS.map((r) => <Chip key={r} label={ar.note.ratings[r]} selected={r === rating} onPress={() => setRating(r)} />)}</Row>

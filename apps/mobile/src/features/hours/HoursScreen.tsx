@@ -1,5 +1,3 @@
-import { Text } from "@hessa/ui";
-import { ar } from "../../i18n/ar";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Holidays } from "./Holidays";
@@ -11,7 +9,6 @@ export function HoursScreen() {
   const data = useHours();
   return (
     <Screen>
-      <Text variant="title">{ar.hours.title}</Text>
       <QueryGate query={data}>
         {(d) => (d.schedule ? (
           <>

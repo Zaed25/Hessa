@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Screen focus
+
+Each screen has one job and one main element, so the eye lands on what the user came to do.
+
+- **The page title is the header's** (`_layout.tsx` / tab `title`). Do not repeat it as a big `Text variant="title"` in the page; an in-page title is only for information the header lacks (a teacher's or student's name, a date).
+- **One primary `Button` per card or page.** Other answers are `kind="ghost"` links under it; rarely used or risky actions go behind `MoreToggle` "⋯" (PRD §19.7). `PauseEnd`'s `extra` prop is how a side adds its own less-used action to the plan menu.
+- **No red button unless the action is the confirm step of something destructive.** Withdrawing a request or declining is a quiet link.
+- **Lists of places to go are rows, not buttons** (see `AccountScreen`'s `ListRow`).
+- **Tab labels fit at 390px.** Five tabs leave about 70px each: use a short `tabBarLabel` and keep the long name as the header `title`.

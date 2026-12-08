@@ -1,4 +1,4 @@
-import { EmptyState, Text } from "@hessa/ui";
+import { EmptyState } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import { ar } from "../../i18n/ar";
 import { nameOf } from "../shared/labels";
@@ -16,7 +16,6 @@ export function FamilyPlansScreen() {
   const action = usePlanAction();
   return (
     <Screen>
-      <Text variant="title">{ar.plans.title}</Text>
       <QueryGate query={data}>
         {({ plans, children, teachers, offerings, subjects }) =>
           plans.length === 0 ? (

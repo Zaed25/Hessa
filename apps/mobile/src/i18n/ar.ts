@@ -45,9 +45,8 @@ export const ar = {
     question: "عندك سؤال عن الحساب؟",
   },
   modes: { teacher_home: "عند الأستاذ", student_home: "عند الطالب", online: "أونلاين" },
-  tabs: { search: "دوّر على أستاذ", requests: "طلباتي", day: "يومي", inbox: "الطلبات", schedule: "جدولي", plans: "الخطط", children: "ولادي", students: "طلابي" },
+  tabs: { search: "دوّر على أستاذ", searchShort: "البحث", requests: "طلباتي", day: "يومي", inbox: "الطلبات", schedule: "جدولي", plans: "الخطط", children: "ولادي", students: "طلابي" },
   search: {
-    title: "لمين بدك أستاذ؟",
     child: "الولد",
     subject: "المادة",
     results: "{count} أساتذة مناسبين",
@@ -73,6 +72,7 @@ export const ar = {
     full: "مكتمل حالياً للخطط الجديدة",
   },
   teacher: {
+    profileTitle: "ملف الأستاذ",
     newTeacher: "أستاذ جديد",
     rating: "{rating} ({count} تقييم)",
     verified: { both: "موثّق: الهوية والشهادة", identity: "موثّق: الهوية", degree: "موثّق: الشهادة", none: "لسا ما انوثّق" },
@@ -102,11 +102,10 @@ export const ar = {
     lateFee: "إذا لغيت قبل أقل من ٢٤ ساعة: {fee}",
     reply: "الطلب بيضل مفتوح لحد وقت الحصة، ومنذكّر الأستاذ إذا تأخر بالرد.",
     send: "ابعت الطلب",
-    sent: "انبعت الطلب. رح يوصلك إشعار لما يرد الأستاذ.",
+    sent: "انبعت الطلب. ردّ الأستاذ بيبين هون بـ«طلباتي».",
     pickTime: "اختار يوم وساعة",
   },
   requests: {
-    title: "طلباتي",
     empty: "ما عندك طلبات لسا",
     emptyBody: "دوّر على أستاذ واحجز حصة تجريبية.",
     status: {
@@ -122,6 +121,7 @@ export const ar = {
     },
     noReply: "صرلو يوم وما رد. فيك تستنّى، أو تسحب الطلب وتشوف غيرو.",
     pickOne: "الوقت اللي اقترحو:",
+    takeTime: "ماشي، {time}",
     noneFit: "ما بيناسبني",
     withdraw: "اسحب الطلب",
     similar: "جرّب أستاذ تاني",
@@ -129,7 +129,6 @@ export const ar = {
     when: "{when}",
   },
   inbox: {
-    title: "طلبات الحصص التجريبية",
     empty: "ما في طلبات جديدة",
     emptyBody: "لما يطلب حدا حصة تجريبية بتطلع هون.",
     waitingLong: "صرلو أكتر من ٦ ساعات ناطر ردك",
@@ -146,7 +145,6 @@ export const ar = {
   },
   day: {
     more: "⋯ خيارات تانية",
-    title: "يومي",
     empty: "ما عندك حصص بهاليوم",
     awaiting: "{count} حصص بانتظار التسجيل",
     awaitingOne: "بانتظار التسجيل",
@@ -211,7 +209,6 @@ export const ar = {
     openUntilAnswered: "الأهل بيوافقوا إيمتى ما كانوا جاهزين.",
   },
   schedule: {
-    title: "جدول الأسبوع",
     empty: "ما في حصص بهالأسبوع",
     week: "الأسبوع الجاي",
   },
@@ -252,6 +249,7 @@ export const ar = {
     next: "الحصة الجاية: {time} · {teacher}",
     noNext: "ما في حصة جاية محجوزة",
     lastNote: "آخر ملاحظة: {covered}",
+    allNotes: "كل الملاحظات",
   },
   students: {
     title: "طلابي",

@@ -39,7 +39,6 @@ export function DemoScreen() {
   const repos = useRepos();
   return (
     <Screen>
-      <Text variant="title">{ar.demo.title}</Text>
       <Text color={colors.muted}>{ar.demo.hint}</Text>
       <Card>
         <Text variant="label">{fill(ar.demo.now, { time: formatDateTime(now) })}</Text>

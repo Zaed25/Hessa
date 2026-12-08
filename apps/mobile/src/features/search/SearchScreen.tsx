@@ -29,7 +29,6 @@ export function SearchScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{ar.search.title}</Text>
       <Section title={ar.search.child}>
         <Row wrap>
           {children.data?.map((c) => (

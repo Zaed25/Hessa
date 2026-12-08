@@ -31,11 +31,14 @@ export function InboxCard({ request, child, catalog, now, action }: Props) {
     <Card>
       <RequestDetails request={request} child={child} catalog={catalog} now={now} />
       {request.status === "pending" && !panel ? (
-        <Row wrap>
-          <Button label={ar.inbox.accept} loading={action.busyId === request.id} onPress={() => run((t) => t.accept(request.id))} style={{ flexGrow: 1 }} />
-          <Button kind="secondary" label={ar.inbox.counter} onPress={() => setPanel("counter")} />
-          <Button kind="danger" label={ar.inbox.decline} onPress={() => setPanel("decline")} />
-        </Row>
+        <>
+          {/* One main button: "قبول". The other two answers are quiet links under it. */}
+          <Button label={ar.inbox.accept} loading={action.busyId === request.id} onPress={() => run((t) => t.accept(request.id))} />
+          <Row style={{ justifyContent: "center" }}>
+            <Button compact kind="ghost" label={ar.inbox.counter} onPress={() => setPanel("counter")} />
+            <Button compact kind="ghost" label={ar.inbox.decline} onPress={() => setPanel("decline")} />
+          </Row>
+        </>
       ) : null}
       {panel === "counter" ? (
         <CounterPanel teacherId={request.teacherId} studentId={request.studentId} durationMin={request.durationMin} now={now}

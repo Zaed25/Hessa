@@ -32,7 +32,6 @@ export function ChildrenScreen() {
   const data = useChildren(session.userId);
   return (
     <Screen>
-      <Text variant="title">{ar.tabs.children}</Text>
       <WaitingLinks guardianId={session.userId} />
       <QueryGate query={data}>
         {(hub) => hub.children.length === 0 ? <EmptyState title={ar.children.empty} body={ar.children.emptyBody} /> : hub.children.map((child, i) => (
@@ -56,7 +55,7 @@ function ChildCard({ child, hub, now, color }: { child: Student; hub: Hub; now: 
         <Button compact kind="ghost" label={ar.child.edit} accessibilityLabel={`${ar.child.edit} · ${child.name}`} onPress={() => router.push({ pathname: "/child/[id]", params: { id: child.id } })} />
       </Row>
       <NextLesson lesson={next} teacherName={next ? teacherName(next.teacherId) : ""} />
-      <LastNote note={note} />
+      <LastNote note={note} childId={child.id} />
       {hub.pairs.filter((p) => p.studentId === child.id).map((p) => (
         <Pressable key={p.teacherId} accessibilityRole="button" style={{ minHeight: TAP_MIN, justifyContent: "center" }}
           onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: p.teacherId, studentId: child.id } })}>
@@ -68,7 +67,6 @@ function ChildCard({ child, hub, now, color }: { child: Student; hub: Hub; now: 
           </Row>
         </Pressable>
       ))}
-      <Button kind="secondary" label={ar.ledger.notes} onPress={() => router.push({ pathname: "/notes/[studentId]", params: { studentId: child.id } })} />
     </Card>
   );
 }
@@ -78,7 +76,14 @@ function NextLesson({ lesson, teacherName }: { lesson: Lesson | undefined; teach
   return <Text>{fill(ar.children.next, { time: formatDateTime(lesson.start), teacher: teacherName })}</Text>;
 }
 
-function LastNote({ note }: { note: ProgressNote | undefined }) {
+/** The last note opens all notes, so the card needs no separate "الملاحظات" button. */
+function LastNote({ note, childId }: { note: ProgressNote | undefined; childId: string }) {
   if (!note) return null;
-  return <Text color={colors.muted}>{fill(ar.children.lastNote, { covered: note.covered })}</Text>;
+  return (
+    <Pressable accessibilityRole="button" accessibilityHint={ar.ledger.notes} style={{ minHeight: TAP_MIN, justifyContent: "center" }}
+      onPress={() => router.push({ pathname: "/notes/[studentId]", params: { studentId: childId } })}>
+      <Text color={colors.muted}>{fill(ar.children.lastNote, { covered: note.covered })}</Text>
+      <Text variant="label" color={colors.brand800}>{ar.children.allNotes}</Text>
+    </Pressable>
+  );
 }

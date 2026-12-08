@@ -1,8 +1,9 @@
 import { router } from "expo-router";
-import { Banner, Button, Chip, Row, Text } from "@hessa/ui";
+import { useState } from "react";
+import { Banner, Button, Row, Text } from "@hessa/ui";
 import type { TrialRequestRecord } from "../../data/types";
 import { ar } from "../../i18n/ar";
-import { formatDateTime } from "../../lib/format";
+import { fill, formatDateTime } from "../../lib/format";
 import type { useRequestAction } from "./useMyRequests";
 
 interface Props {
@@ -17,7 +18,8 @@ export function RequestActions({ request, action }: Props) {
     case "countered":
       return <CounterChoice request={request} action={action} busy={busy} />;
     case "pending":
-      return <Button kind="danger" label={ar.requests.withdraw} loading={busy} onPress={() => action.run(request.id, (t) => t.withdraw(request.id))} />;
+      // Waiting is the default, so withdrawing is a quiet link, not a red button that pulls the eye.
+      return <Button compact kind="ghost" label={ar.requests.withdraw} loading={busy} onPress={() => action.run(request.id, (t) => t.withdraw(request.id))} />;
     case "time_taken":
       return (
         <>
@@ -35,12 +37,18 @@ export function RequestActions({ request, action }: Props) {
 }
 
 function CounterChoice({ request, action, busy }: Props & { busy: boolean }) {
+  const [picked, setPicked] = useState<number>();
+  const choose = (option: number) => {
+    setPicked(option);
+    return action.run(request.id, (t) => t.choose({ id: request.id, option }));
+  };
   return (
     <>
       <Text variant="label">{ar.requests.pickOne}</Text>
       <Row wrap>
         {request.counterOptions.map((option) => (
-          <Chip key={option} label={formatDateTime(option)} onPress={() => !busy && action.run(request.id, (t) => t.choose({ id: request.id, option }))} />
+          <Button key={option} label={fill(ar.requests.takeTime, { time: formatDateTime(option) })} loading={busy && picked === option} disabled={busy}
+            onPress={() => choose(option)} style={{ flexGrow: 1 }} />
         ))}
       </Row>
       <Button kind="ghost" label={ar.requests.noneFit} disabled={busy} onPress={() => action.run(request.id, (t) => t.declineCounter(request.id))} />

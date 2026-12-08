@@ -17,7 +17,6 @@ export function TeacherPlansScreen() {
   const action = usePlanAction();
   return (
     <Screen>
-      <Text variant="title">{ar.plans.title}</Text>
       <QueryGate query={data}>
         {({ plans, offerings, subjects, candidates, students }) => {
           const studentName = (id: string) => students.find((s) => s.id === id)?.name ?? "";

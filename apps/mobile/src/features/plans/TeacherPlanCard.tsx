@@ -18,9 +18,13 @@ export function TeacherPlanCard({ plan, title, now, action }: { plan: PlanRecord
       {plan.notice ? (
         <Text color={colors.muted}>{fill(ar.plans.noticeSent, { price: formatMoney(plan.notice.price), date: formatDate(plan.notice.effectiveFrom) })}</Text>
       ) : null}
-      {running && !changing ? <Button kind="secondary" label={ar.plans.changePrice} onPress={() => setChanging(true)} /> : null}
-      {changing ? <PriceChangeForm plan={plan} now={now} action={action} onDone={() => setChanging(false)} /> : null}
-      <PauseEnd plan={plan} now={now} action={action} />
+      {changing ? (
+        <PriceChangeForm plan={plan} now={now} action={action} onDone={() => setChanging(false)} />
+      ) : (
+        // "غيّر السعر" sits in "⋯" with pause and end: a plan card has no main button of its own (PRD §19.7).
+        <PauseEnd plan={plan} now={now} action={action}
+          extra={running ? <Button kind="secondary" label={ar.plans.changePrice} onPress={() => setChanging(true)} /> : null} />
+      )}
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}
     </Card>
   );

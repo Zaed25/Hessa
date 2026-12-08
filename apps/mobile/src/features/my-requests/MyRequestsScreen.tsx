@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Button, EmptyState, Text } from "@hessa/ui";
+import { Button, EmptyState } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import { ar } from "../../i18n/ar";
 import { QueryGate } from "../shared/QueryGate";
@@ -14,7 +14,6 @@ export function MyRequestsScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{ar.requests.title}</Text>
       <QueryGate query={data}>
         {({ requests, children, teachers, subjects }) =>
           requests.length === 0 ? (
