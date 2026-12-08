@@ -1,4 +1,4 @@
-import { weeklyHours, type Weekday } from "@hessa/domain";
+import { MINUTES_PER_DAY, weeklyHours, type Weekday } from "@hessa/domain";
 import { useState } from "react";
 import { Banner, Button, Chip, colors, Row, Text } from "@hessa/ui";
 import { ar, errorText } from "../../i18n/ar";
@@ -10,15 +10,20 @@ import { useSave, type SetupData } from "./useSetup";
 /** Saturday first, as the Syrian week runs. */
 const WEEK: Weekday[] = [6, 0, 1, 2, 3, 4, 5];
 const STEP_MIN = 30;
+const DEFAULT_START = 16 * 60;
+const DEFAULT_END = 21 * 60;
+/** The last end time offered is 23:30, so the stepper never shows a midnight that reads as morning. */
+const LATEST = MINUTES_PER_DAY - STEP_MIN;
 
 /** Step 3: one time range for the chosen days. "أوقاتي" (T4) refines each day later. */
 export function HoursStep({ data }: { data: SetupData }) {
   const [days, setDays] = useState<Weekday[]>([]);
-  const [startMin, setStart] = useState(16 * 60);
-  const [endMin, setEnd] = useState(21 * 60);
+  const [startMin, setStart] = useState(DEFAULT_START);
+  const [endMin, setEnd] = useState(DEFAULT_END);
   const { save, error, busy } = useSave();
   const submit = () => save(async (r) => {
-    const windows = weeklyHours({ days, startMin, endMin });
+    const lessonMin = Math.min(...data.offerings.map((o) => o.durationMin));
+    const windows = weeklyHours({ days, startMin, endMin, lessonMin });
     if (!windows.ok) return windows;
     const schedule = { ...(data.teacher?.schedule ?? { exceptions: [], gapMin: 15 }), windows: windows.value };
     return r.teachers.setSchedule({ teacherId: data.teacherId, schedule });
@@ -39,7 +44,7 @@ export function HoursStep({ data }: { data: SetupData }) {
 }
 
 function TimeStepper({ label, value, onChange }: { label: string; value: number; onChange: (min: number) => void }) {
-  const clamp = (m: number) => Math.min(24 * 60, Math.max(0, m));
+  const clamp = (m: number) => Math.min(LATEST, Math.max(0, m));
   return (
     <Section title={label}>
       <Row>

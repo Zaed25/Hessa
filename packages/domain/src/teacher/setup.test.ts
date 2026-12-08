@@ -8,6 +8,8 @@ describe("a teacher's subject and price", () => {
     expect(defaultTrialPrice(600)).toBe(300);
     expect(defaultTrialPrice(450)).toBe(225);
     expect(defaultTrialPrice(130)).toBe(50);
+    expect(defaultTrialPrice(40)).toBe(25);
+    expect(defaultTrialPrice(20)).toBe(20);
     expect(validateOffering(maths)).toEqual({ ok: true, value: { ...maths, trialPrice: 300, trialDurationMin: 60 } });
   });
   it("keeps a free trial when the teacher asks for one", () => {
@@ -37,13 +39,18 @@ describe("where the teacher teaches", () => {
 
 describe("weekly hours from the quick setup", () => {
   it("gives the same range on each chosen day", () => {
-    expect(weeklyHours({ days: [6, 1], startMin: 960, endMin: 1260 })).toEqual({ ok: true, value: [
+    expect(weeklyHours({ days: [6, 1], startMin: 960, endMin: 1260, lessonMin: 60 })).toEqual({ ok: true, value: [
       { weekday: 1, startMin: 960, endMin: 1260 }, { weekday: 6, startMin: 960, endMin: 1260 },
     ] });
   });
   it("needs at least one day, and an end after the start", () => {
-    expect(weeklyHours({ days: [], startMin: 960, endMin: 1260 })).toEqual({ ok: false, error: "days_required" });
-    expect(weeklyHours({ days: [1], startMin: 1260, endMin: 960 })).toEqual({ ok: false, error: "hours_invalid" });
+    expect(weeklyHours({ days: [], startMin: 960, endMin: 1260, lessonMin: 60 })).toEqual({ ok: false, error: "days_required" });
+    expect(weeklyHours({ days: [1], startMin: 1260, endMin: 960, lessonMin: 60 })).toEqual({ ok: false, error: "hours_invalid" });
+    expect(weeklyHours({ days: [1], startMin: 960.5, endMin: 1260, lessonMin: 60 })).toEqual({ ok: false, error: "hours_invalid" });
+  });
+  it("accepts the day's last minute, but refuses a range shorter than one lesson", () => {
+    expect(weeklyHours({ days: [1], startMin: 1320, endMin: 1440, lessonMin: 90 }).ok).toBe(true);
+    expect(weeklyHours({ days: [1], startMin: 960, endMin: 990, lessonMin: 60 })).toEqual({ ok: false, error: "hours_too_short" });
   });
 });
 

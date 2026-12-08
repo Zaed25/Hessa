@@ -11,6 +11,7 @@ import { toggle } from "./toggle";
 import { useSave, type SetupData } from "./useSetup";
 
 const MODES: Mode[] = ["teacher_home", "student_home", "online"];
+const DEFAULT_DURATION = 60;
 
 /** Step 1: one subject, its grades and places, price and length. More subjects come later. */
 export function OfferingStep({ data }: { data: SetupData }) {
@@ -18,7 +19,7 @@ export function OfferingStep({ data }: { data: SetupData }) {
   const [gradeIds, setGradeIds] = useState<string[]>([]);
   const [modes, setModes] = useState<Mode[]>([]);
   const [price, setPrice] = useState("");
-  const [durationMin, setDuration] = useState<number>(60);
+  const [durationMin, setDuration] = useState<number>(DEFAULT_DURATION);
   const { save, error, busy } = useSave();
   const amount = parseAmount(price);
   const submit = () => save((r) => r.teachers.addOffering({ teacherId: data.teacherId, subjectId, gradeIds, modes, price: amount, durationMin }));

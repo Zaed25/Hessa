@@ -2,6 +2,7 @@ import type { WeeklyWindow } from "../availability/types";
 import type { LessonMode } from "../search/match";
 import { err, ok, type Result } from "../shared/result";
 import type { Weekday } from "../time/damascus";
+import { MINUTES_PER_DAY } from "../time/units";
 
 /*
  * Teacher setup (PRD H-T1, round 3 plan): the few things a teacher needs before families can
@@ -18,7 +19,7 @@ export const OFFERING_RULES = {
 
 export type SetupError =
   | "subject_required" | "grades_required" | "modes_required" | "price_invalid" | "duration_invalid"
-  | "home_area_required" | "service_areas_required" | "days_required" | "hours_invalid";
+  | "home_area_required" | "service_areas_required" | "days_required" | "hours_invalid" | "hours_too_short";
 
 export interface OfferingDraft {
   subjectId: string;
@@ -34,8 +35,11 @@ export interface CheckedOffering extends Required<OfferingDraft> {
   trialDurationMin: number;
 }
 
-export const defaultTrialPrice = (price: number): number =>
-  Math.floor(price / 2 / OFFERING_RULES.trialRounding) * OFFERING_RULES.trialRounding;
+/** Half the price, rounded down to 25, but never free by accident: at least 25 (or the price itself). */
+export const defaultTrialPrice = (price: number): number => {
+  const step = OFFERING_RULES.trialRounding;
+  return Math.min(price, Math.max(step, Math.floor(price / 2 / step) * step));
+};
 
 const isAmount = (n: number) => Number.isInteger(n) && n > 0;
 
@@ -65,10 +69,15 @@ export function validatePlaces(d: PlacesDraft): Result<{ homeAreaId: string; ser
   return ok({ homeAreaId: d.homeAreaId ?? serviceAreaIds[0] ?? "", serviceAreaIds });
 }
 
-/** The quick setup takes one time range for the chosen days; "أوقاتي" refines it per day. */
-export function weeklyHours(d: { days: Weekday[]; startMin: number; endMin: number }): Result<WeeklyWindow[], SetupError> {
+/**
+ * The quick setup takes one time range for the chosen days; "أوقاتي" refines it per day.
+ * The range must fit at least one lesson, or the teacher would look set up yet never be bookable.
+ */
+export function weeklyHours(d: { days: Weekday[]; startMin: number; endMin: number; lessonMin: number }): Result<WeeklyWindow[], SetupError> {
   if (d.days.length === 0) return err("days_required");
-  if (d.startMin < 0 || d.endMin > 24 * 60 || d.endMin <= d.startMin) return err("hours_invalid");
+  const whole = Number.isInteger(d.startMin) && Number.isInteger(d.endMin);
+  if (!whole || d.startMin < 0 || d.endMin > MINUTES_PER_DAY || d.endMin <= d.startMin) return err("hours_invalid");
+  if (d.endMin - d.startMin < d.lessonMin) return err("hours_too_short");
   return ok([...new Set(d.days)].sort((a, b) => a - b).map((weekday) => ({ weekday, startMin: d.startMin, endMin: d.endMin })));
 }
 

@@ -8,6 +8,7 @@ import { Section } from "../shared/Section";
 import { useSave, type SetupData } from "./useSetup";
 
 const POLICIES: CancellationPolicy[] = ["none", "half", "full"];
+const BIO_HEIGHT = 88;
 
 /** "كمّل ملفك": optional extras after setup. Photo and verification need uploads, so they wait. */
 export function ProfileTodo({ data }: { data: SetupData }) {
@@ -20,7 +21,7 @@ export function ProfileTodo({ data }: { data: SetupData }) {
     <Card>
       <Text variant="label">{ar.setup.todoTitle}</Text>
       <Section title={ar.setup.bio}>
-        <TextInput value={bio} onChangeText={setBio} multiline accessibilityLabel={ar.setup.bio} placeholder={ar.setup.bioHint} style={[inputStyle, { minHeight: 88, paddingVertical: 8 }]} />
+        <TextInput value={bio} onChangeText={setBio} multiline accessibilityLabel={ar.setup.bio} placeholder={ar.setup.bioHint} style={[inputStyle, { minHeight: BIO_HEIGHT, paddingVertical: 8 }]} />
       </Section>
       <Section title={ar.setup.policy}>
         <Row wrap>{POLICIES.map((p) => <Chip key={p} label={ar.teacher.policy[p]} selected={p === policy} onPress={() => setPolicy(p)} />)}</Row>

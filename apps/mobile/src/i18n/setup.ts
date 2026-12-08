@@ -16,7 +16,7 @@ export const setup = {
   hoursTitle: "أوقاتك",
   days: "الأيام",
   from: "من",
-  to: "لـ",
+  to: "لحد",
   earlier: "أبكر",
   later: "أخّر",
   hoursHint: "نفس الوقت لكل الأيام. بتقدر تفصّل كل يوم لحالو بعدين من «أوقاتي».",

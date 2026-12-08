@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Button, Card, colors, Text } from "@hessa/ui";
 import { ar } from "../../i18n/ar";
-import { fill } from "../../lib/format";
+import { fill, formatNumber } from "../../lib/format";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { HoursStep } from "./HoursStep";
@@ -26,7 +26,7 @@ function Step({ data }: { data: SetupData }) {
   const step = data.missing[0]!;
   return (
     <>
-      <Text variant="caption" color={colors.muted}>{fill(ar.setup.progress, { step: STEPS.indexOf(step) + 1 })}</Text>
+      <Text variant="caption" color={colors.muted}>{fill(ar.setup.progress, { step: formatNumber(STEPS.indexOf(step) + 1) })}</Text>
       <Text color={colors.muted}>{ar.setup.hint}</Text>
       <Card>
         {step === "offering" ? <OfferingStep data={data} /> : null}

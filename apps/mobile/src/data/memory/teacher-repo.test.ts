@@ -36,4 +36,21 @@ describe("teacher setup (T1)", () => {
     const saved = await repos.teachers.setProfile({ teacherId: id, bio: "  فيزيا للتاسع  ", policy: "none" });
     expect(saved.ok && [saved.value.bio, saved.value.policy]).toEqual(["فيزيا للتاسع", "none"]);
   });
+
+  it("lets a teacher edit only their own setup", async () => {
+    const { repos, id } = await newTeacher();
+    const draft = { subjectId: "math", gradeIds: ["g9"], modes: ["online" as const], price: 400, durationMin: 60 };
+    expect(await repos.teachers.addOffering({ ...draft, teacherId: "t-samer" })).toEqual({ ok: false, error: "not_found" });
+    expect(await repos.teachers.setProfile({ teacherId: "t-samer", bio: "x", policy: "none" })).toEqual({ ok: false, error: "not_found" });
+    repos.demo.setSession({ role: "guardian", userId: "g-rana" });
+    expect(await repos.teachers.setPlaces({ teacherId: id, homeAreaId: "mezzeh", serviceAreaIds: [] })).toEqual({ ok: false, error: "not_found" });
+  });
+
+  it("asks for the home area when lessons are at the teacher's place", async () => {
+    const { repos, id } = await newTeacher();
+    await repos.teachers.addOffering({ teacherId: id, subjectId: "math", gradeIds: ["g9"], modes: ["teacher_home"], price: 400, durationMin: 60 });
+    expect(await repos.teachers.setPlaces({ teacherId: id, serviceAreaIds: [] })).toEqual({ ok: false, error: "home_area_required" });
+    const saved = await repos.teachers.setPlaces({ teacherId: id, homeAreaId: "rukn", serviceAreaIds: [] });
+    expect(saved.ok && saved.value.homeAreaId).toBe("rukn");
+  });
 });
