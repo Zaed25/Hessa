@@ -4,7 +4,8 @@ import { inviteRepo } from "./invite-repo";
 import { ledgerRepo } from "./ledger-repo";
 import { lessonRepo } from "./lesson-repo";
 import { noteRepo } from "./note-repo";
-import { availabilityRepo, catalogRepo, demoRepo, studentRepo } from "./simple-repos";
+import { availabilityRepo, catalogRepo, demoRepo } from "./simple-repos";
+import { studentRepo } from "./student-repo";
 import { teacherRepo } from "./teacher-repo";
 import { MemoryStore } from "./store";
 import { planRepo } from "./plan-repo";
@@ -13,6 +14,7 @@ import { trialRepo } from "./trial-repo";
 export function createMemoryRepositories(): { repos: Repositories; store: MemoryStore } {
   const store = new MemoryStore();
   const plans = planRepo(store);
+  const ledger = ledgerRepo(store);
   return {
     store,
     repos: {
@@ -20,12 +22,12 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
       catalog: catalogRepo(store),
       teachers: teacherRepo(store, plans),
       availability: availabilityRepo(store),
-      students: studentRepo(store),
+      students: studentRepo(store, ledger),
       invites: inviteRepo(store),
       lessons: lessonRepo(store),
       trials: trialRepo(store),
       plans,
-      ledger: ledgerRepo(store),
+      ledger,
       notes: noteRepo(store),
       demo: demoRepo(store),
     },

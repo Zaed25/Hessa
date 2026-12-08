@@ -3,7 +3,6 @@ import type {
   AvailabilityRepository,
   CatalogRepository,
   DemoRepository,
-  StudentRepository,
 } from "../repositories";
 import { syncPlans } from "./plan-sync";
 import { slotQuery } from "./slot-query";
@@ -26,12 +25,6 @@ export function availabilityRepo(store: MemoryStore): AvailabilityRepository {
   };
 }
 
-export function studentRepo(store: MemoryStore): StudentRepository {
-  return {
-    byGuardian: async (guardianId) => store.state.students.filter((s) => s.guardianId === guardianId),
-    get: async (id) => store.state.students.find((s) => s.id === id),
-  };
-}
 
 export function demoRepo(store: MemoryStore): DemoRepository {
   return {

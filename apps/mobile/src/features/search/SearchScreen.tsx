@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { isNarrowed, type SearchFilters } from "@hessa/domain";
 import { useState } from "react";
 import { Linking } from "react-native";
-import { Button, Chip, EmptyState, Row, Text } from "@hessa/ui";
+import { Button, Chip, colors, EmptyState, Row, Text } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import { ar } from "../../i18n/ar";
 import { fill, formatNumber } from "../../lib/format";
@@ -36,6 +36,7 @@ export function SearchScreen() {
             <Chip key={c.id} label={`${c.name} · ${nameOf(catalog.data?.grades, c.gradeId)}`} selected={c.id === child?.id} onPress={() => setChildId(c.id)} />
           ))}
         </Row>
+        {children.data?.length === 0 ? <NoChild /> : null}
       </Section>
       <Section title={ar.search.subject}>
         <Row wrap>
@@ -83,5 +84,15 @@ function NoResults({ narrowed, onWiden }: { narrowed: boolean; onWiden: () => vo
         </Row>
       }
     />
+  );
+}
+
+/** Search needs the child's grade and area, so a new family adds the child first (G2). */
+function NoChild() {
+  return (
+    <>
+      <Text color={colors.muted}>{ar.child.searchNoChildren}</Text>
+      <Button label={ar.child.add} onPress={() => router.push("/child/new")} />
+    </>
   );
 }

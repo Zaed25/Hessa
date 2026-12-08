@@ -49,6 +49,8 @@ export interface Student {
   gradeId: string;
   areaId: string;
   notes?: string;
+  /** Archived by the family (G2): out of ولادي and search, nothing deleted. */
+  archived?: boolean;
 }
 
 export interface Lesson {
