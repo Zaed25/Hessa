@@ -22,6 +22,8 @@ export interface Teacher {
   tier: "free" | "pro";
   ratingSum: number;
   ratingCount: number;
+  /** Shown to a family only after a lesson is agreed (PRD §19.6). */
+  phone: string;
 }
 
 export interface Offering {
@@ -39,6 +41,8 @@ export interface Offering {
 export interface Student {
   id: string;
   guardianId: string;
+  /** The guardian's number, shown to the teacher after a lesson is agreed. A child's own number is never asked for. */
+  guardianPhone: string;
   name: string;
   gradeId: string;
   areaId: string;

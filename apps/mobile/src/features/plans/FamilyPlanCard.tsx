@@ -2,6 +2,8 @@ import { Banner, Button, Card, Row } from "@hessa/ui";
 import type { PlanRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { fill, formatDate, formatMoney, formatNumber } from "../../lib/format";
+import { phonesShared } from "@hessa/domain";
+import { CallButton } from "../shared/CallButton";
 import { PauseEnd } from "./PauseEnd";
 import { PlanHeader } from "./PlanHeader";
 import type { PlanAction } from "./usePlans";
@@ -11,15 +13,18 @@ interface Props {
   title: string;
   now: number;
   action: PlanAction;
+  teacherPhone: string | undefined;
 }
 
-export function FamilyPlanCard({ plan, title, now, action }: Props) {
+export function FamilyPlanCard({ plan, title, now, action, teacherPhone }: Props) {
+  const canCall = !!teacherPhone && phonesShared({ trialStatuses: [], planStatuses: [plan.status] });
   const failed = action.error?.id === plan.id ? action.error.code : undefined;
   return (
     <Card>
       <PlanHeader plan={plan} title={title} now={now} />
       {plan.status === "offered" ? <OfferAnswer plan={plan} action={action} /> : null}
       {plan.notice ? <PriceNoticeBanner notice={plan.notice} /> : null}
+      {canCall ? <CallButton phone={teacherPhone} label={ar.contact.callTeacher} /> : null}
       <PauseEnd plan={plan} now={now} action={action} />
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}
     </Card>

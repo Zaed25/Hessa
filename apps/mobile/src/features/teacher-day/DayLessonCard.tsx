@@ -4,6 +4,7 @@ import { Badge, Banner, Button, Card, colors, Row, Text } from "@hessa/ui";
 import type { Lesson } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { fill, formatDayLabel, formatMoney, formatTime } from "../../lib/format";
+import { MoreToggle } from "../shared/MoreToggle";
 import type { useRecordLesson } from "./useTeacherDay";
 
 type Recorder = ReturnType<typeof useRecordLesson>;
@@ -47,18 +48,25 @@ export function DayLessonCard({ lesson, studentName, subjectName, place, now, sh
   );
 }
 
-/** Before the start a teacher can only apologise; after it, record what happened (PRD H-T5). */
+/** Before the start a teacher can only apologise; after it, record what happened (PRD H-T5). Apologising sits behind "⋯" (§19.7). */
 function RecordActions({ lesson, now, recorder }: { lesson: Lesson; now: number; recorder: Recorder }) {
   const record = (status: Lesson["status"]) => () => recorder.record(lesson.id, status);
   const busy = recorder.busyId === lesson.id;
   const started = canRecord({ lesson, status: "done", now }).ok;
-  if (!started) return <Button kind="ghost" label={ar.day.apologize} disabled={busy} onPress={record("teacher_cancelled")} />;
-  return (
-    <Row wrap>
-      <Button label={ar.day.done} loading={busy} onPress={record("done")} style={{ flexGrow: 1 }} />
-      <Button kind="secondary" label={ar.day.absent} disabled={busy} onPress={record("student_absent")} />
+  const apologize = (
+    <MoreToggle label={ar.day.more}>
       <Button kind="danger" label={ar.day.apologize} disabled={busy} onPress={record("teacher_cancelled")} />
-    </Row>
+    </MoreToggle>
+  );
+  if (!started) return apologize;
+  return (
+    <>
+      <Row wrap>
+        <Button label={ar.day.done} loading={busy} onPress={record("done")} style={{ flexGrow: 1 }} />
+        <Button kind="secondary" label={ar.day.absent} disabled={busy} onPress={record("student_absent")} />
+      </Row>
+      {apologize}
+    </>
   );
 }
 

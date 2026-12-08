@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Banner, Button, Card, EmptyState, Text } from "@hessa/ui";
+import { Banner, Button, Card, colors, EmptyState, Text } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import type { LedgerRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { fill, formatNumber } from "../../lib/format";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
+import { CallButton } from "../shared/CallButton";
 import { Section } from "../shared/Section";
 import { BalanceCard } from "./BalanceCard";
 import { EntryRow } from "./EntryRow";
@@ -30,6 +31,7 @@ export function LedgerScreen({ teacherId, studentId }: { teacherId: string; stud
         <Screen>
           <Text variant="title">{`${ar.ledger.title} · ${pair.student?.name ?? ""} · ${pair.teacher?.name ?? ""}`}</Text>
           <BalanceCard summary={pair.summary} isTeacher={isTeacher} />
+          <Contact pair={pair} isTeacher={isTeacher} />
           <PaymentForm teacherId={teacherId} studentId={studentId} isTeacher={isTeacher} summary={pair.summary} action={action} />
           {formError ? <Banner tone="danger" text={errorText(formError)} /> : null}
           <Waiting pair={pair} isTeacher={isTeacher} action={action} />
@@ -71,6 +73,21 @@ function History({ pair, isTeacher, action }: { pair: Pair; isTeacher: boolean; 
     <>
       <Button kind="ghost" label={open ? ar.ledger.hideDetails : fill(ar.ledger.details, { count: formatNumber(list.length) })} onPress={() => setOpen(!open)} />
       {open && list.length > 0 ? <Rows list={list} pair={pair} isTeacher={isTeacher} action={action} /> : null}
+    </>
+  );
+}
+
+/**
+ * "عندك سؤال؟" replaces disputes (§19.2): one call. A ledger only exists after an agreed lesson,
+ * so the numbers are already shared (§19.6).
+ */
+function Contact({ pair, isTeacher }: { pair: Pair; isTeacher: boolean }) {
+  const phone = isTeacher ? pair.student?.guardianPhone : pair.teacher?.phone;
+  if (!phone) return null;
+  return (
+    <>
+      <Text variant="caption" color={colors.muted}>{ar.contact.question}</Text>
+      <CallButton phone={phone} label={isTeacher ? ar.contact.callGuardian : ar.contact.callTeacher} />
     </>
   );
 }
