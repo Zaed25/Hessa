@@ -4,7 +4,7 @@ import { Banner, Button, Card } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import { ar } from "../../i18n/ar";
 import { fill } from "../../lib/format";
-import { useStudentAccount } from "./MyGuardianScreen";
+import { useStudentAccount } from "./useStudentAccount";
 
 /** On a student's screens: a minor who must link a guardian before booking is told so up front. */
 export function LinkGuardianBanner() {

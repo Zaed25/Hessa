@@ -76,4 +76,13 @@ describe("linking a guardian", () => {
     await repos.students.acceptLink({ code: sent.value.code, guardianId: "g-rana" });
     expect(await repos.students.archive({ id, guardianId: "g-rana" })).toEqual({ ok: false, error: "own_account" });
   });
+
+  it("keeps an adult student as their own contact, and won't link twice", async () => {
+    const { repos } = await newStudent("2007-01-01");
+    const first = await repos.students.requestGuardian({ guardianPhone: "0933 222 001" });
+    if (!first.ok) throw new Error(first.error);
+    repos.demo.setSession({ role: "guardian", userId: "g-rana" });
+    expect(await repos.students.acceptLink({ code: first.value.code, guardianId: "g-rana" })).toMatchObject({ ok: true, value: { guardianPhone: "0944333001" } });
+    expect(await repos.students.acceptLink({ code: first.value.code, guardianId: "g-rana" })).toEqual({ ok: false, error: "already_joined" });
+  });
 });

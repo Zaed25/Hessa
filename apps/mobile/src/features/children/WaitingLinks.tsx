@@ -24,7 +24,7 @@ export function WaitingLinks({ guardianId }: { guardianId: string }) {
       {(students.data ?? []).map(({ link, studentName }) => (
         <Card key={link.code}>
           <Text>{fill(ar.student.guardianWaiting, { child: studentName })}</Text>
-          <Button label={ar.auth.confirm} accessibilityLabel={`${ar.auth.confirm} · ${studentName}`} loading={busy} onPress={() => void save((r) => r.students.acceptLink({ code: link.code, guardianId }))} />
+          <Button label={ar.auth.confirm} accessibilityLabel={fill(ar.student.confirmLink, { child: studentName })} loading={busy} onPress={() => void save((r) => r.students.acceptLink({ code: link.code, guardianId }))} />
         </Card>
       ))}
     </>

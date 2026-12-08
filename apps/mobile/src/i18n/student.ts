@@ -14,4 +14,5 @@ export const student = {
   optionalNote: "ربط الأهل اختياري، بس بينصح فيه.",
   guardianWaiting: "{child} بدو يربط حسابو فيك. إذا أكّدت، بتشوف مواعيدو وحسابو.",
   linkedDone: "صار {child} مربوط فيك.",
+  confirmLink: "أكّد · {child}",
 } as const;

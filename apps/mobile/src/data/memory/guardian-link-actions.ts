@@ -20,6 +20,12 @@ export function guardianLinkActions(store: MemoryStore): Actions {
   };
   const openLinkOf = (studentId: string) => store.state.guardianLinks.find((l) => l.studentId === studentId && l.joinedAt === undefined);
   const guardianOf = (id: string) => store.state.guardians.find((g) => g.id === id);
+  const signedInGuardian = (id: string) => (session()?.role === "guardian" && session()?.userId === id ? guardianOf(id) : undefined);
+  /** A minor's teacher calls the guardian (the minor's number is never shown); an adult stays their own contact. */
+  const contactAfterLink = (student: Student, guardianPhone: string) => {
+    const band = ageBandOf({ birthDate: student.birthDate, today: today() });
+    return band.ok && band.value === "adult" ? student.guardianPhone : guardianPhone;
+  };
   return {
     mine: async () => {
       const s = session();
@@ -47,7 +53,7 @@ export function guardianLinkActions(store: MemoryStore): Actions {
       return ok(link);
     },
     linksWaiting: async (guardianId) => {
-      const guardian = session()?.role === "guardian" && session()?.userId === guardianId ? guardianOf(guardianId) : undefined;
+      const guardian = signedInGuardian(guardianId);
       if (!guardian) return [];
       const open = store.state.guardianLinks.filter((l) => l.joinedAt === undefined && canJoin({ invitePhone: l.guardianPhone, guardianPhone: guardian.phone, joined: false }).ok);
       return open.flatMap((link) => {
@@ -56,19 +62,19 @@ export function guardianLinkActions(store: MemoryStore): Actions {
       });
     },
     acceptLink: async ({ code, guardianId }) => {
-      const guardian = session()?.role === "guardian" && session()?.userId === guardianId ? guardianOf(guardianId) : undefined;
+      const guardian = signedInGuardian(guardianId);
       const link = store.state.guardianLinks.find((l) => l.code === code);
-      if (!guardian || !link) return err("not_found");
-      const allowed = canJoin({ invitePhone: link.guardianPhone, guardianPhone: guardian.phone, joined: link.joinedAt !== undefined });
+      const student = store.state.students.find((s) => s.id === link?.studentId);
+      if (!guardian || !link || !student) return err("not_found");
+      const allowed = canJoin({ invitePhone: link.guardianPhone, guardianPhone: guardian.phone, joined: link.joinedAt !== undefined || !!student.guardianId });
       if (!allowed.ok) return allowed;
+      const saved: Student = { ...student, guardianId, guardianPhone: contactAfterLink(student, guardian.phone) };
       store.update((s) => ({
         ...s,
-        // The teacher calls the guardian from now on: the student's own number is never shown.
-        students: s.students.map((st) => (st.id === link.studentId ? { ...st, guardianId, guardianPhone: guardian.phone } : st)),
+        students: s.students.map((st) => (st.id === saved.id ? saved : st)),
         guardianLinks: s.guardianLinks.map((l) => (l.code === code ? { ...l, joinedAt: s.now } : l)),
       }));
-      const student = store.state.students.find((s) => s.id === link.studentId);
-      return student ? ok(student) : err("not_found");
+      return ok(saved);
     },
   };
 }

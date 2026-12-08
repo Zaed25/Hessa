@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { TextInput } from "react-native";
 import { Banner, Button, Card, colors, EmptyState, Text } from "@hessa/ui";
-import { useQuery } from "../../data/provider";
 import type { StudentAccount } from "../../data/repositories";
 import { ar, errorText } from "../../i18n/ar";
 import { fill } from "../../lib/format";
@@ -9,8 +8,7 @@ import { inputStyle } from "../shared/inputStyle";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { useSave } from "../shared/useSave";
-
-export const useStudentAccount = () => useQuery("student-me", (r) => r.students.me());
+import { useStudentAccount } from "./useStudentAccount";
 
 /** PRD §20: the student links a guardian by number; once confirmed, the guardian sees everything. */
 export function MyGuardianScreen() {
