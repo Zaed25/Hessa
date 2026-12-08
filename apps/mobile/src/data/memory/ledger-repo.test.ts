@@ -110,6 +110,8 @@ describe("paying after each lesson (PRD §20)", () => {
     const paid = await repos.ledger.logPayment({ ...pair, amount: 400, method: "cash", lessonId: lesson.id });
     expect(paid).toMatchObject({ ok: true, value: { status: "pending", lessonId: lesson.id, amount: -400, createdBy: "family" } });
     expect(lessonPayment({ entries: (await repos.ledger.forPair(pair)).entries, lessonId: lesson.id })).toBe(0);
+    expect(await repos.ledger.logPayment({ ...pair, amount: 400, method: "cash", lessonId: lesson.id })).toEqual({ ok: false, error: "invalid_state" });
+    expect(await repos.ledger.logPayment({ teacherId: "t-lama", studentId: "s-salma", amount: 400, method: "cash", lessonId: lesson.id })).toEqual({ ok: false, error: "invalid_state" });
     repos.demo.setSession(asTeacher("t-lama"));
     expect((await repos.ledger.confirm(paid.ok ? paid.value.id : "")).ok).toBe(true);
   });

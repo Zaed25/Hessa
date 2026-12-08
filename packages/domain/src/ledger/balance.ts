@@ -58,7 +58,7 @@ export function suggestedPayment(summary: LedgerSummary): number {
 /**
  * Paying after each lesson (PRD §20): once a lesson is charged, the amount starts with that
  * lesson's charge, or with what's left if that is less. 0 once a payment for that lesson is
- * logged and not rejected, or when the charge was reversed.
+ * logged and not rejected or reversed, or when the charge was reversed.
  */
 export function lessonPayment(input: { entries: LedgerEntry[]; lessonId: string }): number {
   const { entries, lessonId } = input;
@@ -66,7 +66,7 @@ export function lessonPayment(input: { entries: LedgerEntry[]; lessonId: string 
   const charge = entries
     .filter((e) => e.kind === "charge" && e.lessonId === lessonId && counts(e) && !reversed.has(e.id))
     .reduce((total, e) => total + e.amount, 0);
-  const logged = entries.some((e) => e.kind === "payment" && e.lessonId === lessonId && e.status !== "rejected");
+  const logged = entries.some((e) => e.kind === "payment" && e.lessonId === lessonId && e.status !== "rejected" && !reversed.has(e.id));
   if (charge <= 0 || logged) return 0;
   return Math.min(charge, suggestedPayment(summarize(entries)));
 }

@@ -38,6 +38,19 @@ describe("lessonPayment: paying after each lesson (PRD §20)", () => {
     const rejected = [...charges, line({ id: "p3", kind: "payment", amount: -400, lessonId: "l2", status: "rejected", createdBy: "family" })];
     expect(lessonPayment({ entries: rejected, lessonId: "l2" })).toBe(400);
   });
+  it("is suggested again when that payment is withdrawn or reversed", () => {
+    const withdrawn = line({ id: "p4", kind: "payment", amount: -400, lessonId: "l2", status: "rejected", createdBy: "family", reason: "withdrawn_by_family" });
+    expect(lessonPayment({ entries: [...charges, withdrawn], lessonId: "l2" })).toBe(400);
+    const paid = line({ id: "p5", kind: "payment", amount: -400, lessonId: "l2" });
+    const undone = line({ id: "r2", kind: "reversal", amount: 400, reversalOf: "p5", reason: "ما وصلت" });
+    expect(lessonPayment({ entries: [...charges, paid, undone], lessonId: "l2" })).toBe(400);
+  });
+  it("still counts a disputed charge, and nothing is due once the balance is paid", () => {
+    const disputed = [line({ id: "c3", kind: "charge", amount: 400, lessonId: "l3", status: "disputed" })];
+    expect(lessonPayment({ entries: disputed, lessonId: "l3" })).toBe(400);
+    const settled = [...charges, line({ id: "p6", kind: "payment", amount: -800 })];
+    expect(lessonPayment({ entries: settled, lessonId: "l2" })).toBe(0);
+  });
   it("is 0 for a lesson with no charge, or whose charge was reversed", () => {
     expect(lessonPayment({ entries: charges, lessonId: "l9" })).toBe(0);
     const reversed = [...charges, line({ id: "r1", kind: "reversal", amount: -400, reversalOf: "c2", reason: "غلط" })];

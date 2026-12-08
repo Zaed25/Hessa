@@ -11,7 +11,7 @@ const METHODS = Object.keys(ar.ledger.methods) as PaymentMethod[];
 
 /**
  * Paying after each lesson (PRD §20): the student or the parent logs that lesson's amount in
- * one tap, the teacher confirms it on the account. Shown to the family only.
+ * one tap, the teacher confirms it on the account. The lesson screen is a family route (paths.ts).
  */
 export function PayLesson({ lesson, entries }: { lesson: Lesson; entries: LedgerRecord[] }) {
   const pair = { teacherId: lesson.teacherId, studentId: lesson.studentId };

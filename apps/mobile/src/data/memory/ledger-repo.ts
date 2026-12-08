@@ -3,6 +3,7 @@ import {
   confirmPayment,
   disputeCharge,
   err,
+  lessonPayment,
   logPayment,
   ok,
   rejectPayment,
@@ -35,6 +36,14 @@ function ownsPair(store: MemoryStore, pair: { teacherId: string; studentId: stri
   if (session.role === "teacher") return session.userId === pair.teacherId;
   const student = store.state.students.find((s) => s.id === pair.studentId);
   return !!student && actsFor(actorOf(session), student);
+}
+
+/** A lesson of this pair that still has an amount to pay: a second payment for it is refused. */
+function lessonOwed(store: MemoryStore, input: { teacherId: string; studentId: string; lessonId: string }): boolean {
+  const lesson = store.state.lessons.find((l) => l.id === input.lessonId);
+  if (!lesson || lesson.teacherId !== input.teacherId || lesson.studentId !== input.studentId) return false;
+  const entries = store.state.ledger.filter((e) => e.teacherId === input.teacherId && e.studentId === input.studentId);
+  return lessonPayment({ entries, lessonId: input.lessonId }) > 0;
 }
 
 export function ledgerRepo(store: MemoryStore): LedgerRepository {
@@ -71,6 +80,7 @@ export function ledgerRepo(store: MemoryStore): LedgerRepository {
     pairsForTeacher: async (teacherId) => pairs((e) => e.teacherId === teacherId),
     logPayment: async ({ teacherId, studentId, amount, method, lessonId }) => {
       if (!ownsPair(store, { teacherId, studentId })) return err("not_allowed");
+      if (lessonId && !lessonOwed(store, { teacherId, studentId, lessonId })) return err("invalid_state");
       const draft = logPayment({ amount, method, by: partyOf(store), now: store.state.now, lessonId });
       if (!draft.ok) return draft;
       const record = { ...draft.value, id: store.newId("pay"), teacherId, studentId };
