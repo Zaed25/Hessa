@@ -27,6 +27,9 @@ export function applyFilters(input: { teacher: FilterTeacher; price: number; mod
   return wanted && wanted.length > 0 ? input.modes.filter((m) => wanted.includes(m)) : input.modes;
 }
 
+/** How many filters are on, shown on the closed "فلاتر" button so none is forgotten. */
+export const activeFilterCount = (filters: SearchFilters): number =>
+  [(filters.modes?.length ?? 0) > 0, filters.maxPrice !== undefined, filters.gender !== undefined, filters.verifiedOnly === true].filter(Boolean).length;
+
 /** Whether "وسّع البحث" has anything to clear. */
-export const isNarrowed = (filters: SearchFilters): boolean =>
-  (filters.modes?.length ?? 0) > 0 || filters.maxPrice !== undefined || filters.gender !== undefined || filters.verifiedOnly === true;
+export const isNarrowed = (filters: SearchFilters): boolean => activeFilterCount(filters) > 0;

@@ -1,8 +1,8 @@
-import type { SearchFilters } from "@hessa/domain";
+import { activeFilterCount, type SearchFilters } from "@hessa/domain";
 import { Chip, Row, Text } from "@hessa/ui";
 import type { Mode } from "../../data/types";
 import { ar } from "../../i18n/ar";
-import { fill, formatMoney } from "../../lib/format";
+import { fill, formatMoney, formatNumber } from "../../lib/format";
 import { MoreToggle } from "../shared/MoreToggle";
 import { toggle } from "../shared/toggle";
 
@@ -19,8 +19,9 @@ interface Props {
 /** PRD 16.9 hard filters, one tap away so the first search stays two choices. */
 export function FilterPanel({ filters, onChange }: Props) {
   const set = (patch: Partial<SearchFilters>) => onChange({ ...filters, ...patch });
+  const on = activeFilterCount(filters);
   return (
-    <MoreToggle label={ar.search.filters.open}>
+    <MoreToggle label={on > 0 ? fill(ar.search.filters.openCount, { count: formatNumber(on) }) : ar.search.filters.open}>
       <Text variant="label">{ar.search.filters.place}</Text>
       <Row wrap>
         {MODES.map((m) => <Chip key={m} label={ar.modes[m]} selected={filters.modes?.includes(m) ?? false} onPress={() => set({ modes: toggle(filters.modes ?? [], m) })} />)}

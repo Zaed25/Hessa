@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyFilters, isNarrowed } from "./filters";
+import { activeFilterCount, applyFilters, isNarrowed } from "./filters";
 import type { LessonMode } from "./match";
 
 const teacher = { gender: "female" as const, verifiedIdentity: true, verifiedDegree: false };
@@ -31,5 +31,13 @@ describe("search filters (PRD 16.9)", () => {
     expect(isNarrowed({ modes: [] })).toBe(false);
     expect(isNarrowed({ verifiedOnly: false })).toBe(false);
     expect(isNarrowed({ maxPrice: 500 })).toBe(true);
+  });
+  it("needs every filter to pass when several are on", () => {
+    expect(run({ gender: "female", modes: ["online"], maxPrice: 400, verifiedOnly: true })).toEqual(["online"]);
+    expect(run({ gender: "female", modes: ["online"], maxPrice: 399 })).toEqual([]);
+  });
+  it("counts the filters that are on", () => {
+    expect(activeFilterCount({ modes: [], verifiedOnly: false })).toBe(0);
+    expect(activeFilterCount({ modes: ["online", "teacher_home"], gender: "male", maxPrice: 0 })).toBe(3);
   });
 });

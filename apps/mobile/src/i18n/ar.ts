@@ -58,6 +58,7 @@ export const ar = {
     whatsapp: "اتصل فينا",
     filters: {
       open: "⋯ فلاتر",
+      openCount: "⋯ فلاتر ({count})",
       place: "وين الحصة",
       price: "السعر",
       any: "أي سعر",
