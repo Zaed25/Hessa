@@ -1,4 +1,4 @@
-import type { Account, BookingError, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -46,6 +46,14 @@ export interface TeacherRepository {
   offeringImpact(input: { teacherId: string; id: string }): Promise<OfferingImpact>;
   /** "Change their price too": each running plan on the subject gets the new price from a date. */
   repricePlans(input: { teacherId: string; id: string; price: number; effectiveFrom: LocalDate }): Promise<Result<number, PlanActionError>>;
+  /** T4: booked lessons a day off would cancel, shown before it is saved. */
+  previewHoliday(input: { teacherId: string; exception: ScheduleException }): Promise<{ lessons: Lesson[]; late: number }>;
+  /** Saves the day off and cancels its lessons with no fee; each family sees why. */
+  addHoliday(input: { teacherId: string; exception: ScheduleException }): Promise<Result<{ cancelled: number }, HolidayError | "not_found">>;
+  /** That time off is open again (a whole day, or the part starting at startMin); lessons already cancelled stay cancelled. */
+  removeHoliday(input: { teacherId: string; date: LocalDate; startMin?: number }): Promise<Result<Teacher, "not_found">>;
+  /** Booked lessons outside these weekly hours: they stay, and are listed for the teacher. */
+  outsideHours(input: { teacherId: string; windows: WeeklyWindow[] }): Promise<Lesson[]>;
 }
 
 export interface AvailabilityRepository {

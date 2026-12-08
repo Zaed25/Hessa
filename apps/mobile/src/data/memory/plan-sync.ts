@@ -2,6 +2,7 @@ import {
   addDays,
   generationWindow,
   holdsTime,
+  isOnHoliday,
   planOccurrences,
   splitConflicts,
   toLocal,
@@ -22,6 +23,13 @@ function toLesson(plan: PlanRecord, o: Occurrence, status: Lesson["status"]): Le
   };
 }
 
+/** Plan dates not yet booked, minus the teacher's days off: those are never booked again (T4). */
+function wantedOccurrences({ state, plan, range }: { state: State; plan: PlanRecord; range: { from: string; to: string } }): Occurrence[] {
+  const existing = new Set(state.lessons.map((l) => l.id));
+  const exceptions = state.teachers.find((t) => t.id === plan.teacherId)?.schedule.exceptions ?? [];
+  return planOccurrences({ plan, from: range.from, to: range.to }).filter((o) => !existing.has(lessonId(plan, o)) && !isOnHoliday({ lesson: o, exceptions }));
+}
+
 /**
  * The nightly job (PRD 16.4): keeps every running plan's lessons 28 days ahead. Lessons that
  * would clash are not created and their dates are kept on the plan. With `withHistory`, also
@@ -37,8 +45,7 @@ export function syncPlans(state: State, withHistory = false): State {
     const status = pauseOver ? "active" : plan.status;
     const window = generationWindow(plan, today);
     const from = withHistory ? plan.startsOn : window.from;
-    const existing = new Set(lessons.map((l) => l.id));
-    const wanted = planOccurrences({ plan, from, to: window.to }).filter((o) => !existing.has(lessonId(plan, o)));
+    const wanted = wantedOccurrences({ state: { ...state, lessons }, plan, range: { from, to: window.to } });
     const busy = lessons.filter((l) => holdsTime(l.status) && l.planId !== plan.id);
     const { ok, conflicts } = splitConflicts(wanted, {
       teacherLessons: busy.filter((l) => l.teacherId === plan.teacherId),

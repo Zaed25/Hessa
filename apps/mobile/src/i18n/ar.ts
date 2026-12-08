@@ -2,6 +2,7 @@
 import { auth } from "./auth";
 import { setup } from "./setup";
 import { offerings } from "./offerings";
+import { hours } from "./hours";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -229,6 +230,7 @@ export const ar = {
   auth,
   setup,
   offerings,
+  hours,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -258,6 +260,10 @@ export const ar = {
     days_required: "اختار يوم واحد على الأقل.",
     hours_invalid: "وقت النهاية لازم يكون بعد البداية.",
     offering_paused: "هالمادة موقّفة هلق، فما بتاخد طلبات ولا طلاب جداد.",
+    date_past: "هاليوم صار ورانا. اختار يوم من اليوم ولقدّام.",
+    already_off: "في إجازة بهالوقت من قبل.",
+    gap_out_of_range: "الاستراحة لازم تكون بين ٠ و٦٠ دقيقة.",
+    max_per_day_invalid: "اختار عدد صحيح من الحصص.",
     hours_too_short: "الوقت أقصر من حصة وحدة. طوّلو شوي.",
     window_invalid: "في وقت غلط بالجدول.",
     adult_required: "التطبيق للكبار بس (١٨ سنة وأكتر). إذا انت طالب أصغر، خلّي أهلك يعملوا الحساب ويضيفوك.",

@@ -64,7 +64,7 @@ function isInsideBookingWindow(now: Instant, start: Instant): boolean {
   return start >= earliest && start <= latest;
 }
 
-function exceptionInterval(exception: ScheduleException): Interval {
+export function exceptionInterval(exception: ScheduleException): Interval {
   return {
     start: fromLocal(exception.date, exception.startMin ?? 0),
     end: fromLocal(exception.date, exception.endMin ?? MINUTES_PER_DAY),

@@ -65,6 +65,8 @@ export interface Lesson {
   /** True for lessons from an active weekly plan; drives the free-tier limit. */
   fromPlan: boolean;
   planId?: string;
+  /** Cancelled for the teacher's day off: no fee, and the family sees why (T4). */
+  holiday?: { lateNotice: boolean };
 }
 
 /** The teacher's last price change, shown to the family until it starts (PRD §19.3: told, not asked). */

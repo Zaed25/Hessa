@@ -1,4 +1,5 @@
 import { err, ok, setupMissing, validateOffering, validatePlaces, validateSchedule, type Result } from "@hessa/domain";
+import { hoursActions } from "./hours-actions";
 import { offeringActions } from "./offering-actions";
 import type { PlanRepository, TeacherRepository } from "../repositories";
 import type { Offering, Teacher } from "../types";
@@ -54,5 +55,6 @@ export function teacherRepo(store: MemoryStore, plans: PlanRepository): TeacherR
     },
     setProfile: async ({ teacherId, bio, policy }) => change(teacherId, (t) => ({ ...t, bio: bio.trim(), policy })),
     ...offeringActions(store, { isMe, plans }),
+    ...hoursActions(store, isMe),
   };
 }

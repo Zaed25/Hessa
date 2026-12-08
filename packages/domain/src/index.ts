@@ -30,3 +30,4 @@ export * from "./invite/invite";
 export * from "./auth/login";
 export * from "./teacher/setup";
 export * from "./teacher/offerings";
+export * from "./availability/holiday";
