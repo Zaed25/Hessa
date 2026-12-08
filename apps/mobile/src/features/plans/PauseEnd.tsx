@@ -3,11 +3,12 @@ import { useState } from "react";
 import { Button, Card, Chip, Row, Text } from "@hessa/ui";
 import type { PlanRecord } from "../../data/types";
 import { ar } from "../../i18n/ar";
+import { MoreToggle } from "../shared/MoreToggle";
 import type { PlanAction } from "./usePlans";
 
 const PAUSE_DAYS = [7, 14, 30] as const;
 
-/** Either side can pause or end a running plan (PRD 16.4, 17.3); ending asks once more. */
+/** Either side can pause or end a running plan (PRD 16.4, 17.3), behind "⋯" (§19.7); ending asks once more. */
 export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number; action: PlanAction }) {
   const [panel, setPanel] = useState<"pause" | "end">();
   const tomorrow = addDays(toLocal(now).date, 1);
@@ -40,9 +41,11 @@ export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number;
     );
   }
   return (
-    <Row wrap>
-      {plan.status === "active" ? <Button kind="secondary" label={ar.plans.pause} onPress={() => setPanel("pause")} /> : null}
-      <Button kind="danger" label={ar.plans.end} onPress={() => setPanel("end")} />
-    </Row>
+    <MoreToggle label={ar.plans.more}>
+      <Row wrap>
+        {plan.status === "active" ? <Button kind="secondary" label={ar.plans.pause} onPress={() => setPanel("pause")} /> : null}
+        <Button kind="danger" label={ar.plans.end} onPress={() => setPanel("end")} />
+      </Row>
+    </MoreToggle>
   );
 }

@@ -54,7 +54,7 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "ابعت الطلب" }).click();
   await p.waitForTimeout(600);
   ok((await p.getByText("بانتظار رد الأستاذ").count()) >= 1, "new request is pending in G7");
-  ok((await p.getByText(/صرلو يوم وما رد/).count()) === 1, "after a day without an answer the family is told to call (PRD §19.3)");
+  ok((await p.getByText(/صرلو يوم وما رد/).count()) === 1, "after a day without an answer the family is told it can look elsewhere (PRD §19.3)");
   const bookingSeconds = (Date.now() - started) / 1000;
 
   // Same child, same teacher and subject: allowed again (PRD §19.3).
@@ -86,6 +86,7 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "صارت" }).first().click();
   await p.waitForTimeout(300);
   ok((await p.getByText("انسجلت. انضاف ٦٠٠ ل.س عالحساب.").count()) === 1, "recording a lesson adds its price to the ledger");
+  ok((await p.getByRole("button", { name: "أنا اعتذرت" }).count()) === 0, "\"أنا اعتذرت\" stays behind ⋯ (PRD §19.7)");
 
   // G7: Salma picks one of the offered times.
   await asGuardian(p);
@@ -135,6 +136,8 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "ثبّت السعر الجديد" }).click();
   await p.waitForTimeout(500);
   ok((await p.getByText(/السعر صار ٧٠٠ .*والأهل وصلهن خبر/).count()) === 1, "price change applies at once and the family is told");
+  ok((await p.getByRole("button", { name: "إنهاء الخطة" }).count()) === 0, "pause and end stay behind ⋯ (PRD §19.7)");
+  await p.getByRole("button", { name: "تعديل الخطة" }).first().click();
   await p.getByRole("button", { name: "إيقاف مؤقت" }).first().click();
   await p.getByRole("button", { name: "أسبوع", exact: true }).click();
   await p.waitForTimeout(500);
@@ -158,6 +161,7 @@ async function advance(p, label) {
   await p.getByRole("button", { name: "الحساب" }).last().click();
   await p.waitForTimeout(400);
   ok((await p.getByText("الباقي إلك ٢٬٤٠٠ ل.س").locator("visible=true").count()) >= 1, "teacher sees what the family owes");
+  ok((await p.getByRole("button", { name: "اتصل بأهل ليان" }).locator("visible=true").count()) >= 1, "the teacher can call the guardian from the account (PRD §19.6)");
 
   // G12: Rana withdraws her pending payment to Lama, then logs a new one.
   await asGuardian(p);
@@ -166,6 +170,7 @@ async function advance(p, label) {
   await p.getByRole("button", { name: /الحساب · لمى الصباغ/ }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("٨٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
+  ok((await p.getByRole("button", { name: "اتصل بـلمى الصباغ" }).locator("visible=true").count()) >= 1, "the family can call the teacher instead of disputing (PRD §19.2)");
   await p.getByRole("button", { name: "خيارات أكتر" }).first().click();
   await p.getByRole("button", { name: "اسحب الدفعة" }).click();
   await p.waitForTimeout(400);

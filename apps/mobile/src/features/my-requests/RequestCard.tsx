@@ -1,8 +1,9 @@
-import { familyShouldNudge, type TrialStatus } from "@hessa/domain";
+import { familyShouldNudge, phonesShared, type TrialStatus } from "@hessa/domain";
 import { Badge, Banner, Card, colors, Row, Text, type Tone } from "@hessa/ui";
 import type { Named, Student, Teacher, TrialRequestRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { formatDateTime } from "../../lib/format";
+import { CallButton } from "../shared/CallButton";
 import { nameOf } from "../shared/labels";
 import { RequestActions } from "./RequestActions";
 import type { useRequestAction } from "./useMyRequests";
@@ -33,7 +34,14 @@ export function RequestCard({ request, child, teacher, subjects, now, action }: 
       <Text variant="label">{formatDateTime(request.confirmedStart ?? request.proposedStart)}</Text>
       {familyShouldNudge(request, now) ? <Banner tone="warning" text={ar.requests.noReply} /> : null}
       <RequestActions request={request} action={action} />
+      <CallTeacher request={request} teacher={teacher} />
       {failed ? <Banner tone="danger" text={errorText(failed)} /> : null}
     </Card>
   );
+}
+
+/** The teacher's number shows once the first lesson is confirmed (PRD §19.6). */
+function CallTeacher({ request, teacher }: { request: TrialRequestRecord; teacher: Teacher | undefined }) {
+  if (!teacher || !phonesShared({ trialStatuses: [request.status], planStatuses: [] })) return null;
+  return <CallButton phone={teacher.phone} name={teacher.name} />;
 }

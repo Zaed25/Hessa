@@ -25,3 +25,4 @@ export * from "./ledger/balance";
 export * from "./ledger/entries";
 export * from "./lesson/notes";
 export * from "./shared/amount";
+export * from "./contact/phone";

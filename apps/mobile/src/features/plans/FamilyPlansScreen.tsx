@@ -24,9 +24,10 @@ export function FamilyPlansScreen() {
           ) : (
             [...plans].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)).map((plan) => {
               const child = children.find((c) => c.id === plan.studentId)?.name ?? "";
-              const teacher = teachers.find((t) => t.id === plan.teacherId)?.name ?? "";
+              const found = teachers.find((t) => t.id === plan.teacherId);
+              const teacher = found?.name ?? "";
               const subject = nameOf(subjects, offerings.find((o) => o.id === plan.offeringId)?.subjectId ?? "");
-              return <FamilyPlanCard key={plan.id} plan={plan} now={now} action={action} title={`${child} · ${subject} · ${teacher}`} />;
+              return <FamilyPlanCard key={plan.id} plan={plan} now={now} action={action} teacherPhone={found?.phone} teacherName={found?.name} title={`${child} · ${subject} · ${teacher}`} />;
             })
           )
         }

@@ -11,31 +11,31 @@ const SAT_TO_THU: Weekday[] = [6, 0, 1, 2, 3, 4];
 
 export const teachers: Teacher[] = [
   {
-    id: "t-samer", name: "سامر الحلبي", gender: "male", yearsExp: 12,
+    id: "t-samer", name: "سامر الحلبي", phone: "0944 111 001", gender: "male", yearsExp: 12,
     bio: "مدرّس رياضيات للبكالوريا من ١٢ سنة. بركّز على حل نماذج الوزارة وتنظيم وقت الامتحان.",
     verifiedIdentity: true, verifiedDegree: true, homeAreaId: "mezzeh", serviceAreaIds: ["mezzeh", "malki"],
     schedule: evenings(SAT_TO_THU), policy: "half", tier: "pro", ratingSum: 86, ratingCount: 18,
   },
   {
-    id: "t-reem", name: "ريم الخطيب", gender: "female", yearsExp: 3,
+    id: "t-reem", name: "ريم الخطيب", phone: "0944 111 002", gender: "female", yearsExp: 3,
     bio: "خريجة فيزيا من جامعة دمشق. بدرّس عندي بالبيت، ومجموعات صغيرة لاحقاً.",
     verifiedIdentity: true, verifiedDegree: false, homeAreaId: "rukn", serviceAreaIds: [],
     schedule: evenings([6, 1, 3], 15, 20), policy: "full", tier: "free", ratingSum: 0, ratingCount: 0,
   },
   {
-    id: "t-basel", name: "باسل عيسى", gender: "male", yearsExp: 6,
+    id: "t-basel", name: "باسل عيسى", phone: "0944 111 003", gender: "male", yearsExp: 6,
     bio: "إنكليزي للتاسع أونلاين: قواعد ومحادثة وتحضير للامتحان.",
     verifiedIdentity: false, verifiedDegree: true, homeAreaId: "malki", serviceAreaIds: [],
     schedule: evenings([6, 0, 1, 2, 3, 4, 5], 17, 22), policy: "none", tier: "pro", ratingSum: 32, ratingCount: 7,
   },
   {
-    id: "t-lama", name: "لمى الصباغ", gender: "female", yearsExp: 8,
+    id: "t-lama", name: "لمى الصباغ", phone: "0944 111 004", gender: "female", yearsExp: 8,
     bio: "رياضيات للتاسع. صبورة مع الطلاب اللي عندهن ضعف بالأساسيات.",
     verifiedIdentity: true, verifiedDegree: true, homeAreaId: "mezzeh", serviceAreaIds: ["mezzeh"],
     schedule: evenings(SAT_TO_THU, 15, 20), policy: "half", tier: "free", ratingSum: 52, ratingCount: 11,
   },
   {
-    id: "t-wassim", name: "وسيم درويش", gender: "male", yearsExp: 9,
+    id: "t-wassim", name: "وسيم درويش", phone: "0944 111 005", gender: "male", yearsExp: 9,
     bio: "فيزيا بكالوريا علمي، مع ملخصات لكل وحدة.",
     verifiedIdentity: true, verifiedDegree: false, homeAreaId: "mezzeh", serviceAreaIds: ["mezzeh", "malki"],
     schedule: evenings([0, 2, 4]), policy: "half", tier: "pro", ratingSum: 16, ratingCount: 4,

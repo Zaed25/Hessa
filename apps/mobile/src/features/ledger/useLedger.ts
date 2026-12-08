@@ -1,17 +1,23 @@
-import type { Result } from "@hessa/domain";
+import { phonesShared, type Result } from "@hessa/domain";
 import { useState } from "react";
 import { useQuery, useRepos } from "../../data/provider";
 import type { Repositories } from "../../data/repositories";
 
 export function useLedgerPair(teacherId: string, studentId: string) {
   return useQuery(`ledger:${teacherId}:${studentId}`, async (repos) => {
-    const [{ entries, summary }, teacher, student, lessons] = await Promise.all([
+    const [{ entries, summary }, teacher, student, lessons, trials, plans] = await Promise.all([
       repos.ledger.forPair({ teacherId, studentId }),
       repos.teachers.get(teacherId),
       repos.students.get(studentId),
       repos.lessons.byStudent(studentId),
+      repos.trials.forTeacher(teacherId),
+      repos.plans.forTeacher(teacherId),
     ]);
-    return { entries, summary, teacher, student, lessons };
+    const shared = phonesShared({
+      trialStatuses: trials.filter((t) => t.studentId === studentId).map((t) => t.status),
+      planStatuses: plans.filter((p) => p.studentId === studentId).map((p) => p.status),
+    });
+    return { entries, summary, teacher, student, lessons, shared };
   });
 }
 
