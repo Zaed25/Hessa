@@ -1,4 +1,4 @@
-import type { TeacherSchedule, WeeklyWindow, Weekday } from "@hessa/domain";
+import { AVAILABILITY_RULES, type TeacherSchedule, type WeeklyWindow, type Weekday } from "@hessa/domain";
 import { useState } from "react";
 import { Banner, Button, Card, Chip, Row, Text } from "@hessa/ui";
 import type { Lesson } from "../../data/types";
@@ -10,7 +10,7 @@ import { WEEK } from "../shared/week";
 import { useSave } from "../teacher-setup/useSetup";
 import type { HoursData } from "./useHours";
 
-const GAPS = [0, 15, 30, 45, 60];
+const GAPS = Array.from({ length: AVAILABILITY_RULES.maxGapMin / AVAILABILITY_RULES.slotStepMin + 1 }, (_, i) => i * AVAILABILITY_RULES.slotStepMin);
 const MAXES = [undefined, 2, 3, 4, 5, 6, 8];
 const DEFAULT_DAY = { startMin: 16 * 60, endMin: 21 * 60 };
 

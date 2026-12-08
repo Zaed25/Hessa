@@ -1,4 +1,4 @@
-import { addDays, toLocal, type ScheduleException, type TeacherSchedule } from "@hessa/domain";
+import { addDays, AVAILABILITY_RULES, toLocal, type ScheduleException, type TeacherSchedule } from "@hessa/domain";
 import { useState } from "react";
 import { ScrollView } from "react-native";
 import { Banner, Button, Card, Chip, colors, space, Text } from "@hessa/ui";
@@ -9,7 +9,10 @@ import { TimeStepper } from "../shared/TimeStepper";
 import { useSave } from "../teacher-setup/useSetup";
 import type { HoursData } from "./useHours";
 
-const DAYS_SHOWN = 28;
+/** A day off can be set as far ahead as families can book. */
+const DAYS_SHOWN = AVAILABILITY_RULES.horizonDays;
+/** Part of a day starts as the usual after-school evening; the teacher moves it. */
+const PART_DAY_DEFAULT = { startMin: 16 * 60, endMin: 19 * 60 };
 
 /** Days off: pick a day (whole or part), see which lessons it cancels, then confirm. */
 export function Holidays({ data }: { data: HoursData & { schedule: TeacherSchedule } }) {
@@ -34,7 +37,7 @@ function HolidayRow({ exception, teacherId }: { exception: ScheduleException; te
   return (
     <>
       <Text>{describe(exception)}</Text>
-      <Button compact kind="ghost" label={ar.hours.holidayRemove} accessibilityLabel={`${ar.hours.holidayRemove} · ${describe(exception)}`} loading={busy} onPress={() => void save((r) => r.teachers.removeHoliday({ teacherId, date: exception.date }))} />
+      <Button compact kind="ghost" label={ar.hours.holidayRemove} accessibilityLabel={`${ar.hours.holidayRemove} · ${describe(exception)}`} loading={busy} onPress={() => void save((r) => r.teachers.removeHoliday({ teacherId, date: exception.date, startMin: exception.startMin }))} />
     </>
   );
 }
@@ -59,7 +62,7 @@ function AddHoliday({ teacherId, today, onDone }: { teacherId: string; today: st
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => <Chip key={d} label={formatDayLabel(Date.parse(`${d}T12:00:00Z`), now)} selected={d === date} onPress={() => setDate(d)} />)}
       </ScrollView>
-      <Chip label={part ? ar.hours.partDay : ar.hours.wholeDay} selected={!!part} onPress={() => setPart(part ? undefined : { startMin: 16 * 60, endMin: 19 * 60 })} />
+      <Chip label={part ? ar.hours.partDay : ar.hours.wholeDay} selected={!!part} onPress={() => setPart(part ? undefined : PART_DAY_DEFAULT)} />
       {part ? <TimeStepper label={ar.setup.from} value={part.startMin} onChange={(startMin) => setPart({ ...part, startMin })} /> : null}
       {part ? <TimeStepper label={ar.setup.to} value={part.endMin} onChange={(endMin) => setPart({ ...part, endMin })} /> : null}
       <HitList preview={preview.data} />

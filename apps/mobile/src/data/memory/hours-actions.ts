@@ -32,10 +32,10 @@ export function hoursActions(store: MemoryStore, isMe: (id: string) => boolean):
       }));
       return ok({ cancelled: hit.size });
     },
-    removeHoliday: async ({ teacherId, date }) => {
+    removeHoliday: async ({ teacherId, date, startMin }) => {
       const teacher = me(teacherId);
       if (!teacher) return err("not_found");
-      const saved = { ...teacher, schedule: { ...teacher.schedule, exceptions: teacher.schedule.exceptions.filter((e) => e.date !== date) } };
+      const saved = { ...teacher, schedule: { ...teacher.schedule, exceptions: teacher.schedule.exceptions.filter((e) => e.date !== date || e.startMin !== startMin) } };
       store.update((s) => ({ ...s, teachers: s.teachers.map((t) => (t.id === teacherId ? saved : t)) }));
       return ok(saved);
     },

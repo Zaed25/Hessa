@@ -50,8 +50,8 @@ export interface TeacherRepository {
   previewHoliday(input: { teacherId: string; exception: ScheduleException }): Promise<{ lessons: Lesson[]; late: number }>;
   /** Saves the day off and cancels its lessons with no fee; each family sees why. */
   addHoliday(input: { teacherId: string; exception: ScheduleException }): Promise<Result<{ cancelled: number }, HolidayError | "not_found">>;
-  /** The day is open again; lessons already cancelled stay cancelled. */
-  removeHoliday(input: { teacherId: string; date: LocalDate }): Promise<Result<Teacher, "not_found">>;
+  /** That time off is open again (a whole day, or the part starting at startMin); lessons already cancelled stay cancelled. */
+  removeHoliday(input: { teacherId: string; date: LocalDate; startMin?: number }): Promise<Result<Teacher, "not_found">>;
   /** Booked lessons outside these weekly hours: they stay, and are listed for the teacher. */
   outsideHours(input: { teacherId: string; windows: WeeklyWindow[] }): Promise<Lesson[]>;
 }

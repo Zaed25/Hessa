@@ -38,7 +38,7 @@ export function ScheduleScreen() {
       <Text variant="title">{ar.schedule.title}</Text>
       <QueryGate query={data}>
         {({ children, teachers, offerings, subjects, lessons, dayOff }) => {
-          const notices = <DayOffNotices lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;
+          const notices = <DayOffNotices key="day-off" lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;
           const week = lessons.filter((l) => l.end > now && toLocal(l.start).date <= lastDay);
           if (week.length === 0) return <>{notices}<EmptyState title={ar.schedule.empty} /></>;
           const days = [...new Set(week.map((l) => toLocal(l.start).date))];

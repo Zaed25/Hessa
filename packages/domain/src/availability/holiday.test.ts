@@ -54,3 +54,21 @@ describe("changing the weekly hours", () => {
     expect(lessonsOutsideHours({ windows, lessons, now }).map((l) => l.id)).toEqual(["late", "fri"]);
   });
 });
+
+describe("Damascus date edges", () => {
+  it("puts a 00:30 lesson on its Damascus day, though it is the previous day in UTC", () => {
+    const early = lesson("early", "2026-12-10", 30);
+    expect(new Date(early.start).toISOString().slice(0, 10)).toBe("2026-12-09");
+    expect(lessonsHitByHoliday({ exception: { date: "2026-12-10" }, lessons: [early], now }).map((l) => l.id)).toEqual(["early"]);
+    expect(lessonsHitByHoliday({ exception: { date: "2026-12-09" }, lessons: [early], now })).toEqual([]);
+  });
+  it("keeps a lesson ending right at the end of the hours inside them", () => {
+    const windows = [{ weekday: 4 as const, startMin: 900, endMin: 1020 }];
+    expect(lessonsOutsideHours({ windows, lessons: [lesson("edge", "2026-12-10", 960)], now })).toEqual([]);
+  });
+  it("lists a lesson that runs past midnight as outside the hours", () => {
+    const windows = [{ weekday: 4 as const, startMin: 0, endMin: 1440 }];
+    const late = lesson("midnight", "2026-12-10", 1410);
+    expect(lessonsOutsideHours({ windows, lessons: [late], now }).map((l) => l.id)).toEqual(["midnight"]);
+  });
+});

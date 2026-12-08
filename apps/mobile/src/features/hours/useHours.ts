@@ -4,8 +4,8 @@ import { useDemo, useQuery } from "../../data/provider";
 export function useHours() {
   const { session } = useDemo();
   return useQuery(`hours:${session.userId}`, async (r) => {
-    const [teacher, offerings] = await Promise.all([r.teachers.get(session.userId), r.teachers.offerings(session.userId)]);
-    return { teacherId: session.userId, schedule: teacher?.schedule, shortestLesson: Math.min(60, ...offerings.map((o) => o.durationMin)) };
+    const teacher = await r.teachers.get(session.userId);
+    return { teacherId: session.userId, schedule: teacher?.schedule };
   });
 }
 
