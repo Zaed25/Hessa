@@ -8,7 +8,7 @@ export const invite = {
   subject: "المادة",
   mode: "وين الدرس",
   guardianPhone: "موبايل ولي الأمر",
-  phoneHint: "متل 0933 123 456. رقم ولي الأمر بس، مش رقم الولد.",
+  phoneHint: "متل \u20660933 123 456\u2069. رقم ولي الأمر بس، مش رقم الولد.",
   notes: "ملاحظة (إذا بدك)",
   save: "ضيفو",
   addedTitle: "انضاف {name}",

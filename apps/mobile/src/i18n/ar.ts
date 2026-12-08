@@ -1,4 +1,5 @@
 /** Every user-facing string, in plain Levantine Arabic. Placeholders use {name}. */
+import { auth } from "./auth";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -223,6 +224,7 @@ export const ar = {
   },
   ledger,
   invite,
+  auth,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -239,11 +241,16 @@ export const ar = {
   errors: {
     invalid_state: "هالطلب تغيّرت حالتو. حدّث الصفحة.",
     deadline_passed: "فات وقت هالحصة.",
-    name_required: "اكتب اسم الطالب.",
+    name_required: "اكتب الاسم.",
     grade_required: "اختار الصف.",
+    code_invalid: "الرمز لازم يكون ٦ أرقام.",
+    area_required: "اختار منطقتك.",
+    adult_required: "التطبيق للكبار بس (١٨ سنة وأكتر). إذا انت طالب أصغر، خلّي أهلك يعملوا الحساب ويضيفوك.",
+    gender_required: "اختار أستاذ أو آنسة.",
+    already_registered: "في حساب من هالنوع على هالرقم. فوت عليه بدل ما تعمل واحد جديد.",
     grade_not_taught: "هالصف مش من الصفوف اللي بتدرّسها بهالمادة.",
     mode_not_offered: "هالمكان مش من الأماكن اللي بتدرّس فيها بهالمادة.",
-    phone_invalid: "اكتب رقم موبايل سوري صحيح، متل 0933 123 456.",
+    phone_invalid: "اكتب رقم موبايل سوري صحيح، متل \u20660933 123 456\u2069.",
     phone_mismatch: "هالرابط لرقم موبايل تاني. تأكد مع الأستاذ من الرقم.",
     already_joined: "هالرابط انفتح قبل.",
     no_options: "اختار وقت واحد عالأقل.",

@@ -21,7 +21,7 @@ import type { MemoryStore } from "./store";
 type Outcome = Result<LedgerRecord, LedgerError | "not_found">;
 
 /** The signed-in person decides which side they act for. */
-const partyOf = (store: MemoryStore): Party => (store.state.session.role === "teacher" ? "teacher" : "family");
+const partyOf = (store: MemoryStore): Party => (store.state.session?.role === "teacher" ? "teacher" : "family");
 
 export function ledgerRepo(store: MemoryStore): LedgerRepository {
   const pairOf = (e: LedgerRecord) => store.state.ledger.filter((x) => x.teacherId === e.teacherId && x.studentId === e.studentId);

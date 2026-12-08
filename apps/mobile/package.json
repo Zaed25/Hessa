@@ -40,7 +40,7 @@
     "e2e:serve": "node e2e/serve.cjs",
     "e2e": "node e2e/smoke.cjs",
     "screens": "node e2e/screens.cjs",
-    "test": "vitest run src/data"
+    "test": "vitest run src"
   },
   "private": true
 }

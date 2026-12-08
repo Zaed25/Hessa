@@ -1,4 +1,4 @@
-import type { BookingError, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, BookingError, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -10,6 +10,18 @@ import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Off
  * and enforce it in the database, with a test that a teacher never reaches a minor's
  * data outside what the guardian sees.
  */
+
+/** Mobile number and SMS code (G1). The mockup sends no SMS: any six digits pass. */
+export interface AuthRepository {
+  /** Checks the number and sends the code; returns the number in its saved form. */
+  requestCode(phone: string): Promise<Result<string, LoginError>>;
+  /** Accounts already on this number once the code is right; none means a new person. */
+  verify(input: { phone: string; code: string }): Promise<Result<Account[], LoginError>>;
+  /** Signs in to one of the accounts verify returned. */
+  signIn(input: { phone: string; accountId: string }): Promise<Result<Session, "not_found">>;
+  signUp(input: NewAccount & { phone: string }): Promise<Result<Session, LoginError | "already_registered">>;
+  signOut(): void;
+}
 
 export interface CatalogRepository {
   subjects(): Promise<Named[]>;
@@ -51,6 +63,8 @@ export interface InviteRepository {
   open(code: string): Promise<{ invite: Invite; student: Student; teacher: Teacher } | undefined>;
   /** The signed-in guardian confirms the child; it moves to their account. */
   join(input: { code: string; guardianId: string }): Promise<Result<Student, InviteError | "not_found">>;
+  /** Links a teacher sent to this guardian's number, not yet confirmed: shown on "ولادي". */
+  waitingFor(guardianId: string): Promise<{ invite: Invite; childName: string; teacherName: string }[]>;
   /** Mockup only: links not yet opened, so the demo panel can open one. */
   pending(): Promise<Invite[]>;
 }
@@ -156,7 +170,8 @@ export interface PlanRepository {
 
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
-  session(): Session;
+  /** Null until someone signs in. */
+  session(): Session | null;
   setSession(session: Session): void;
   now(): Instant;
   advance(minutes: number): void;
@@ -164,6 +179,7 @@ export interface DemoRepository {
 }
 
 export interface Repositories {
+  auth: AuthRepository;
   catalog: CatalogRepository;
   teachers: TeacherRepository;
   availability: AvailabilityRepository;

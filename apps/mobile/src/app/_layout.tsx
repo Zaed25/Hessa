@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { colors, fonts } from "@hessa/ui";
 import { RepositoriesProvider } from "../data/provider";
+import { RequireSignIn } from "../features/auth/RequireSignIn";
 import { DemoButton } from "../features/shared/DemoButton";
 import { ar } from "../i18n/ar";
 
@@ -26,30 +27,33 @@ export default function RootLayout() {
 
   return (
     <RepositoriesProvider>
-      <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-        <Stack
-          screenOptions={{
-            headerTitleStyle: { fontFamily: fonts.bold },
-            headerBackTitle: ar.common.back,
-            headerRight: () => <DemoButton />,
-            contentStyle: { backgroundColor: colors.canvas },
-          }}
-        >
-          <Stack.Screen name="(guardian)" options={{ headerShown: false }} />
-          <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
-          <Stack.Screen name="teacher/[id]" options={{ title: "" }} />
-          <Stack.Screen name="book/[teacherId]" options={{ title: ar.teacher.book }} />
-          <Stack.Screen name="plan/new" options={{ title: ar.plans.newOffer }} />
-          <Stack.Screen name="ledger/[teacherId]/[studentId]" options={{ title: ar.ledger.title }} />
-          <Stack.Screen name="notes/[studentId]" options={{ title: ar.ledger.notes }} />
-          <Stack.Screen name="lesson/[id]" options={{ title: ar.lesson.title }} />
-          <Stack.Screen name="note/[lessonId]" options={{ title: ar.note.title }} />
-          <Stack.Screen name="student/[id]" options={{ title: ar.students.title }} />
-          <Stack.Screen name="student/new" options={{ title: ar.invite.add }} />
-          <Stack.Screen name="join/[code]" options={{ title: ar.tabs.children }} />
-          <Stack.Screen name="demo" options={{ presentation: "modal", title: ar.demo.title, headerRight: () => null }} />
-        </Stack>
-      </View>
+      <RequireSignIn>
+        <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+          <Stack
+            screenOptions={{
+              headerTitleStyle: { fontFamily: fonts.bold },
+              headerBackTitle: ar.common.back,
+              headerRight: () => <DemoButton />,
+              contentStyle: { backgroundColor: colors.canvas },
+            }}
+          >
+            <Stack.Screen name="(guardian)" options={{ headerShown: false }} />
+            <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
+            <Stack.Screen name="teacher/[id]" options={{ title: "" }} />
+            <Stack.Screen name="book/[teacherId]" options={{ title: ar.teacher.book }} />
+            <Stack.Screen name="plan/new" options={{ title: ar.plans.newOffer }} />
+            <Stack.Screen name="ledger/[teacherId]/[studentId]" options={{ title: ar.ledger.title }} />
+            <Stack.Screen name="notes/[studentId]" options={{ title: ar.ledger.notes }} />
+            <Stack.Screen name="lesson/[id]" options={{ title: ar.lesson.title }} />
+            <Stack.Screen name="note/[lessonId]" options={{ title: ar.note.title }} />
+            <Stack.Screen name="student/[id]" options={{ title: ar.students.title }} />
+            <Stack.Screen name="student/new" options={{ title: ar.invite.add }} />
+            <Stack.Screen name="join/[code]" options={{ title: ar.tabs.children }} />
+            <Stack.Screen name="welcome" options={{ title: ar.auth.title }} />
+            <Stack.Screen name="demo" options={{ presentation: "modal", title: ar.demo.title, headerRight: () => null }} />
+          </Stack>
+        </View>
+      </RequireSignIn>
     </RepositoriesProvider>
   );
 }

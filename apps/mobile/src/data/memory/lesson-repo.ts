@@ -66,7 +66,7 @@ export function lessonRepo(store: MemoryStore): LessonRepository {
       const pair = store.state.ledger.filter((e) => e.teacherId === lesson.teacherId && e.studentId === lesson.studentId);
       const old = pair.find((e) => e.lessonId === lessonId && e.kind === "charge" && !pair.some((r) => r.reversalOf === e.id));
       if (!old) return ok(setOutcome(lesson, status));
-      const by = store.state.session.role === "teacher" ? "teacher" : "family";
+      const by = store.state.session?.role === "teacher" ? "teacher" : "family";
       const reversed = reverseEntry({ entry: old, all: pair, by, reason, now: store.state.now });
       if (!reversed.ok) return reversed;
       store.update((s) => ({ ...s, ledger: s.ledger.map((e) => (e.id === old.id ? { ...e, ...reversed.value.original } : e)) }));
