@@ -94,6 +94,8 @@ export function planRepo(store: MemoryStore): PlanRepository {
       const offering = store.state.offerings.find((o) => o.id === draft.offeringId && o.teacherId === draft.teacherId);
       if (!offering) return err("not_found");
       if (offering.paused) return err("offering_paused");
+      // The family no longer sees an archived child, so no new plan can reach it (G2).
+      if (!store.state.students.some((s) => s.id === draft.studentId && !s.archived)) return err("not_found");
       const plan = draftToPlan(store, draft);
       const valid = validateOffer({ plan, today: today() });
       if (!valid.ok) return valid;

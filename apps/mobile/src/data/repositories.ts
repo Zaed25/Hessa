@@ -1,4 +1,4 @@
-import type { Account, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -62,8 +62,20 @@ export interface AvailabilityRepository {
 }
 
 export interface StudentRepository {
+  /** The guardian's children, without archived ones. */
   byGuardian(guardianId: string): Promise<Student[]>;
+  archived(guardianId: string): Promise<Student[]>;
+  /** The guardian's own area: the usual answer for a new child. */
+  homeArea(guardianId: string): Promise<string | undefined>;
   get(id: string): Promise<Student | undefined>;
+  /** G2: the family adds a child itself, for the search route. */
+  add(input: ChildDraft & { guardianId: string }): Promise<Result<Student, ChildError | "not_found">>;
+  update(input: ChildDraft & { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found">>;
+  /** Whether "أرشف" is open, shown before the family taps it. */
+  archiveCheck(input: { id: string; guardianId: string }): Promise<Result<true, ChildError | "not_found">>;
+  /** Hidden from ولادي, search and booking; notes and the ledger stay. Refused while a plan runs. */
+  archive(input: { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found">>;
+  restore(input: { id: string; guardianId: string }): Promise<Result<Student, "not_found">>;
 }
 
 export interface NewStudentInput {

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useDemo, useQuery, useRepos } from "../../data/provider";
+import { useDemo, useQuery } from "../../data/provider";
 
 /** Everything the setup steps read, reloaded after each save. */
 export function useSetupData() {
@@ -15,18 +14,5 @@ export function useSetupData() {
 
 export type SetupData = NonNullable<ReturnType<typeof useSetupData>["data"]>;
 
-/** Runs one save and keeps its error for the step to show. */
-export function useSave() {
-  const repos = useRepos();
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  async function save(work: (r: typeof repos) => Promise<{ ok: true } | { ok: false; error: string }>): Promise<boolean> {
-    setBusy(true);
-    setError(undefined);
-    const result = await work(repos);
-    setBusy(false);
-    if (!result.ok) setError(result.error);
-    return result.ok;
-  }
-  return { save, error, busy };
-}
+// Kept here too so existing screens keep their import.
+export { useSave } from "../shared/useSave";

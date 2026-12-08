@@ -8,6 +8,7 @@ import { fill, formatDateTime, formatMoney } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
+import { ArchivedChildren } from "./ArchivedChildren";
 import { WaitingLinks } from "./WaitingLinks";
 
 function useChildren(guardianId: string) {
@@ -38,6 +39,8 @@ export function ChildrenScreen() {
           <ChildCard key={child.id} child={child} hub={hub} now={now} color={childColors[i % childColors.length]!} />
         ))}
       </QueryGate>
+      <Button kind="secondary" label={ar.child.add} onPress={() => router.push("/child/new")} />
+      <ArchivedChildren guardianId={session.userId} />
     </Screen>
   );
 }
@@ -48,7 +51,10 @@ function ChildCard({ child, hub, now, color }: { child: Student; hub: Hub; now: 
   const teacherName = (id: string) => hub.teachers.find((t) => t.id === id)?.name ?? "";
   return (
     <Card style={{ borderStartWidth: 6, borderStartColor: color }}>
-      <Text variant="heading">{`${child.name} · ${nameOf(hub.grades, child.gradeId)}`}</Text>
+      <Row style={{ justifyContent: "space-between", alignItems: "center" }}>
+        <Text variant="heading">{`${child.name} · ${nameOf(hub.grades, child.gradeId)}`}</Text>
+        <Button compact kind="ghost" label={ar.child.edit} accessibilityLabel={`${ar.child.edit} · ${child.name}`} onPress={() => router.push({ pathname: "/child/[id]", params: { id: child.id } })} />
+      </Row>
       <NextLesson lesson={next} teacherName={next ? teacherName(next.teacherId) : ""} />
       <LastNote note={note} />
       {hub.pairs.filter((p) => p.studentId === child.id).map((p) => (

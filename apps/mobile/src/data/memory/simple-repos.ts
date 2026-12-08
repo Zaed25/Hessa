@@ -3,7 +3,6 @@ import type {
   AvailabilityRepository,
   CatalogRepository,
   DemoRepository,
-  StudentRepository,
 } from "../repositories";
 import { syncPlans } from "./plan-sync";
 import { slotQuery } from "./slot-query";
@@ -23,13 +22,6 @@ export function availabilityRepo(store: MemoryStore): AvailabilityRepository {
       const query = slotQuery(store.state, input);
       return query ? computeFreeSlots(query) : [];
     },
-  };
-}
-
-export function studentRepo(store: MemoryStore): StudentRepository {
-  return {
-    byGuardian: async (guardianId) => store.state.students.filter((s) => s.guardianId === guardianId),
-    get: async (id) => store.state.students.find((s) => s.id === id),
   };
 }
 

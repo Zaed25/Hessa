@@ -1,0 +1,20 @@
+/** "ولادي" (G2): a family adds, edits and archives its own children. */
+export const child = {
+  add: "ضيف ولد",
+  addTitle: "ضيف ولدك",
+  editTitle: "تعديل · {name}",
+  edit: "عدّل",
+  name: "اسم الولد",
+  grade: "الصف",
+  area: "المنطقة",
+  areaHint: "منستعملها لنلاقي أساتذة بيجوا لعندكن. ما منخزّن العنوان.",
+  save: "احفظ",
+  added: "انضاف {name}. هلق فيك تدوّر على أستاذ إلو.",
+  findTeacher: "دوّر على أستاذ",
+  archiveTitle: "أرشفة",
+  archiveBody: "{name} بيختفي من ولادي ومن البحث. الملاحظات والدفتر بيضلّوا، وفيك ترجّعو بأي وقت.",
+  archive: "أرشف",
+  archivedList: "⋯ الولاد المؤرشفين",
+  restore: "رجّعو",
+  searchNoChildren: "ضيف ولدك أول شي، لنعرف صفّو ومنطقتو.",
+} as const;

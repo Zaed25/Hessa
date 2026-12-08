@@ -14,7 +14,7 @@ export function StudentsScreen() {
     const [pairs, plans, invites] = await Promise.all([repos.ledger.pairsForTeacher(session.userId), repos.plans.forTeacher(session.userId), repos.invites.forTeacher(session.userId)]);
     const fromPlans = plans.filter((p) => p.status !== "declined" && p.status !== "expired").map((p) => p.studentId);
     const ids = [...new Set([...invites.map((i) => i.studentId), ...pairs.map((p) => p.studentId), ...fromPlans])];
-    const students = (await Promise.all(ids.map((id) => repos.students.get(id)))).filter((s) => s !== undefined);
+    const students = (await Promise.all(ids.map((id) => repos.students.get(id)))).filter((s): s is NonNullable<typeof s> => s !== undefined && !s.archived);
     const waiting = new Set(invites.filter((i) => i.joinedAt === undefined).map((i) => i.studentId));
     return { students, pairs, waiting };
   });

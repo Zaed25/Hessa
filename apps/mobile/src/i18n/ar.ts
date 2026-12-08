@@ -3,6 +3,7 @@ import { auth } from "./auth";
 import { setup } from "./setup";
 import { offerings } from "./offerings";
 import { hours } from "./hours";
+import { child } from "./child";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -244,6 +245,7 @@ export const ar = {
   setup,
   offerings,
   hours,
+  child,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -272,6 +274,11 @@ export const ar = {
     service_areas_required: "اختار منطقة وحدة على الأقل بتروح عليها.",
     days_required: "اختار يوم واحد على الأقل.",
     hours_invalid: "وقت النهاية لازم يكون بعد البداية.",
+    name_too_long: "الاسم طويل كتير. اكتبو أقصر.",
+    plan_running: "في خطة شغّالة لهالولد. بتقدر تأرشفو لما تخلص الخطة.",
+    request_open: "في طلب حصة تجريبية لسا مفتوح لهالولد. استنى الرد أو اسحبو، وبعدها أرشفو.",
+    lessons_booked: "في حصص محجوزة لهالولد. لغيها أو استنى لتخلص، وبعدها أرشفو.",
+    balance_open: "في حساب مفتوح مع أستاذ. سكّروه بالدفتر، وبعدها أرشفو.",
     offering_paused: "هالمادة موقّفة هلق، فما بتاخد طلبات ولا طلاب جداد.",
     date_past: "هاليوم صار ورانا. اختار يوم من اليوم ولقدّام.",
     already_off: "في إجازة بهالوقت من قبل.",
