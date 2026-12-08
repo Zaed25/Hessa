@@ -35,7 +35,8 @@ export function useSignIn(next?: string) {
       else setStep(found.length === 0 ? "new" : "choose");
     }),
     choose: (accountId: string) => run(() => repos.auth.signIn({ phone, accountId }), land),
-    signUp: (input: NewAccount) => run(() => repos.auth.signUp({ ...input, phone }), land),
+    // A new teacher always starts with setup: without it nothing else of theirs works yet.
+    signUp: (input: NewAccount) => run(() => repos.auth.signUp({ ...input, phone }), (s) => router.replace(homeOf(s, s.role === "teacher" ? "/setup" : next))),
     back: () => { setError(undefined); setStep("phone"); },
   };
 }
