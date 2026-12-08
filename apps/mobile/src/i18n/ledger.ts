@@ -18,6 +18,7 @@ export const ledger = {
   methods: { cash: "كاش", sham_cash: "شام كاش", transfer: "تحويل", other: "غيرو" },
   save: "سجّل",
   toConfirm: "بانتظار تأكيدك",
+  waiting: "دفعاتك اللي ناطرة الأستاذ",
   details: "التفاصيل ({count})",
   hideDetails: "خبّي التفاصيل",
   more: "خيارات أكتر",

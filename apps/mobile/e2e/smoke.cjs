@@ -163,9 +163,10 @@ async function advance(p, label) {
   await p.getByRole("button", { name: /الحساب · لمى الصباغ/ }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("٨٠٠ ل.س بانتظار تأكيد الأستاذ").count()) === 1, "pending payment shown apart from the balance");
-  await p.getByRole("button", { name: /التفاصيل/ }).click();
   await p.getByRole("button", { name: "خيارات أكتر" }).first().click();
   await p.getByRole("button", { name: "اسحب الدفعة" }).click();
+  await p.waitForTimeout(400);
+  await p.getByRole("button", { name: /التفاصيل/ }).click();
   await p.waitForTimeout(400);
   ok((await p.getByText("سحبها ولي الأمر").count()) === 1, "withdrawn payment stays in the history");
   await p.getByRole("button", { name: "دفعت" }).click();

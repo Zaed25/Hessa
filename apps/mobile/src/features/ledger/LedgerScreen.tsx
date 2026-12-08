@@ -30,9 +30,9 @@ export function LedgerScreen({ teacherId, studentId }: { teacherId: string; stud
         <Screen>
           <Text variant="title">{`${ar.ledger.title} · ${pair.student?.name ?? ""} · ${pair.teacher?.name ?? ""}`}</Text>
           <BalanceCard summary={pair.summary} isTeacher={isTeacher} />
-          <PaymentForm teacherId={teacherId} studentId={studentId} isTeacher={isTeacher} balance={pair.summary.balance} action={action} />
+          <PaymentForm teacherId={teacherId} studentId={studentId} isTeacher={isTeacher} summary={pair.summary} action={action} />
           {formError ? <Banner tone="danger" text={errorText(formError)} /> : null}
-          {isTeacher ? <ToConfirm pair={pair} action={action} /> : null}
+          <Waiting pair={pair} isTeacher={isTeacher} action={action} />
           <History pair={pair} isTeacher={isTeacher} action={action} />
         </Screen>
       )}
@@ -54,17 +54,19 @@ function Rows({ list, pair, isTeacher, action }: { list: LedgerRecord[]; pair: P
   );
 }
 
-/** Payments the family logged: the teacher answers them without opening the history. */
-function ToConfirm({ pair, action }: { pair: Pair; action: LedgerAction }) {
+/** Payments waiting for the teacher stay outside the fold: the teacher confirms, the family can withdraw. */
+function Waiting({ pair, isTeacher, action }: { pair: Pair; isTeacher: boolean; action: LedgerAction }) {
   const list = pair.entries.filter(waitsForTeacher);
   if (list.length === 0) return null;
-  return <Section title={ar.ledger.toConfirm}><Rows list={list} pair={pair} isTeacher action={action} /></Section>;
+  const title = isTeacher ? ar.ledger.toConfirm : ar.ledger.waiting;
+  return <Section title={title}><Rows list={list} pair={pair} isTeacher={isTeacher} action={action} /></Section>;
 }
 
 function History({ pair, isTeacher, action }: { pair: Pair; isTeacher: boolean; action: LedgerAction }) {
   const [open, setOpen] = useState(false);
   if (pair.entries.length === 0) return <EmptyState title={ar.ledger.empty} />;
-  const list = isTeacher ? pair.entries.filter((e) => !waitsForTeacher(e)) : pair.entries;
+  const list = pair.entries.filter((e) => !waitsForTeacher(e));
+  if (list.length === 0) return null;
   return (
     <>
       <Button kind="ghost" label={open ? ar.ledger.hideDetails : fill(ar.ledger.details, { count: formatNumber(list.length) })} onPress={() => setOpen(!open)} />

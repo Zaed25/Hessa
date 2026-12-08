@@ -30,15 +30,15 @@ export function EntryActions({ entry, isTeacher, action, reversed }: Props) {
   return (
     <Row wrap>
       {confirm ? <Button compact label={ar.ledger.confirm} onPress={() => run((l) => l.confirm(entry.id))} /> : null}
-      <More items={items} open={open} onOpen={() => setOpen(true)} />
+      <More items={items} open={open} onToggle={() => setOpen(!open)} />
     </Row>
   );
 }
 
-function More({ items, open, onOpen }: { items: Item[]; open: boolean; onOpen: () => void }) {
+function More({ items, open, onToggle }: { items: Item[]; open: boolean; onToggle: () => void }) {
   if (items.length === 0) return null;
-  if (!open) return <Button compact kind="ghost" label="⋯" accessibilityLabel={ar.ledger.more} onPress={onOpen} />;
-  return <>{items.map((i) => <Button key={i.label} compact kind={i.danger ? "danger" : "ghost"} label={i.label} onPress={i.onPress} />)}</>;
+  const toggle = <Button compact kind="ghost" label={open ? "✕" : "⋯"} accessibilityLabel={open ? ar.common.cancel : ar.ledger.more} onPress={onToggle} />;
+  return <>{open ? items.map((i) => <Button key={i.label} compact kind={i.danger ? "danger" : "ghost"} label={i.label} onPress={i.onPress} />) : null}{toggle}</>;
 }
 
 function familyItems(entry: LedgerRecord, run: Run): Item[] {

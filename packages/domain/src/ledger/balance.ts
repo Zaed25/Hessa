@@ -46,3 +46,11 @@ export function shouldRemind(input: {
   const recent = input.lastRemindedAt !== undefined && input.now - input.lastRemindedAt < LEDGER_RULES.reminderEveryDays * DAY_MS;
   return input.balance > 0 && input.balance >= threshold && !recent;
 }
+
+/**
+ * The amount "قبضت" / "دفعت" starts with: what's left, minus payments already logged and
+ * waiting for the teacher, so the same money is not logged twice. Never below zero.
+ */
+export function suggestedPayment(summary: LedgerSummary): number {
+  return Math.max(0, summary.balance - summary.pendingPayments);
+}

@@ -1,4 +1,4 @@
-import { parseAmount, type PaymentMethod } from "@hessa/domain";
+import { type LedgerSummary, parseAmount, type PaymentMethod, suggestedPayment } from "@hessa/domain";
 import { useState } from "react";
 import { TextInput } from "react-native";
 import { Button, Card, Chip, colors, fonts, radius, Row, space, TAP_MIN } from "@hessa/ui";
@@ -13,20 +13,21 @@ interface Props {
   teacherId: string;
   studentId: string;
   isTeacher: boolean;
-  /** What's left; the amount starts with it so one tap is usually enough. */
-  balance: number;
+  /** The amount starts with what's left (minus payments waiting), so one tap is usually enough. */
+  summary: LedgerSummary;
   action: LedgerAction;
 }
 
 /** The one main button: "قبضت" for the teacher, "دفعت" for the family (PRD §19.2). */
-export function PaymentForm({ teacherId, studentId, isTeacher, balance, action }: Props) {
+export function PaymentForm({ teacherId, studentId, isTeacher, summary, action }: Props) {
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
   const label = isTeacher ? ar.ledger.paidTeacher : ar.ledger.paidFamily;
   const value = parseAmount(amount);
   const start = () => {
-    setAmount(balance > 0 ? String(balance) : "");
+    const suggested = suggestedPayment(summary);
+    setAmount(suggested > 0 ? String(suggested) : "");
     setOpen(true);
   };
   if (!open) return <Button label={label} onPress={start} />;
