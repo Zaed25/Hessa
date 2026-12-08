@@ -1,4 +1,5 @@
 import {
+  actsFor,
   confirmPayment,
   disputeCharge,
   err,
@@ -14,6 +15,7 @@ import {
   type Party,
   type Result,
 } from "@hessa/domain";
+import { actorOf } from "../actor";
 import type { LedgerRepository, PairLedger } from "../repositories";
 import type { LedgerRecord } from "../types";
 import type { MemoryStore } from "./store";
@@ -22,6 +24,18 @@ type Outcome = Result<LedgerRecord, LedgerError | "not_found">;
 
 /** The signed-in person decides which side they act for. */
 const partyOf = (store: MemoryStore): Party => (store.state.session?.role === "teacher" ? "teacher" : "family");
+
+/**
+ * Only the two sides of this ledger log a payment in it: the teacher, or the student's family
+ * (the linked guardian, or the student themself, PRD §20).
+ */
+function ownsPair(store: MemoryStore, pair: { teacherId: string; studentId: string }): boolean {
+  const session = store.state.session;
+  if (!session) return false;
+  if (session.role === "teacher") return session.userId === pair.teacherId;
+  const student = store.state.students.find((s) => s.id === pair.studentId);
+  return !!student && actsFor(actorOf(session), student);
+}
 
 export function ledgerRepo(store: MemoryStore): LedgerRepository {
   const pairOf = (e: LedgerRecord) => store.state.ledger.filter((x) => x.teacherId === e.teacherId && x.studentId === e.studentId);
@@ -55,8 +69,9 @@ export function ledgerRepo(store: MemoryStore): LedgerRepository {
     },
     pairsForStudents: async (ids) => pairs((e) => ids.includes(e.studentId)),
     pairsForTeacher: async (teacherId) => pairs((e) => e.teacherId === teacherId),
-    logPayment: async ({ teacherId, studentId, amount, method }) => {
-      const draft = logPayment({ amount, method, by: partyOf(store), now: store.state.now });
+    logPayment: async ({ teacherId, studentId, amount, method, lessonId }) => {
+      if (!ownsPair(store, { teacherId, studentId })) return err("not_allowed");
+      const draft = logPayment({ amount, method, by: partyOf(store), now: store.state.now, lessonId });
       if (!draft.ok) return draft;
       const record = { ...draft.value, id: store.newId("pay"), teacherId, studentId };
       add([record]);

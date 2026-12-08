@@ -171,7 +171,8 @@ export interface LedgerRepository {
   forPair(input: { teacherId: string; studentId: string }): Promise<{ entries: LedgerRecord[]; summary: LedgerSummary }>;
   pairsForStudents(studentIds: string[]): Promise<PairLedger[]>;
   pairsForTeacher(teacherId: string): Promise<PairLedger[]>;
-  logPayment(input: { teacherId: string; studentId: string; amount: number; method: PaymentMethod }): Promise<Result<LedgerRecord, LedgerError>>;
+  /** With `lessonId` when paying for one lesson right after it (PRD §20). */
+  logPayment(input: { teacherId: string; studentId: string; amount: number; method: PaymentMethod; lessonId?: string }): Promise<Result<LedgerRecord, LedgerError>>;
   confirm(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   reject(input: { id: string; reason: string }): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   withdraw(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;

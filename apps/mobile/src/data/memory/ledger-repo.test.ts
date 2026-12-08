@@ -1,4 +1,4 @@
-import { fromLocal, toLocal } from "@hessa/domain";
+import { fromLocal, lessonPayment, toLocal } from "@hessa/domain";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepositories } from "./index";
 
@@ -90,5 +90,46 @@ describe("notes (stakeholder acceptance 12)", () => {
     expect((await repos.notes.save({ lessonId: done.id, covered: "التكامل", homework: "تمرين ٣", rating: "excellent" })).ok).toBe(true);
     expect((await repos.notes.forStudent("s-lian"))[0]?.covered).toBe("التكامل");
     expect((await repos.notes.forStudent("s-karim")).some((n) => n.covered === "التكامل")).toBe(false);
+  });
+});
+
+describe("paying after each lesson (PRD §20)", () => {
+  async function doneLesson() {
+    const { repos, store } = setup();
+    const lesson = lessonAt(store, "s-karim", "2026-12-03");
+    repos.demo.setSession(asTeacher("t-lama"));
+    await repos.lessons.record({ lessonId: lesson.id, status: "done" });
+    return { repos, lesson, pair: { teacherId: "t-lama", studentId: "s-karim" } };
+  }
+
+  it("the family pays that lesson's amount; it waits for the teacher and isn't suggested twice", async () => {
+    const { repos, lesson, pair } = await doneLesson();
+    repos.demo.setSession(asFamily);
+    const before = await repos.ledger.forPair(pair);
+    expect(lessonPayment({ entries: before.entries, lessonId: lesson.id })).toBe(400);
+    const paid = await repos.ledger.logPayment({ ...pair, amount: 400, method: "cash", lessonId: lesson.id });
+    expect(paid).toMatchObject({ ok: true, value: { status: "pending", lessonId: lesson.id, amount: -400, createdBy: "family" } });
+    expect(lessonPayment({ entries: (await repos.ledger.forPair(pair)).entries, lessonId: lesson.id })).toBe(0);
+    repos.demo.setSession(asTeacher("t-lama"));
+    expect((await repos.ledger.confirm(paid.ok ? paid.value.id : "")).ok).toBe(true);
+  });
+
+  it("only the two sides of the ledger log a payment in it", async () => {
+    const { repos, lesson, pair } = await doneLesson();
+    const pay = () => repos.ledger.logPayment({ ...pair, amount: 400, method: "cash", lessonId: lesson.id });
+    repos.demo.setSession({ role: "guardian", userId: "g-omar" });
+    expect(await pay()).toEqual({ ok: false, error: "not_allowed" });
+    repos.demo.setSession(asTeacher("t-samer"));
+    expect(await pay()).toEqual({ ok: false, error: "not_allowed" });
+    repos.demo.setSession({ role: "student", userId: "s-salma" });
+    expect(await pay()).toEqual({ ok: false, error: "not_allowed" });
+  });
+
+  it("a student with their own account pays for themself", async () => {
+    const { repos } = setup();
+    const signed = await repos.auth.signUp({ role: "student", phone: "0944 333 001", name: "نور", areaId: "mezzeh", gradeId: "g9", birthDate: "2007-01-01" });
+    if (!signed.ok) throw new Error(signed.error);
+    const paid = await repos.ledger.logPayment({ teacherId: "t-lama", studentId: signed.value.userId, amount: 200, method: "sham_cash" });
+    expect(paid).toMatchObject({ ok: true, value: { status: "pending", createdBy: "family" } });
   });
 });
