@@ -21,3 +21,10 @@ describe("matchingModes", () => {
     expect(matchingModes({ offering: o, teacher: { serviceAreaIds: [] }, need: { subjectId: "math", gradeId: "g9", areaId: "rukn" } })).toEqual(["teacher_home"]);
   });
 });
+
+describe("a paused subject", () => {
+  it("never matches a search", () => {
+    const offering = { subjectId: "math", gradeIds: ["g9"], modes: ["online" as const], paused: true };
+    expect(matchingModes({ offering, teacher: { serviceAreaIds: [] }, need: { subjectId: "math", gradeId: "g9", areaId: "mezzeh" } })).toEqual([]);
+  });
+});

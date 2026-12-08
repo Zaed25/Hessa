@@ -9,6 +9,7 @@ export default function TeacherTabs() {
       <Tabs.Screen name="inbox" options={{ title: ar.tabs.inbox }} />
       <Tabs.Screen name="plans" options={{ title: ar.tabs.plans }} />
       <Tabs.Screen name="students" options={{ title: ar.tabs.students }} />
+      <Tabs.Screen name="me" options={{ title: ar.offerings.accountTab }} />
     </Tabs>
   );
 }

@@ -1,4 +1,4 @@
-import type { Account, BookingError, CancellationPolicy, OfferingDraft, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, BookingError, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -39,6 +39,13 @@ export interface TeacherRepository {
   setPlaces(input: { teacherId: string; homeAreaId?: string; serviceAreaIds: string[] }): Promise<Result<Teacher, SetupError | "not_found">>;
   setSchedule(input: { teacherId: string; schedule: TeacherSchedule }): Promise<Result<Teacher, ScheduleError | "not_found">>;
   setProfile(input: { teacherId: string; bio: string; policy: CancellationPolicy }): Promise<Result<Teacher, "not_found">>;
+  /** T9: a new price applies to new requests only; plans change only through repricePlans. */
+  updateOffering(input: OfferingDraft & { teacherId: string; id: string }): Promise<Result<Offering, SetupError | "not_found">>;
+  setOfferingPaused(input: { teacherId: string; id: string; paused: boolean }): Promise<Result<Offering, "not_found">>;
+  /** What stays as it is, shown before a pause or a price change. */
+  offeringImpact(input: { teacherId: string; id: string }): Promise<OfferingImpact>;
+  /** "Change their price too": each running plan on the subject gets the new price from a date. */
+  repricePlans(input: { teacherId: string; id: string; price: number; effectiveFrom: LocalDate }): Promise<Result<number, PlanActionError>>;
 }
 
 export interface AvailabilityRepository {
@@ -63,7 +70,7 @@ export interface NewStudentInput {
 
 /** Teacher first (PRD §19.4): add a student you already teach, then the guardian joins by link. */
 export interface InviteRepository {
-  add(input: NewStudentInput): Promise<Result<Invite, InviteError | "not_found">>;
+  add(input: NewStudentInput): Promise<Result<Invite, InviteError | "not_found" | "offering_paused">>;
   forTeacher(teacherId: string): Promise<Invite[]>;
   /** What the guardian sees on opening the link. */
   open(code: string): Promise<{ invite: Invite; student: Student; teacher: Teacher } | undefined>;
@@ -155,7 +162,7 @@ export interface PriceDraft {
   effectiveFrom: LocalDate;
 }
 
-export type PlanActionError = PlanError | "not_found" | "has_conflicts";
+export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "offering_paused";
 
 export interface PlanRepository {
   forTeacher(teacherId: string): Promise<PlanRecord[]>;

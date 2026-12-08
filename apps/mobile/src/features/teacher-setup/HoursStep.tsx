@@ -4,7 +4,7 @@ import { Banner, Button, Chip, colors, Row, Text } from "@hessa/ui";
 import { ar, errorText } from "../../i18n/ar";
 import { formatClock } from "../../lib/format";
 import { Section } from "../shared/Section";
-import { toggle } from "./toggle";
+import { toggle } from "../shared/toggle";
 import { useSave, type SetupData } from "./useSetup";
 
 /** Saturday first, as the Syrian week runs. */

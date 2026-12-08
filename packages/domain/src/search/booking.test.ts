@@ -19,3 +19,11 @@ describe("canBookOffering", () => {
     expect(canBookOffering({ offering, teacher, child, guardianId: "g2", mode: "online" })).toEqual({ ok: false, error: "not_your_child" });
   });
 });
+
+describe("booking a paused subject", () => {
+  it("is refused with its own reason", () => {
+    const offering = { subjectId: "math", gradeIds: ["g9"], modes: ["online" as const], paused: true };
+    const child = { gradeId: "g9", areaId: "mezzeh", guardianId: "g-1" };
+    expect(canBookOffering({ offering, teacher: { serviceAreaIds: [] }, child, guardianId: "g-1", mode: "online" })).toEqual({ ok: false, error: "offering_paused" });
+  });
+});
