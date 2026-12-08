@@ -2,16 +2,16 @@ import type { NoteRating } from "../../data/types";
 import { router } from "expo-router";
 import { useState } from "react";
 import { TextInput } from "react-native";
-import { Banner, Button, Chip, colors, fonts, radius, Row, space, TAP_MIN, Text } from "@hessa/ui";
+import { Banner, Button, Chip, colors, Row, Text } from "@hessa/ui";
 import { useQuery, useRepos } from "../../data/provider";
 import { ar, errorText } from "../../i18n/ar";
 import { formatDateTime } from "../../lib/format";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
+import { inputStyle } from "../shared/inputStyle";
 import { Section } from "../shared/Section";
 
 const RATINGS = Object.keys(ar.note.ratings) as NoteRating[];
-const inputStyle = { minHeight: TAP_MIN, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, paddingHorizontal: space.md, fontFamily: fonts.regular, fontSize: 16 };
 
 /** T8: a lesson note in under 30 seconds: one tap for the rating, last topic pre-filled (PRD H-F7). */
 export function NoteEditorScreen({ lessonId }: { lessonId: string }) {

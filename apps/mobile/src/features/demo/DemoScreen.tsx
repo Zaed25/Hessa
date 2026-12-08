@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Button, Card, Chip, colors, Row, Text } from "@hessa/ui";
-import { useDemo } from "../../data/provider";
+import { useDemo, useRepos } from "../../data/provider";
 import type { Session } from "../../data/types";
 import { ar } from "../../i18n/ar";
 import { fill, formatDateTime } from "../../lib/format";
@@ -30,6 +30,7 @@ function switchTo(person: (typeof PEOPLE)[number], setSession: (s: Session) => v
 /** Mockup-only: switch who is using the app and move the clock to see deadlines play out. */
 export function DemoScreen() {
   const { now, session, demo } = useDemo();
+  const repos = useRepos();
   return (
     <Screen>
       <Text variant="title">{ar.demo.title}</Text>
@@ -53,6 +54,7 @@ export function DemoScreen() {
         ))}
       </Section>
       <PendingLinks />
+      <Button kind="secondary" label={ar.auth.signOut} onPress={() => { repos.auth.signOut(); if (router.canDismiss()) router.dismissAll(); router.replace("/welcome"); }} />
       <Button kind="danger" label={ar.demo.reset} onPress={() => demo.reset()} />
     </Screen>
   );

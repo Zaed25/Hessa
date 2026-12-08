@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Platform, View } from "react-native";
 import { colors, fonts } from "@hessa/ui";
 import { RepositoriesProvider } from "../data/provider";
+import { RequireSignIn } from "../features/auth/RequireSignIn";
 import { DemoButton } from "../features/shared/DemoButton";
 import { ar } from "../i18n/ar";
 
@@ -26,6 +27,7 @@ export default function RootLayout() {
 
   return (
     <RepositoriesProvider>
+      <RequireSignIn>
       <View style={{ flex: 1, backgroundColor: colors.canvas }}>
         <Stack
           screenOptions={{
@@ -47,9 +49,11 @@ export default function RootLayout() {
           <Stack.Screen name="student/[id]" options={{ title: ar.students.title }} />
           <Stack.Screen name="student/new" options={{ title: ar.invite.add }} />
           <Stack.Screen name="join/[code]" options={{ title: ar.tabs.children }} />
+          <Stack.Screen name="welcome" options={{ title: "" }} />
           <Stack.Screen name="demo" options={{ presentation: "modal", title: ar.demo.title, headerRight: () => null }} />
         </Stack>
       </View>
+      </RequireSignIn>
     </RepositoriesProvider>
   );
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useEffectEvent, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createMemoryRepositories } from "./memory";
 import type { Repositories } from "./repositories";
+import type { Session } from "./types";
 
 const created = createMemoryRepositories();
 const RepositoriesContext = createContext(created);
@@ -51,9 +52,16 @@ export function useQuery<T>(key: string, load: (repos: Repositories) => Promise<
   return state;
 }
 
-/** The demo clock and session, read synchronously for rendering. */
+/** Stands in for the session while nobody is signed in; it owns no data, so screens show nothing. */
+const SIGNED_OUT: Session = { role: "guardian", userId: "" };
+
+/**
+ * The demo clock and session, read synchronously for rendering. Both are snapshots from the
+ * store, so a sign-in or clock move re-renders even where the compiler memoizes.
+ */
 export function useDemo() {
-  const repos = useRepos();
-  useDataVersion();
-  return { now: repos.demo.now(), session: repos.demo.session(), demo: repos.demo };
+  const { store, repos } = useContext(RepositoriesContext);
+  const session = useSyncExternalStore(store.subscribe, () => store.state.session, () => store.state.session);
+  const now = useSyncExternalStore(store.subscribe, () => store.state.now, () => store.state.now);
+  return { now, session: session ?? SIGNED_OUT, signedIn: session !== null, demo: repos.demo };
 }

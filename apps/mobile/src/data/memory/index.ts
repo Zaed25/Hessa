@@ -1,4 +1,5 @@
 import type { Repositories } from "../repositories";
+import { authRepo } from "./auth-repo";
 import { inviteRepo } from "./invite-repo";
 import { ledgerRepo } from "./ledger-repo";
 import { lessonRepo } from "./lesson-repo";
@@ -13,6 +14,7 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
   return {
     store,
     repos: {
+      auth: authRepo(store),
       catalog: catalogRepo(store),
       teachers: teacherRepo(store),
       availability: availabilityRepo(store),

@@ -10,7 +10,7 @@ import { Screen } from "../shared/Screen";
 
 /** The guardian opens the teacher's link and confirms the child (PRD §19.4). */
 export function JoinScreen({ code }: { code: string }) {
-  const { session } = useDemo();
+  const { session, signedIn } = useDemo();
   const repos = useRepos();
   const [error, setError] = useState<string>();
   const data = useQuery(`join:${code}`, async (r) => {
@@ -33,7 +33,7 @@ export function JoinScreen({ code }: { code: string }) {
             <Card>
               <Text variant="title">{fill(ar.invite.joinTitle, { teacher: teacher.name, child: student.name })}</Text>
               <Text>{fill(ar.invite.joinBody, { child: student.name, grade: nameOf(grades, student.gradeId), subject })}</Text>
-              {session.role === "teacher" ? <Banner tone="warning" text={ar.invite.joinTeacher} /> : <Button label={ar.invite.joinYes} onPress={join} />}
+              <JoinAction signedIn={signedIn} teacher={session.role === "teacher"} code={code} onJoin={join} />
               {error ? <Banner tone="danger" text={errorText(error)} /> : null}
               <Text variant="caption" color={colors.muted}>{ar.ledger.note}</Text>
             </Card>
@@ -42,4 +42,11 @@ export function JoinScreen({ code }: { code: string }) {
       </QueryGate>
     </Screen>
   );
+}
+
+/** Signed out: sign in first and come back here. A teacher can't claim a child. */
+function JoinAction({ signedIn, teacher, code, onJoin }: { signedIn: boolean; teacher: boolean; code: string; onJoin: () => void }) {
+  if (!signedIn) return <Button label={ar.auth.joinSignIn} onPress={() => router.push({ pathname: "/welcome", params: { next: `/join/${code}` } })} />;
+  if (teacher) return <Banner tone="warning" text={ar.invite.joinTeacher} />;
+  return <Button label={ar.invite.joinYes} onPress={onJoin} />;
 }

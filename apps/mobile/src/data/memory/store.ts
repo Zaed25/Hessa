@@ -10,7 +10,7 @@ import { offerings, teachers } from "./seed/teachers";
 
 export interface State {
   now: Instant;
-  session: Session;
+  session: Session | null;
   subjects: Named[];
   grades: Named[];
   areas: Named[];
@@ -30,7 +30,8 @@ export interface State {
 function initialState(): State {
   const seeded: State = {
     now: DEMO_NOW,
-    session: { role: "guardian", userId: "g-rana" },
+    // The app opens on the welcome screen; the demo panel can still jump to anyone.
+    session: null,
     subjects, grades, areas, teachers, offerings, guardians, students,
     invites: [],
     lessons: seedLessons(),

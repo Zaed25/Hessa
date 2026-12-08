@@ -1,20 +1,20 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { TextInput } from "react-native";
-import { Banner, Button, Card, Chip, colors, fonts, radius, Row, space, TAP_MIN, Text } from "@hessa/ui";
+import { Banner, Button, Card, Chip, colors, Row, Text } from "@hessa/ui";
 import type { Mode, Offering } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { fill } from "../../lib/format";
 import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
+import { inputStyle } from "../shared/inputStyle";
 import { Section } from "../shared/Section";
 import { ShareLink } from "./ShareLink";
 import { useAddStudent, useAddStudentData } from "./useAddStudent";
 
 type Data = NonNullable<ReturnType<typeof useAddStudentData>["data"]>;
 
-const inputStyle = { minHeight: TAP_MIN, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, paddingHorizontal: space.md, fontFamily: fonts.regular, fontSize: 16 };
 
 /** "ضيف طالب" (PRD §19.4): name, grade, guardian's mobile, then share the link. Target: under 90 seconds. */
 export function AddStudentScreen() {

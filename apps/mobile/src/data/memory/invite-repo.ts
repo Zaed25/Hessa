@@ -51,6 +51,15 @@ export function inviteRepo(store: MemoryStore): InviteRepository {
       const student = store.state.students.find((s) => s.id === invite.studentId);
       return student ? ok(student) : err("not_found");
     },
+    waitingFor: async (guardianId) => {
+      const guardian = store.state.guardians.find((g) => g.id === guardianId);
+      const open = store.state.invites.filter((i) => i.joinedAt === undefined && i.guardianPhone === guardian?.phone);
+      return open.map((invite) => ({
+        invite,
+        childName: store.state.students.find((s) => s.id === invite.studentId)?.name ?? "",
+        teacherName: store.state.teachers.find((t) => t.id === invite.teacherId)?.name ?? "",
+      }));
+    },
     pending: async () => store.state.invites.filter((i) => i.joinedAt === undefined),
   };
 }

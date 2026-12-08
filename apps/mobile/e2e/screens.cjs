@@ -1,6 +1,8 @@
 // Captures mockup screens at phone and desktop width. Usage: OUT=dir node e2e/screens.cjs
 // Teacher screens are reached through the demo panel, because a reload resets the mockup data.
+// A reload also signs out, so each page signs Rana in and the app returns to that page.
 const { chromium } = require("playwright");
+const { signIn } = require("./sign-in.cjs");
 const B = process.env.BASE_URL ?? "http://localhost:8099";
 const OUT = process.env.OUT ?? "screens";
 
@@ -24,12 +26,15 @@ async function shoot(page, name, label) {
   const browser = await chromium.launch({ channel: "chrome" });
   for (const [label, width, height] of [["mobile", 390, 844], ["desktop", 1280, 900]]) {
     const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(B + "/");
+    await page.getByText("أهلا بحصّة").waitFor();
+    await shoot(page, "G1-welcome", label);
     for (const [name, url] of guardianPages) {
       await page.goto(B + url);
+      await page.getByText("أهلا بحصّة").waitFor();
+      await signIn(page, "0933 222 001");
       await shoot(page, name, label);
     }
-    await page.goto(B + "/search");
-    await page.waitForTimeout(600);
     await openDemo(page);
     await shoot(page, "D-demo", label);
     await page.getByRole("button", { name: "أ. سامر (أستاذ رياضيات)" }).click();

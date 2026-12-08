@@ -2,6 +2,7 @@
 // Run: pnpm --filter @hessa/mobile export:web && node e2e/serve.cjs & BASE_URL=http://localhost:8099 node e2e/smoke.cjs
 // The mockup keeps data in memory, so each journey navigates by clicking, never by reloading.
 const { chromium } = require("playwright");
+const { signIn } = require("./sign-in.cjs");
 const B = process.env.BASE_URL ?? "http://localhost:8099";
 const ok = (cond, msg) => {
   if (!cond) throw new Error("FAIL: " + msg);
@@ -38,7 +39,13 @@ async function advance(p, label) {
   const started = Date.now();
 
   // G4 → G5 → G6 → G7: Salma books a maths trial with Samer.
-  await p.goto(B + "/search");
+  await p.goto(B + "/");
+  await p.getByText("أهلا بحصّة").waitFor();
+  ok((await p.getByText("أهلا بحصّة").count()) === 1, "the app opens on the welcome screen (G1)");
+  await signIn(p, "0933 222 001");
+  ok((await p.getByText("كريم").count()) >= 1, "Rana's number signs her in to ولادي");
+  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.waitForTimeout(400);
   await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
   await p.waitForTimeout(500);
   ok((await p.getByText("أقرب وقت: اليوم ٦:٤٥ م").count()) === 1, "search shows Samer's first free time (PRD 16.2 example)");
@@ -220,10 +227,11 @@ async function advance(p, label) {
 
   await asGuardian(p);
   ok((await p.getByText("نور · بكالوريا علمي").count()) === 0, "the child is not in the family before the link is opened");
+  ok((await p.getByText(/سامر الحلبي ضاف نور. أكّد/).count()) === 1, "the waiting link also shows on ولادي");
   await openDemo(p);
   await p.getByRole("button", { name: "افتح رابط نور" }).locator("visible=true").first().click();
   await p.waitForTimeout(600);
-  ok((await p.getByText("سامر الحلبي ضاف نور").count()) === 1, "the guardian sees who added which child");
+  ok((await p.getByText("سامر الحلبي ضاف نور", { exact: true }).count()) === 1, "the guardian sees who added which child");
   await p.getByRole("button", { name: "إي، أكّد" }).click();
   await p.waitForTimeout(600);
   ok((await p.getByText("نور · بكالوريا علمي").locator("visible=true").count()) === 1, "after confirming, the child is on the family's home (ولادي)");
