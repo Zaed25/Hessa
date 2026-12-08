@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@hessa/domain";
+import { parseAmount, type PaymentMethod } from "@hessa/domain";
 import { useState } from "react";
 import { TextInput } from "react-native";
 import { Button, Card, Chip, colors, fonts, radius, Row, space, TAP_MIN } from "@hessa/ui";
@@ -13,7 +13,7 @@ export function PaymentForm({ teacherId, studentId, action }: { teacherId: strin
   const [open, setOpen] = useState(false);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("cash");
-  const value = Number(amount.replace(/[^\d]/g, ""));
+  const value = parseAmount(amount);
   if (!open) return <Button kind="secondary" label={ar.ledger.logPayment} onPress={() => setOpen(true)} />;
   const save = async () => {
     if (await action.run(FORM_ID, (l) => l.logPayment({ teacherId, studentId, amount: value, method }))) {

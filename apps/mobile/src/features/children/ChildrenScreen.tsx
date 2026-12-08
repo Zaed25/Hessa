@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Pressable } from "react-native";
-import { Button, Card, childColors, colors, EmptyState, Row, Text } from "@hessa/ui";
+import { Button, Card, childColors, colors, EmptyState, Row, TAP_MIN, Text } from "@hessa/ui";
 import { useDemo, useQuery } from "../../data/provider";
 import { ar } from "../../i18n/ar";
 import { fill, formatMoney } from "../../lib/format";
@@ -29,7 +29,7 @@ export function ChildrenScreen() {
             <Card key={child.id} style={{ borderStartWidth: 6, borderStartColor: childColors[i % childColors.length] }}>
               <Text variant="heading">{`${child.name} · ${nameOf(grades, child.gradeId)}`}</Text>
               {pairs.filter((p) => p.studentId === child.id).map((p) => (
-                <Pressable key={p.teacherId} accessibilityRole="button" style={{ minHeight: 44, justifyContent: "center" }}
+                <Pressable key={p.teacherId} accessibilityRole="button" style={{ minHeight: TAP_MIN, justifyContent: "center" }}
                   onPress={() => router.push({ pathname: "/ledger/[teacherId]/[studentId]", params: { teacherId: p.teacherId, studentId: child.id } })}>
                   <Row style={{ justifyContent: "space-between" }}>
                     <Text variant="label">{`${ar.ledger.open} · ${teachers.find((t) => t.id === p.teacherId)?.name ?? ""}`}</Text>

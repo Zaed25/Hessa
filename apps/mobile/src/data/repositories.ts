@@ -4,6 +4,11 @@ import type { Charge, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, P
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
  * approved an API implementation replaces them without touching the screens.
+ *
+ * TODO(backend): the memory versions trust the ids they are given. The API must check
+ * ownership on every call (the guardian owns the child, the teacher teaches the student)
+ * and enforce it in the database, with a test that a teacher never reaches a minor's
+ * data outside what the guardian sees.
  */
 
 export interface CatalogRepository {
