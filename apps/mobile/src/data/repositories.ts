@@ -1,4 +1,4 @@
-import type { Account, BookingError, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, BookingError, CancellationPolicy, OfferingDraft, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -33,6 +33,12 @@ export interface TeacherRepository {
   list(): Promise<Teacher[]>;
   get(id: string): Promise<Teacher | undefined>;
   offerings(teacherId?: string): Promise<Offering[]>;
+  /** Steps that still keep this teacher out of search (T1). */
+  setupMissing(teacherId: string): Promise<SetupStep[]>;
+  addOffering(input: OfferingDraft & { teacherId: string }): Promise<Result<Offering, SetupError | "not_found">>;
+  setPlaces(input: { teacherId: string; homeAreaId?: string; serviceAreaIds: string[] }): Promise<Result<Teacher, SetupError | "not_found">>;
+  setSchedule(input: { teacherId: string; schedule: TeacherSchedule }): Promise<Result<Teacher, ScheduleError | "not_found">>;
+  setProfile(input: { teacherId: string; bio: string; policy: CancellationPolicy }): Promise<Result<Teacher, "not_found">>;
 }
 
 export interface AvailabilityRepository {

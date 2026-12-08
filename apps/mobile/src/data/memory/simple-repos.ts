@@ -4,7 +4,6 @@ import type {
   CatalogRepository,
   DemoRepository,
   StudentRepository,
-  TeacherRepository,
 } from "../repositories";
 import { syncPlans } from "./plan-sync";
 import { slotQuery } from "./slot-query";
@@ -15,14 +14,6 @@ export function catalogRepo(store: MemoryStore): CatalogRepository {
     subjects: async () => store.state.subjects,
     grades: async () => store.state.grades,
     areas: async () => store.state.areas,
-  };
-}
-
-export function teacherRepo(store: MemoryStore): TeacherRepository {
-  return {
-    list: async () => store.state.teachers,
-    get: async (id) => store.state.teachers.find((t) => t.id === id),
-    offerings: async (teacherId) => store.state.offerings.filter((o) => !teacherId || o.teacherId === teacherId),
   };
 }
 

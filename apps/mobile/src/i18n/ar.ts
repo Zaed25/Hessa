@@ -1,5 +1,6 @@
 /** Every user-facing string, in plain Levantine Arabic. Placeholders use {name}. */
 import { auth } from "./auth";
+import { setup } from "./setup";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -225,6 +226,7 @@ export const ar = {
   ledger,
   invite,
   auth,
+  setup,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -245,6 +247,15 @@ export const ar = {
     grade_required: "اختار الصف.",
     code_invalid: "الرمز لازم يكون ٦ أرقام.",
     area_required: "اختار منطقتك.",
+    subject_required: "اختار المادة.",
+    grades_required: "اختار صف واحد على الأقل.",
+    modes_required: "اختار وين بتدرّس.",
+    duration_invalid: "اختار مدة الحصة.",
+    home_area_required: "اختار منطقة بيتك.",
+    service_areas_required: "اختار منطقة وحدة على الأقل بتروح عليها.",
+    days_required: "اختار يوم واحد على الأقل.",
+    hours_invalid: "وقت النهاية لازم يكون بعد البداية.",
+    window_invalid: "في وقت غلط بالجدول.",
     adult_required: "التطبيق للكبار بس (١٨ سنة وأكتر). إذا انت طالب أصغر، خلّي أهلك يعملوا الحساب ويضيفوك.",
     gender_required: "اختار أستاذ أو آنسة.",
     already_registered: "في حساب من هالنوع على هالرقم. فوت عليه بدل ما تعمل واحد جديد.",

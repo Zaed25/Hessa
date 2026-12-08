@@ -11,6 +11,7 @@ import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { DayLessonCard } from "./DayLessonCard";
+import { SetupBanner } from "./SetupBanner";
 import { isAwaitingRecord, onDate, useRecordLesson, useTeacherDay } from "./useTeacherDay";
 
 const DAYS_SHOWN = 7;
@@ -24,6 +25,7 @@ export function DayScreen() {
 
   return (
     <Screen>
+      <SetupBanner teacherId={session.userId} />
       <Text variant="title">{`${ar.day.title} · ${formatDate(date)}`}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => (

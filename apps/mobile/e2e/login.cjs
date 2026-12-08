@@ -36,7 +36,30 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await visible(p, "عمري ١٨ سنة أو أكتر").click();
   await visible(p, "يلا نبلّش").click();
   await p.waitForTimeout(700);
-  ok((await p.getByRole("tab", { name: /يومي/ }).count()) >= 1, `the new teacher lands on her day in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+  ok((await p.getByText("شو بتدرّس؟").count()) === 1, `the new teacher lands on setup in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+
+  // T1: subject and price, then areas, then hours. Each step checks its input.
+  await visible(p, "التالي").click();
+  ok((await p.getByText("اختار المادة.").count()) === 1, "setup asks for a subject first");
+  await visible(p, "فيزيا").click();
+  await visible(p, "التاسع").click();
+  await visible(p, "عند الطالب").click();
+  await p.getByLabel("سعر الحصة (ل.س)").fill("500");
+  ok((await p.getByText(/الحصة التجريبية: ٢٥٠ ل.س/).count()) === 1, "the trial price defaults to half");
+  await visible(p, "التالي").click();
+  await p.waitForTimeout(400);
+  ok((await p.getByText("لوين بتروح؟ (للدرس عند الطالب)").count()) === 1, "lessons at the student's ask which areas she travels to");
+  await visible(p, "المزة").click();
+  await visible(p, "التالي").click();
+  await p.waitForTimeout(400);
+  await visible(p, "السبت").click();
+  await visible(p, "الاتنين").click();
+  await visible(p, "التالي").click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("خلصنا! صار فيك تستقبل طلاب").count()) === 1, `setup done in ${((Date.now() - started) / 1000).toFixed(1)}s (target under 3 minutes for a real teacher)`);
+  await visible(p, "روح على يومي").click();
+  await p.waitForTimeout(500);
+  ok((await p.getByText("حسابك لسا مش ظاهر بالبحث. كمّل إعدادك.").count()) === 0, "her day shows no setup warning once done");
 
   // Samer adds Noor for a number nobody has yet; that parent signs up and finds the link waiting.
   await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
