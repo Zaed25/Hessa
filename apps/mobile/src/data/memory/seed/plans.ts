@@ -13,12 +13,12 @@ interface Seed {
 }
 
 const seeds: Seed[] = [
-  { id: "p-lian", teacherId: "t-samer", studentId: "s-lian", offeringId: "o-samer-math", days: [[6, 17 * 60], [1, 17 * 60], [3, 17 * 60]], durationMin: 90, price: 60_000, startsOn: "2026-11-21" },
-  { id: "p-majd", teacherId: "t-samer", studentId: "s-majd", offeringId: "o-samer-math", days: [[0, 18 * 60], [2, 18 * 60]], durationMin: 90, price: 60_000, startsOn: "2026-11-22" },
-  { id: "p-hala", teacherId: "t-lama", studentId: "s-hala", offeringId: "o-lama-math", days: [[6, 15 * 60], [2, 15 * 60]], durationMin: 60, price: 40_000, startsOn: "2026-11-21" },
-  { id: "p-tim", teacherId: "t-lama", studentId: "s-tim", offeringId: "o-lama-math", days: [[0, 16 * 60], [3, 16 * 60]], durationMin: 60, price: 40_000, startsOn: "2026-11-22" },
+  { id: "p-lian", teacherId: "t-samer", studentId: "s-lian", offeringId: "o-samer-math", days: [[6, 17 * 60], [1, 17 * 60], [3, 17 * 60]], durationMin: 90, price: 600, startsOn: "2026-11-21" },
+  { id: "p-majd", teacherId: "t-samer", studentId: "s-majd", offeringId: "o-samer-math", days: [[0, 18 * 60], [2, 18 * 60]], durationMin: 90, price: 600, startsOn: "2026-11-22" },
+  { id: "p-hala", teacherId: "t-lama", studentId: "s-hala", offeringId: "o-lama-math", days: [[6, 15 * 60], [2, 15 * 60]], durationMin: 60, price: 400, startsOn: "2026-11-21" },
+  { id: "p-tim", teacherId: "t-lama", studentId: "s-tim", offeringId: "o-lama-math", days: [[0, 16 * 60], [3, 16 * 60]], durationMin: 60, price: 400, startsOn: "2026-11-22" },
   // Rana's son: maths with Lama, a different time each day.
-  { id: "p-karim", teacherId: "t-lama", studentId: "s-karim", offeringId: "o-lama-math", days: [[1, 17 * 60], [4, 16 * 60]], durationMin: 60, price: 40_000, startsOn: "2026-11-23" },
+  { id: "p-karim", teacherId: "t-lama", studentId: "s-karim", offeringId: "o-lama-math", days: [[1, 17 * 60], [4, 16 * 60]], durationMin: 60, price: 400, startsOn: "2026-11-23" },
 ];
 
 export function seedPlans(): PlanRecord[] {
@@ -32,7 +32,7 @@ export function seedPlans(): PlanRecord[] {
   const offer: PlanRecord = {
     id: "p-karim-english", teacherId: "t-basel", studentId: "s-karim", offeringId: "o-basel-english", mode: "online",
     slots: [{ weekday: 1, startMin: 18 * 60 }, { weekday: 3, startMin: 18 * 60 }], durationMin: 60,
-    prices: [{ price: 35_000, effectiveFrom: "2026-12-07" }], startsOn: "2026-12-07",
+    prices: [{ price: 350, effectiveFrom: "2026-12-07" }], startsOn: "2026-12-07",
     status: "offered", offeredAt: fromLocal("2026-12-05", 9 * 60), skipped: [],
   };
   return [...active, offer];

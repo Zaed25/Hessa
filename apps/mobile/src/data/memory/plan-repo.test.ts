@@ -37,16 +37,16 @@ describe("plan pause (reviewer PR 4, blocking 1)", () => {
 describe("price change expiry (reviewer PR 4, blocking 2)", () => {
   it("drops an unanswered proposal after 72 hours so the teacher can propose again", async () => {
     const { repos } = setup();
-    expect((await repos.plans.proposePrice({ id: "p-lian", price: 70_000, effectiveFrom: "2026-12-20" })).ok).toBe(true);
-    expect(await repos.plans.proposePrice({ id: "p-lian", price: 65_000, effectiveFrom: "2026-12-20" })).toEqual({ ok: false, error: "change_pending" });
+    expect((await repos.plans.proposePrice({ id: "p-lian", price: 700, effectiveFrom: "2026-12-20" })).ok).toBe(true);
+    expect(await repos.plans.proposePrice({ id: "p-lian", price: 650, effectiveFrom: "2026-12-20" })).toEqual({ ok: false, error: "change_pending" });
     repos.demo.advance(72 * HOUR);
     expect((await repos.plans.get("p-lian"))?.change).toBeUndefined();
-    expect((await repos.plans.proposePrice({ id: "p-lian", price: 65_000, effectiveFrom: "2026-12-20" })).ok).toBe(true);
+    expect((await repos.plans.proposePrice({ id: "p-lian", price: 650, effectiveFrom: "2026-12-20" })).ok).toBe(true);
   });
 
   it("drops a proposal whose start date has arrived instead of leaving it stuck", async () => {
     const { repos } = setup();
-    await repos.plans.proposePrice({ id: "p-lian", price: 70_000, effectiveFrom: "2026-12-06" });
+    await repos.plans.proposePrice({ id: "p-lian", price: 700, effectiveFrom: "2026-12-06" });
     repos.demo.advance(DAY);
     expect((await repos.plans.get("p-lian"))?.change).toBeUndefined();
     expect(await repos.plans.answerPrice({ id: "p-lian", accept: true })).toEqual({ ok: false, error: "no_change" });
@@ -54,12 +54,12 @@ describe("price change expiry (reviewer PR 4, blocking 2)", () => {
 
   it("reprices only booked lessons on or after the date", async () => {
     const { repos, store } = setup();
-    await repos.plans.proposePrice({ id: "p-lian", price: 70_000, effectiveFrom: "2026-12-12" });
+    await repos.plans.proposePrice({ id: "p-lian", price: 700, effectiveFrom: "2026-12-12" });
     expect((await repos.plans.previewPrice("p-lian")).count).toBeGreaterThan(0);
     expect((await repos.plans.answerPrice({ id: "p-lian", accept: true })).ok).toBe(true);
     const lessons = lessonsOf(store, "p-lian");
-    expect(lessons.filter((l) => dateOf(l.start) < "2026-12-12").every((l) => l.price === 60_000)).toBe(true);
-    expect(lessons.filter((l) => dateOf(l.start) >= "2026-12-12" && l.status === "scheduled").every((l) => l.price === 70_000)).toBe(true);
+    expect(lessons.filter((l) => dateOf(l.start) < "2026-12-12").every((l) => l.price === 600)).toBe(true);
+    expect(lessons.filter((l) => dateOf(l.start) >= "2026-12-12" && l.status === "scheduled").every((l) => l.price === 700)).toBe(true);
   });
 });
 

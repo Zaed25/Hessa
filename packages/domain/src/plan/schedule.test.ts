@@ -7,7 +7,7 @@ import type { Plan } from "./types";
 const plan: Plan = {
   slots: [{ weekday: 6, startMin: 17 * 60 }, { weekday: 2, startMin: 18 * 60 }],
   durationMin: 90,
-  prices: [{ price: 50_000, effectiveFrom: "2026-02-07" }],
+  prices: [{ price: 500, effectiveFrom: "2026-02-07" }],
   startsOn: "2026-02-07",
   status: "active",
 };
@@ -29,12 +29,12 @@ describe("planOccurrences (PRD 16.4)", () => {
     expect(dates).toEqual(["2026-02-07", "2026-02-10", "2026-02-24", "2026-02-28"]);
   });
 
-  it("prices each lesson by its date (example: 60,000 from 1 March)", () => {
-    const changed: Plan = { ...plan, prices: [...plan.prices, { price: 60_000, effectiveFrom: "2026-03-01" }] };
-    expect(priceOn(changed, "2026-02-28")).toBe(50_000);
-    expect(priceOn(changed, "2026-03-01")).toBe(60_000);
+  it("prices each lesson by its date (example: 600 from 1 March)", () => {
+    const changed: Plan = { ...plan, prices: [...plan.prices, { price: 600, effectiveFrom: "2026-03-01" }] };
+    expect(priceOn(changed, "2026-02-28")).toBe(500);
+    expect(priceOn(changed, "2026-03-01")).toBe(600);
     const prices = planOccurrences({ plan: changed, from: "2026-02-24", to: "2026-03-07" }).map((o) => o.price);
-    expect(prices).toEqual([50_000, 50_000, 60_000, 60_000]);
+    expect(prices).toEqual([500, 500, 600, 600]);
   });
 });
 
@@ -53,7 +53,7 @@ describe("splitConflicts", () => {
 });
 
 describe("generationWindow (stakeholder acceptance 1 and 4)", () => {
-  const offer: Plan = { ...plan, startsOn: "2026-12-12", prices: [{ price: 50_000, effectiveFrom: "2026-12-12" }] };
+  const offer: Plan = { ...plan, startsOn: "2026-12-12", prices: [{ price: 500, effectiveFrom: "2026-12-12" }] };
 
   it("creates exactly 8 lessons for Saturday + Tuesday from 12 Dec", () => {
     const dates = planOccurrences({ plan: offer, ...generationWindow(offer, "2026-12-06") }).map((o) => o.date);

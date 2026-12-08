@@ -17,7 +17,7 @@ function yaraTrial(): Lesson {
   const start = at("2026-12-03", 16);
   return {
     id: "l-trial-yara-samer", teacherId: "t-samer", studentId: "s-yara", offeringId: "o-samer-math",
-    mode: "student_home", start, end: start + 60 * MINUTE_MS, status: "done", price: 30_000, isTrial: true, fromPlan: false,
+    mode: "student_home", start, end: start + 60 * MINUTE_MS, status: "done", price: 300, isTrial: true, fromPlan: false,
   };
 }
 
