@@ -7,17 +7,19 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { NoteCard } from "../notes/NoteCard";
+import { PayLesson } from "./PayLesson";
 
 function useLessonDetail(lessonId: string) {
   return useQuery(`lesson:${lessonId}`, async (repos) => {
     const lesson = await repos.lessons.get(lessonId);
     if (!lesson) return undefined;
-    const [teacher, student, offerings, subjects, note, cancel] = await Promise.all([
+    const [teacher, student, offerings, subjects, note, cancel, ledger] = await Promise.all([
       repos.teachers.get(lesson.teacherId), repos.students.get(lesson.studentId), repos.teachers.offerings(lesson.teacherId),
       repos.catalog.subjects(), repos.notes.forLesson(lessonId), repos.lessons.previewCancel(lessonId),
+      repos.ledger.forPair({ teacherId: lesson.teacherId, studentId: lesson.studentId }),
     ]);
     const subject = nameOf(subjects, offerings.find((o) => o.id === lesson.offeringId)?.subjectId ?? "");
-    return { lesson, teacher, student, subject, note, cancel };
+    return { lesson, teacher, student, subject, note, cancel, entries: ledger.entries };
   });
 }
 
@@ -35,6 +37,7 @@ export function LessonDetailScreen({ lessonId }: { lessonId: string }) {
             <Text color={colors.muted}>{ar.day.status[d.lesson.status]}</Text>
           </Card>
           {d.cancel ? <CancelBox lessonId={lessonId} fee={d.cancel.fee} /> : null}
+          <PayLesson lesson={d.lesson} entries={d.entries} />
           <Text variant="label" color={colors.muted}>{ar.lesson.note}</Text>
           {d.note ? <NoteCard note={d.note} /> : <Text color={colors.muted}>{ar.lesson.noNote}</Text>}
         </Screen>

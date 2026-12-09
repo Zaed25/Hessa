@@ -11,6 +11,7 @@ import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { DayOffNotices } from "./DayOffNotices";
+import { UnpaidLessons } from "./UnpaidLessons";
 
 const DAYS_AHEAD = 7;
 
@@ -38,6 +39,7 @@ export function ScheduleScreen() {
     <Screen>
       <Text variant="title">{ar.schedule.title}</Text>
       <LinkGuardianBanner />
+      <UnpaidLessons userId={session.userId} />
       <QueryGate query={data}>
         {({ children, teachers, offerings, subjects, lessons, dayOff }) => {
           const notices = <DayOffNotices key="day-off" lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;

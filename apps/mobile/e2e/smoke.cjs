@@ -183,7 +183,7 @@ async function advance(p, label) {
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: /التفاصيل/ }).click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("سحبها ولي الأمر").count()) === 1, "withdrawn payment stays in the history");
+  ok((await p.getByText("انسحبت الدفعة").count()) === 1, "withdrawn payment stays in the history");
   await p.getByRole("button", { name: "دفعت" }).click();
   ok((await p.getByLabel("المبلغ").inputValue()) !== "", "the amount starts with what is left");
   await p.getByLabel("المبلغ").fill("400");

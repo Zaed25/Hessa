@@ -10,11 +10,13 @@ type Draft = Omit<LedgerEntry, "id">;
 export const WITHDRAWN_BY_FAMILY = "withdrawn_by_family";
 
 /** The person who received the money confirms it: a family-logged payment waits for the teacher. */
-export function logPayment(input: { amount: number; by: Party; method: PaymentMethod; now: Instant }): Result<Draft, LedgerError> {
+export function logPayment(input: { amount: number; by: Party; method: PaymentMethod; now: Instant; lessonId?: string }): Result<Draft, LedgerError> {
   if (!Number.isInteger(input.amount) || input.amount <= 0) return err("amount_invalid");
   return ok({
     kind: "payment", amount: -input.amount, method: input.method, at: input.now, createdBy: input.by,
     status: input.by === "teacher" ? "confirmed" : "pending",
+    // Paying after one lesson (PRD §20) names it, so that lesson is not suggested again.
+    ...(input.lessonId ? { lessonId: input.lessonId } : {}),
   });
 }
 

@@ -217,6 +217,8 @@ export const ar = {
     title: "جدول الأسبوع",
     empty: "ما في حصص بهالأسبوع",
     week: "الأسبوع الجاي",
+    toPay: "حصص لسا ما اندفعت",
+    toPayRow: "{date} · {teacher} · {amount}",
   },
   lesson: {
     title: "تفاصيل الحصة",
