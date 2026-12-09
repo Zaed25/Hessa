@@ -168,3 +168,13 @@ export interface ProgressNote {
   rating: NoteRating;
   at: Instant;
 }
+
+/** A rating (round 5c): stars and a comment only (PRD §21). `by` is the account that wrote it, never shown. */
+export interface Review {
+  id: string;
+  teacherId: string;
+  by: string;
+  stars: number;
+  comment: string;
+  at: Instant;
+}

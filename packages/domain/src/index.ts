@@ -37,3 +37,4 @@ export * from "./student/policy";
 export * from "./account/settings";
 export * from "./account/deletion";
 export * from "./notice/notice";
+export * from "./review/review";

@@ -9,6 +9,7 @@ import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { ratingLabel, verifiedLabel } from "../shared/teacherLabels";
+import { TeacherReviews } from "../reviews/TeacherReviews";
 import { OfferingCard } from "./OfferingCard";
 import { useTeacherProfile } from "./useTeacherProfile";
 
@@ -39,6 +40,7 @@ export function TeacherProfileScreen({ teacherId, childId }: { teacherId: string
               <Text>{ar.teacher.policy[teacher.policy]}</Text>
               <Text variant="caption" color={colors.muted}>{ar.teacher.policyEarly}</Text>
             </Card>
+            <TeacherReviews teacherId={teacherId} />
           </Screen>
         )
       }
