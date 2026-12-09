@@ -1,4 +1,4 @@
-import { DEFAULT_STUDENT_POLICY, type Instant, type StudentPolicy } from "@hessa/domain";
+import { DEFAULT_STUDENT_POLICY, type Instant, type NoticePrefs, type StudentPolicy } from "@hessa/domain";
 import type { Guardian, GuardianLink, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
 import { syncPlans } from "./plan-sync";
 import { seedLedger, seedNotes } from "./seed/money";
@@ -25,6 +25,10 @@ export interface State {
   ledger: LedgerRecord[];
   notes: ProgressNote[];
   guardianLinks: GuardianLink[];
+  /** Per account: which notices also reach the phone (round 5a). Missing means all on. */
+  noticePrefs: Record<string, NoticePrefs>;
+  /** Family and student accounts that were deleted: they can no longer sign in (PRD §16.11). */
+  deletedAccounts: string[];
   /** Platform settings the Hessa team sets from the control panel. */
   policy: StudentPolicy;
   nextId: number;
@@ -43,6 +47,8 @@ function initialState(): State {
     ledger: [],
     notes: [],
     guardianLinks: [],
+    noticePrefs: {},
+    deletedAccounts: [],
     policy: DEFAULT_STUDENT_POLICY,
     nextId: 1,
   };

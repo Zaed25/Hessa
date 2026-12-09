@@ -1,4 +1,4 @@
-import type { Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { DeletionImpact, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -232,6 +232,29 @@ export interface PlatformRepository {
   setPolicy(policy: StudentPolicy): Promise<StudentPolicy>;
 }
 
+/** A family or student account's own page, "حسابي" (round 5a). */
+export interface MyAccount {
+  role: "guardian" | "student";
+  id: string;
+  name: string;
+  phone: string;
+  prefs: NoticePrefs;
+}
+
+/**
+ * Acts as the signed-in family or student. TODO(backend): the server checks the session,
+ * and deleting also ends the session everywhere and keeps the ledger for the teacher.
+ */
+export interface AccountRepository {
+  me(): Promise<MyAccount | undefined>;
+  rename(name: string): Promise<Result<MyAccount, "name_required" | "not_found">>;
+  setPrefs(prefs: NoticePrefs): Promise<Result<MyAccount, "not_found">>;
+  /** What deleting would change, shown before the person confirms (PRD §16.11). */
+  deletionImpact(): Promise<DeletionImpact>;
+  /** Ends running plans, declines open offers, signs out. The ledger never changes. */
+  deleteAccount(): Promise<Result<DeletionImpact, "not_found">>;
+}
+
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
   /** Null until someone signs in. */
@@ -255,5 +278,6 @@ export interface Repositories {
   ledger: LedgerRepository;
   notes: NoteRepository;
   platform: PlatformRepository;
+  account: AccountRepository;
   demo: DemoRepository;
 }

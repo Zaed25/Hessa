@@ -34,3 +34,5 @@ export * from "./teacher/offerings";
 export * from "./availability/holiday";
 export * from "./family/child";
 export * from "./student/policy";
+export * from "./account/settings";
+export * from "./account/deletion";

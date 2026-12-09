@@ -10,6 +10,7 @@ import { teacherRepo } from "./teacher-repo";
 import { MemoryStore } from "./store";
 import { planRepo } from "./plan-repo";
 import { trialRepo } from "./trial-repo";
+import { accountRepo } from "./account-repo";
 
 export function createMemoryRepositories(): { repos: Repositories; store: MemoryStore } {
   const store = new MemoryStore();
@@ -30,6 +31,7 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
       ledger,
       notes: noteRepo(store),
       platform: platformRepo(store),
+      account: accountRepo(store, { plans, ledger }),
       demo: demoRepo(store),
     },
   };

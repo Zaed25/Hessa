@@ -1,8 +1,8 @@
 import { router, type Href } from "expo-router";
-import { Pressable, View } from "react-native";
-import { Card, colors, Row, space, TAP_MIN, Text } from "@hessa/ui";
+import { Card } from "@hessa/ui";
 import { useRepos } from "../../data/provider";
 import { ar } from "../../i18n/ar";
+import { ListRow, QuietLink } from "../shared/ListRow";
 import { Screen } from "../shared/Screen";
 
 const LINKS: { label: string; href: Href }[] = [
@@ -27,22 +27,7 @@ export function AccountScreen() {
       <Card style={{ paddingVertical: 0, gap: 0 }}>
         {LINKS.map((l, i) => <ListRow key={l.label} label={l.label} first={i === 0} onPress={() => router.push(l.href)} />)}
       </Card>
-      <Pressable accessibilityRole="button" onPress={signOut} style={{ minHeight: TAP_MIN, alignItems: "center", justifyContent: "center" }}>
-        <Text variant="label" color={colors.muted}>{ar.auth.signOut}</Text>
-      </Pressable>
+      <QuietLink label={ar.auth.signOut} onPress={signOut} />
     </Screen>
-  );
-}
-
-function ListRow({ label, first, onPress }: { label: string; first: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={{ minHeight: TAP_MIN + space.md, justifyContent: "center", borderTopWidth: first ? 0 : 1, borderColor: colors.line }}>
-      <Row style={{ justifyContent: "space-between" }}>
-        <Text variant="label">{label}</Text>
-        {/* In RTL "forward" points left; bidi mirroring turns this › into ‹ on screen. */}
-        <View accessibilityElementsHidden importantForAccessibility="no"><Text color={colors.muted}>›</Text></View>
-      </Row>
-    </Pressable>
   );
 }
