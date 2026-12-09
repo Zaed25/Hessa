@@ -16,6 +16,7 @@ export * from "./search/rank";
 export * from "./search/filters";
 export * from "./search/match";
 export * from "./plan/limits";
+export * from "./plan/tier";
 export * from "./lesson/recording";
 export * from "./search/booking";
 export * from "./plan/types";

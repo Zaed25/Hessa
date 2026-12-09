@@ -10,6 +10,8 @@ const LINKS: { label: string; href: Href }[] = [
   { label: ar.offerings.title, href: "/offerings" },
   { label: ar.hours.title, href: "/hours" },
   { label: ar.offerings.profile, href: "/setup" },
+  { label: ar.myProfile.previewLink, href: "/my-profile" },
+  { label: ar.myProfile.tierTitle, href: "/tier" },
 ];
 
 /**

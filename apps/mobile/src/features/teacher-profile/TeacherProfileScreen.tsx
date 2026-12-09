@@ -11,9 +11,11 @@ import { Section } from "../shared/Section";
 import { ratingLabel, verifiedLabel } from "../shared/teacherLabels";
 import { TeacherReviews } from "../reviews/TeacherReviews";
 import { OfferingCard } from "./OfferingCard";
+import { ShareProfile } from "./ShareProfile";
 import { useTeacherProfile } from "./useTeacherProfile";
 
-export function TeacherProfileScreen({ teacherId, childId }: { teacherId: string; childId?: string }) {
+/** With `preview`, the teacher sees their own profile as families do (T12): share instead of book. */
+export function TeacherProfileScreen({ teacherId, childId, preview = false }: { teacherId: string; childId?: string; preview?: boolean }) {
   const profile = useTeacherProfile(teacherId, childId);
   const { now } = useDemo();
   const book = () => router.push({ pathname: "/book/[teacherId]", params: { teacherId, childId: childId ?? "" } });
@@ -24,7 +26,8 @@ export function TeacherProfileScreen({ teacherId, childId }: { teacherId: string
         !teacher ? (
           <Banner tone="danger" text={ar.teacher.notFound} />
         ) : (
-          <Screen footer={<Button label={ar.teacher.book} onPress={book} />}>
+          <Screen footer={preview ? <ShareProfile teacherId={teacherId} /> : <Button label={ar.teacher.book} onPress={book} />}>
+            {preview ? <Banner tone="neutral" text={ar.myProfile.previewNote} /> : null}
             <Header teacher={teacher} />
             <Text>{teacher.bio}</Text>
             {firstFreeSlot ? (
@@ -40,7 +43,7 @@ export function TeacherProfileScreen({ teacherId, childId }: { teacherId: string
               <Text>{ar.teacher.policy[teacher.policy]}</Text>
               <Text variant="caption" color={colors.muted}>{ar.teacher.policyEarly}</Text>
             </Card>
-            <TeacherReviews teacherId={teacherId} />
+            <TeacherReviews teacherId={teacherId} readOnly={preview} />
           </Screen>
         )
       }
