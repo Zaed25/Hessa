@@ -1,4 +1,4 @@
-import type { DeletionImpact, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { DeletionImpact, Notice, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -255,6 +255,14 @@ export interface AccountRepository {
   deleteAccount(): Promise<Result<DeletionImpact, "not_found">>;
 }
 
+/** الأخبار (round 5b): only the signed-in account's own notices. */
+export interface NoticeRepository {
+  mine(): Promise<Notice[]>;
+  unread(): Promise<number>;
+  /** Opening the page marks everything up to now as seen. */
+  markSeen(): Promise<void>;
+}
+
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
   /** Null until someone signs in. */
@@ -279,5 +287,6 @@ export interface Repositories {
   notes: NoteRepository;
   platform: PlatformRepository;
   account: AccountRepository;
+  notices: NoticeRepository;
   demo: DemoRepository;
 }

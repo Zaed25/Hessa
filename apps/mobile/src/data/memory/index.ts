@@ -11,28 +11,31 @@ import { MemoryStore } from "./store";
 import { planRepo } from "./plan-repo";
 import { trialRepo } from "./trial-repo";
 import { accountRepo } from "./account-repo";
+import { noticeRepo } from "./notice-repo";
+import { withNotices } from "./notice-hooks";
+import { noticeRules } from "./notice-rules-lessons";
 
 export function createMemoryRepositories(): { repos: Repositories; store: MemoryStore } {
   const store = new MemoryStore();
   const plans = planRepo(store);
   const ledger = ledgerRepo(store);
-  return {
-    store,
-    repos: {
-      auth: authRepo(store),
-      catalog: catalogRepo(store),
-      teachers: teacherRepo(store, plans),
-      availability: availabilityRepo(store),
-      students: studentRepo(store, ledger),
-      invites: inviteRepo(store),
-      lessons: lessonRepo(store),
-      trials: trialRepo(store),
-      plans,
-      ledger,
-      notes: noteRepo(store),
-      platform: platformRepo(store),
-      account: accountRepo(store, { plans, ledger }),
-      demo: demoRepo(store),
-    },
+  const plain: Repositories = {
+    auth: authRepo(store),
+    catalog: catalogRepo(store),
+    teachers: teacherRepo(store, plans),
+    availability: availabilityRepo(store),
+    students: studentRepo(store, ledger),
+    invites: inviteRepo(store),
+    lessons: lessonRepo(store),
+    trials: trialRepo(store),
+    plans,
+    ledger,
+    notes: noteRepo(store),
+    platform: platformRepo(store),
+    account: accountRepo(store, { plans, ledger }),
+    notices: noticeRepo(store),
+    demo: demoRepo(store),
   };
+  // Notices are written by one layer over the repositories (round 5b), not inside each one.
+  return { store, repos: withNotices(plain, store, noticeRules) };
 }
