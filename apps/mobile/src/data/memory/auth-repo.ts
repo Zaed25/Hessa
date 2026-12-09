@@ -12,7 +12,7 @@ const accountsOf = (state: State): Account[] => [
   ...state.guardians.map((g) => ({ role: "guardian" as const, id: g.id, name: g.name, phone: g.phone })),
   ...state.teachers.map((t) => ({ role: "teacher" as const, id: t.id, name: t.name, phone: t.phone })),
   ...state.students.flatMap((s) => (s.phone ? [{ role: "student" as const, id: s.id, name: s.name, phone: s.phone }] : [])),
-];
+].filter((a) => !state.deletedAccounts.includes(a.id));
 
 const sessionOf = (a: Account): Session => ({ role: a.role, userId: a.id });
 

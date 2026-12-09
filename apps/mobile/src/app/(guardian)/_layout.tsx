@@ -16,6 +16,7 @@ export default function GuardianTabs() {
       <Tabs.Screen name="requests" options={{ title: ar.tabs.requests }} />
       <Tabs.Screen name="plans" options={{ title: ar.tabs.plans }} />
       <Tabs.Screen name="search" options={{ title: ar.tabs.search, tabBarLabel: ar.tabs.searchShort }} />
+      <Tabs.Screen name="my-account" options={{ title: ar.offerings.accountTab }} />
     </Tabs>
   );
 }

@@ -7,6 +7,7 @@ import { child } from "./child";
 import { student } from "./student";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
+import { account } from "./account";
 
 export const ar = {
   format: {
@@ -242,6 +243,7 @@ export const ar = {
     homeworkLine: "الوظيفة: {text}",
   },
   ledger,
+  account,
   invite,
   auth,
   setup,
