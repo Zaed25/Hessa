@@ -6,6 +6,7 @@ import { ListRow, QuietLink } from "../shared/ListRow";
 import { Screen } from "../shared/Screen";
 
 const LINKS: { label: string; href: Href }[] = [
+  { label: ar.income.title, href: "/income" },
   { label: ar.offerings.title, href: "/offerings" },
   { label: ar.hours.title, href: "/hours" },
   { label: ar.offerings.profile, href: "/setup" },

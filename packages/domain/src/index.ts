@@ -24,6 +24,7 @@ export * from "./plan/changes";
 export * from "./ledger/types";
 export * from "./ledger/balance";
 export * from "./ledger/entries";
+export * from "./ledger/income";
 export * from "./lesson/notes";
 export * from "./shared/amount";
 export * from "./contact/phone";

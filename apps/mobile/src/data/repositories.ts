@@ -1,4 +1,4 @@
-import type { DeletionImpact, Notice, ReviewError, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { MonthIncome, MonthKey, DeletionImpact, Notice, ReviewError, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Review, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -179,6 +179,8 @@ export interface LedgerRepository {
   dispute(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   uphold(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   reverse(input: { id: string; reason: string }): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
+  /** T10 (round 5d): the signed-in teacher's month, worked out from lessons and the ledger. */
+  income(month: MonthKey): Promise<MonthIncome & { names: Record<string, string> }>;
 }
 
 export interface NoteRepository {
