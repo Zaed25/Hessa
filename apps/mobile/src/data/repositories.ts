@@ -1,4 +1,4 @@
-import type { Account, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { Account, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
 import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -201,6 +201,15 @@ export interface PlanRepository {
   end(id: string): Promise<Result<PlanRecord, PlanActionError>>;
 }
 
+/**
+ * Platform settings (round 4). TODO(backend): only the Hessa team's admin role can change
+ * them, from the control panel; the mockup shows them on the demo panel.
+ */
+export interface PlatformRepository {
+  policy(): Promise<StudentPolicy>;
+  setPolicy(policy: StudentPolicy): Promise<StudentPolicy>;
+}
+
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
   /** Null until someone signs in. */
@@ -223,5 +232,6 @@ export interface Repositories {
   plans: PlanRepository;
   ledger: LedgerRepository;
   notes: NoteRepository;
+  platform: PlatformRepository;
   demo: DemoRepository;
 }

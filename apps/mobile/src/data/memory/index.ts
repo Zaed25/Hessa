@@ -4,7 +4,7 @@ import { inviteRepo } from "./invite-repo";
 import { ledgerRepo } from "./ledger-repo";
 import { lessonRepo } from "./lesson-repo";
 import { noteRepo } from "./note-repo";
-import { availabilityRepo, catalogRepo, demoRepo } from "./simple-repos";
+import { availabilityRepo, catalogRepo, demoRepo, platformRepo } from "./simple-repos";
 import { studentRepo } from "./student-repo";
 import { teacherRepo } from "./teacher-repo";
 import { MemoryStore } from "./store";
@@ -29,6 +29,7 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
       plans,
       ledger,
       notes: noteRepo(store),
+      platform: platformRepo(store),
       demo: demoRepo(store),
     },
   };
