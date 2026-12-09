@@ -15,7 +15,6 @@ export function MyGuardianScreen() {
   const me = useStudentAccount();
   return (
     <Screen>
-      <Text variant="title">{ar.student.myGuardian}</Text>
       <QueryGate query={me}>{(account) => (account ? <GuardianLink account={account} /> : <EmptyState title={ar.common.loadError} />)}</QueryGate>
     </Screen>
   );

@@ -1,5 +1,5 @@
 import { addDays, toLocal } from "@hessa/domain";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Card, Chip, Row, Text } from "@hessa/ui";
 import type { PlanRecord } from "../../data/types";
 import { ar } from "../../i18n/ar";
@@ -8,8 +8,11 @@ import type { PlanAction } from "./usePlans";
 
 const PAUSE_DAYS = [7, 14, 30] as const;
 
-/** Either side can pause or end a running plan (PRD 16.4, 17.3), behind "⋯" (§19.7); ending asks once more. */
-export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number; action: PlanAction }) {
+/**
+ * Either side can pause or end a running plan (PRD 16.4, 17.3), behind "⋯" (§19.7); ending asks once more.
+ * `extra` puts a side's own less-used action (the teacher's "غيّر السعر") in the same menu, so the card keeps one main button.
+ */
+export function PauseEnd({ plan, now, action, extra }: { plan: PlanRecord; now: number; action: PlanAction; extra?: ReactNode }) {
   const [panel, setPanel] = useState<"pause" | "end">();
   const tomorrow = addDays(toLocal(now).date, 1);
   const busy = action.busyId === plan.id;
@@ -43,6 +46,7 @@ export function PauseEnd({ plan, now, action }: { plan: PlanRecord; now: number;
   return (
     <MoreToggle label={ar.plans.more}>
       <Row wrap>
+        {extra}
         {plan.status === "active" ? <Button kind="secondary" label={ar.plans.pause} onPress={() => setPanel("pause")} /> : null}
         <Button kind="danger" label={ar.plans.end} onPress={() => setPanel("end")} />
       </Row>

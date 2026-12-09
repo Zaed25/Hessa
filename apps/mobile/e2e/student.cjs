@@ -64,7 +64,7 @@ const field = (p, label) => p.getByLabel(label, { exact: true }).locator("visibl
   ok((await shown(p, "قبل أول حجز لازم تربط أهلك.")) === 0, "once linked, the student is no longer told to link");
   // A student opening a parent's page is covered by paths.test.ts (a reload resets the mockup).
 
-  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.getByRole("tab", { name: /البحث/ }).click();
   await p.waitForTimeout(500);
   await visible(p, "لمى الصباغ").click();
   await p.getByRole("button", { name: "احجز حصة تجريبية" }).locator("visible=true").last().click();

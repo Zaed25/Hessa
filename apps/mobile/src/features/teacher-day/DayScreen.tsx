@@ -26,7 +26,7 @@ export function DayScreen() {
   return (
     <Screen>
       <SetupBanner teacherId={session.userId} />
-      <Text variant="title">{`${ar.day.title} · ${formatDate(date)}`}</Text>
+      <Text variant="heading">{formatDate(date)}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {Array.from({ length: DAYS_SHOWN }, (_, i) => addDays(today, i)).map((d) => (
           <Chip key={d} label={formatDayLabel(Date.parse(`${d}T12:00:00Z`), now)} selected={d === date} onPress={() => setDate(d)} />

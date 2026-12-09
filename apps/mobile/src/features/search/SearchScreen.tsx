@@ -30,10 +30,9 @@ export function SearchScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{ar.search.title}</Text>
       <LinkGuardianBanner />
-{session.role === "student" ? null : (
-            <Section title={ar.search.child}>
+      {session.role === "student" ? null : (
+      <Section title={ar.search.child}>
         <Row wrap>
           {children.data?.map((c) => (
             <Chip key={c.id} label={`${c.name} · ${nameOf(catalog.data?.grades, c.gradeId)}`} selected={c.id === child?.id} onPress={() => setChildId(c.id)} />

@@ -45,7 +45,7 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
   await visible(p, "رنا (ولي أمر كريم وسلمى)").click();
   await p.waitForTimeout(500);
-  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.getByRole("tab", { name: /البحث/ }).click();
   await visible(p, "سلمى · بكالوريا علمي").click();
   await p.waitForTimeout(600);
   ok((await p.getByRole("button", { name: "سامر الحلبي" }).count()) === 0, "a paused subject is out of search");

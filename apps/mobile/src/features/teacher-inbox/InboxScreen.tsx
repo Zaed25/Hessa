@@ -16,7 +16,6 @@ export function InboxScreen() {
 
   return (
     <Screen>
-      <Text variant="title">{ar.inbox.title}</Text>
       <QueryGate query={data}>
         {({ open, closed, children, subjects, grades, areas }) => (
           <>

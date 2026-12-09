@@ -22,7 +22,7 @@ export function Holidays({ data }: { data: HoursData & { schedule: TeacherSchedu
   const [adding, setAdding] = useState(false);
   return (
     <Card>
-      <Text variant="title">{ar.hours.holidaysTitle}</Text>
+      <Text variant="heading">{ar.hours.holidaysTitle}</Text>
       {upcoming.length === 0 ? <Text color={colors.muted}>{ar.hours.noHolidays}</Text> : upcoming.map((e) => <HolidayRow key={`${e.date}-${e.startMin ?? 0}`} exception={e} teacherId={data.teacherId} />)}
       {adding ? <AddHoliday teacherId={data.teacherId} today={today} onDone={() => setAdding(false)} /> : <Button kind="secondary" label={ar.hours.addHoliday} onPress={() => setAdding(true)} />}
     </Card>

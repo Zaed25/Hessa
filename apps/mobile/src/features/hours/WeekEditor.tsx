@@ -30,7 +30,7 @@ export function WeekEditor({ data }: { data: HoursData & { schedule: TeacherSche
   });
   return (
     <Card>
-      <Text variant="title">{ar.hours.weekTitle}</Text>
+      <Text variant="heading">{ar.hours.weekTitle}</Text>
       {WEEK.map((d) => <DayRow key={d} day={d} window={dayOf(d)} onChange={(w) => setDay(d, w)} />)}
       <Section title={ar.hours.gap}>
         <Row wrap>{GAPS.map((g) => <Chip key={g} label={g === 0 ? ar.hours.gapNone : formatNumber(g)} selected={g === gapMin} onPress={() => setGap(g)} />)}</Row>

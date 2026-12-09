@@ -42,7 +42,6 @@ function Editor({ data, offering }: { data: OfferingsData; offering?: Offering }
   if (offering && ask) return <Reprice offering={offering} teacherId={data.teacherId} ask={ask} />;
   return (
     <>
-      <Text variant="title">{offering ? ar.offerings.edit : ar.offerings.add}</Text>
       <OfferingForm catalog={data} initial={offering} submitLabel={ar.offerings.save} status={{ busy, error }} onSubmit={submit} />
     </>
   );

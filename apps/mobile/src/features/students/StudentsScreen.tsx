@@ -20,7 +20,6 @@ export function StudentsScreen() {
   });
   return (
     <Screen>
-      <Text variant="title">{ar.students.title}</Text>
       <Button label={ar.invite.add} onPress={() => router.push("/student/new")} />
       <QueryGate query={data}>
         {({ students, pairs, waiting }) => students.length === 0 ? <EmptyState title={ar.students.empty} /> : students.map((s) => {

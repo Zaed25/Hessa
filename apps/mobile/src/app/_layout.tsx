@@ -39,7 +39,7 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(guardian)" options={{ headerShown: false }} />
             <Stack.Screen name="(teacher)" options={{ headerShown: false }} />
-            <Stack.Screen name="teacher/[id]" options={{ title: "" }} />
+            <Stack.Screen name="teacher/[id]" options={{ title: ar.teacher.profileTitle }} />
             <Stack.Screen name="book/[teacherId]" options={{ title: ar.teacher.book }} />
             <Stack.Screen name="plan/new" options={{ title: ar.plans.newOffer }} />
             <Stack.Screen name="ledger/[teacherId]/[studentId]" options={{ title: ar.ledger.title }} />

@@ -37,7 +37,6 @@ export function ScheduleScreen() {
   const lastDay = addDays(today, DAYS_AHEAD - 1);
   return (
     <Screen>
-      <Text variant="title">{ar.schedule.title}</Text>
       <LinkGuardianBanner />
       <UnpaidLessons userId={session.userId} />
       <QueryGate query={data}>

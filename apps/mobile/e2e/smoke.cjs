@@ -44,7 +44,7 @@ async function advance(p, label) {
   ok((await p.getByText("أهلا بحصّة").count()) === 1, "the app opens on the welcome screen (G1)");
   await signIn(p, "0933 222 001");
   ok((await p.getByText("كريم").count()) >= 1, "Rana's number signs her in to ولادي");
-  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.getByRole("tab", { name: /البحث/ }).click();
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
   await p.waitForTimeout(500);
@@ -65,7 +65,7 @@ async function advance(p, label) {
   const bookingSeconds = (Date.now() - started) / 1000;
 
   // Same child, same teacher and subject: allowed again (PRD §19.3).
-  await p.getByRole("tab", { name: /دوّر على أستاذ/ }).click();
+  await p.getByRole("tab", { name: /البحث/ }).click();
   await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
   await p.getByRole("button", { name: "سامر الحلبي" }).click();
   await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
@@ -136,6 +136,7 @@ async function advance(p, label) {
   ok((await p.getByText("عرض جديد").count()) === 1, "offer sent and listed");
 
   // Price change and pause on running plans.
+  await p.getByRole("button", { name: "تعديل الخطة" }).first().click();
   await p.getByRole("button", { name: "غيّر السعر" }).first().click();
   await p.getByLabel("السعر الجديد").fill("700");
   await p.waitForTimeout(500);
