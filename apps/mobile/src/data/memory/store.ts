@@ -1,5 +1,5 @@
-import type { Instant } from "@hessa/domain";
-import type { Guardian, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import { DEFAULT_STUDENT_POLICY, type Instant, type StudentPolicy } from "@hessa/domain";
+import type { Guardian, GuardianLink, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
 import { syncPlans } from "./plan-sync";
 import { seedLedger, seedNotes } from "./seed/money";
 import { seedPlans } from "./seed/plans";
@@ -24,6 +24,9 @@ export interface State {
   plans: PlanRecord[];
   ledger: LedgerRecord[];
   notes: ProgressNote[];
+  guardianLinks: GuardianLink[];
+  /** Platform settings the Hessa team sets from the control panel. */
+  policy: StudentPolicy;
   nextId: number;
 }
 
@@ -39,6 +42,8 @@ function initialState(): State {
     plans: seedPlans(),
     ledger: [],
     notes: [],
+    guardianLinks: [],
+    policy: DEFAULT_STUDENT_POLICY,
     nextId: 1,
   };
   const synced = syncPlans(seeded, true);

@@ -6,7 +6,7 @@ import type { PlanActionError, Repositories } from "../../data/repositories";
 export function useFamilyPlans(guardianId: string) {
   return useQuery(`family-plans:${guardianId}`, async (repos) => {
     const [children, teachers, offerings, subjects] = await Promise.all([
-      repos.students.byGuardian(guardianId),
+      repos.students.mine(),
       repos.teachers.list(),
       repos.teachers.offerings(),
       repos.catalog.subjects(),

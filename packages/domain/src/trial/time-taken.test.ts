@@ -21,6 +21,16 @@ describe("time taken after acceptance (acceptance 4)", () => {
     expect([clash!.status, inGap!.status, clear!.status]).toEqual(["time_taken", "time_taken", "pending"]);
   });
 
+  it("closes a request still waiting for the guardian, which stays hidden from the teacher (PRD §20)", () => {
+    const [result] = applyTimeTaken({
+      requests: [trial({ status: "awaiting_guardian", heldForGuardian: true, proposedStart: at("2026-12-12", "16:30") })],
+      taken,
+      gapMin: 15,
+      teacherId: "t1",
+    });
+    expect(result).toMatchObject({ status: "time_taken", heldForGuardian: true });
+  });
+
   it("removes only clashing options from a countered request", () => {
     const free = at("2026-12-13", "16:00");
     const [result] = applyTimeTaken({

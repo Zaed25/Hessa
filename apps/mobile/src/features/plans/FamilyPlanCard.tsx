@@ -1,4 +1,6 @@
 import { Banner, Button, Card, Row } from "@hessa/ui";
+import { actorOf } from "../../data/actor";
+import { useDemo } from "../../data/provider";
 import type { PlanRecord } from "../../data/types";
 import { ar, errorText } from "../../i18n/ar";
 import { fill, formatDate, formatMoney, formatNumber } from "../../lib/format";
@@ -34,10 +36,11 @@ export function FamilyPlanCard({ plan, title, now, action, teacherPhone, teacher
 
 /** No clock on the offer: the family answers when ready (PRD §19.3). */
 function OfferAnswer({ plan, action }: { plan: PlanRecord; action: PlanAction }) {
+  const answer = { id: plan.id, actor: actorOf(useDemo().session) };
   return (
     <Row>
-      <Button label={ar.plans.accept} loading={action.busyId === plan.id} onPress={() => action.run(plan.id, (p) => p.accept(plan.id))} style={{ flexGrow: 1 }} />
-      <Button kind="ghost" label={ar.plans.decline} onPress={() => action.run(plan.id, (p) => p.decline(plan.id))} />
+      <Button label={ar.plans.accept} loading={action.busyId === plan.id} onPress={() => action.run(plan.id, (p) => p.accept(answer))} style={{ flexGrow: 1 }} />
+      <Button kind="ghost" label={ar.plans.decline} onPress={() => action.run(plan.id, (p) => p.decline(answer))} />
     </Row>
   );
 }

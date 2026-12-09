@@ -4,6 +4,7 @@ import { setup } from "./setup";
 import { offerings } from "./offerings";
 import { hours } from "./hours";
 import { child } from "./child";
+import { student } from "./student";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -118,6 +119,8 @@ export const ar = {
       counter_expired: "فات الوقت اللي اقترحو الأستاذ",
       time_taken: "الوقت انحجز",
       withdrawn: "سحبت الطلب",
+      awaiting_guardian: "بيستنى موافقة الأهل",
+      guardian_declined: "الأهل ما وافقوا",
     },
     noReply: "صرلو يوم وما رد. فيك تستنّى، أو تسحب الطلب وتشوف غيرو.",
     pickOne: "الوقت اللي اقترحو:",
@@ -211,6 +214,8 @@ export const ar = {
   schedule: {
     empty: "ما في حصص بهالأسبوع",
     week: "الأسبوع الجاي",
+    toPay: "حصص لسا ما اندفعت",
+    toPayRow: "{date} · {teacher} · {amount}",
   },
   lesson: {
     title: "تفاصيل الحصة",
@@ -243,6 +248,7 @@ export const ar = {
   offerings,
   hours,
   child,
+  student,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -292,6 +298,11 @@ export const ar = {
     phone_invalid: "اكتب رقم موبايل سوري صحيح، متل \u20660933 123 456\u2069.",
     phone_mismatch: "هالرابط لرقم موبايل تاني. تأكد مع الأستاذ من الرقم.",
     already_joined: "هالرابط انفتح قبل.",
+    too_young: "التطبيق للطلاب من ١٣ سنة وفوق. خلّي أهلك يعملوا حساب ويضيفوك.",
+    age_required: "اكتب تاريخ ميلاد صحيح.",
+    own_number: "هاد رقمك انت. اكتب رقم أمك أو أبوك.",
+    own_account: "هاد حساب الطالب نفسو، فما فيك تأرشفو.",
+    guardian_required: "اربط أهلك أول، وبعدها فيك تحجز.",
     no_options: "اختار وقت واحد عالأقل.",
     too_many_options: "بتقدر تقترح وقت واحد بس.",
     duplicate_options: "في وقت مكرر.",
@@ -302,6 +313,7 @@ export const ar = {
     not_started: "الحصة لسا ما بلّشت.",
     already_recorded: "هالحصة انسجلت قبل.",
     not_your_child: "هالولد مش مسجّل بحسابك.",
+    guardian_must_accept: "الأستاذ رح يجي عالبيت، فأهلك هنن اللي بيقبلوا العرض.",
     offering_mismatch: "هالأستاذ ما بيدرّس هالصف.",
     mode_not_allowed: "هالمكان مش متاح لهالولد مع هالأستاذ.",
     no_slots: "اختار يوم واحد عالأقل.",
@@ -334,6 +346,16 @@ export const ar = {
     plus1d: "+ يوم",
     reset: "رجّع البيانات من الأول",
     open: "تجريب",
+    platform: {
+      title: "إعدادات المنصة",
+      hint: "لفريق حصّة بس. بعدين بتنتقل للوحة التحكم.",
+      guardianLink: "الطالب القاصر وولي الأمر",
+      beforeBooking: "لازم يربط ولي أمر قبل أول حجز",
+      optional: "ربط ولي الأمر اختياري",
+      homeVisit: "حصة عند الطالب القاصر",
+      guardianApproves: "بدها موافقة الأهل",
+      guardianTold: "الأهل بيوصلهم خبر بس",
+    },
   },
 } as const;
 

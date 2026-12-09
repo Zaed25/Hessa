@@ -1,13 +1,15 @@
 import { parseAmount } from "../shared/amount";
 import { normalizeSyrianMobile } from "../invite/invite";
 import { err, ok, type Result } from "../shared/result";
+import { ageBandOf, type AgeBand, type StudentError } from "../student/policy";
+import type { LocalDate } from "../time/damascus";
 
 /*
  * Sign in with a mobile number and a one-time code (PRD H-F1, mockup G1). The server sends
  * the code by SMS and checks it; these rules only decide what the screens accept.
  */
 
-export type LoginError = "phone_invalid" | "code_invalid" | "name_required" | "area_required" | "gender_required" | "adult_required";
+export type LoginError = "phone_invalid" | "code_invalid" | "name_required" | "area_required" | "gender_required" | "adult_required" | "grade_required" | StudentError;
 
 export const LOGIN_RULES = { codeLength: 6 } as const;
 
@@ -22,7 +24,8 @@ export function normalizeLoginPhone(text: string): Result<string, LoginError> {
   return phone.ok ? phone : err("phone_invalid");
 }
 
-export type AccountRole = "guardian" | "teacher";
+/** A student of 13 or over has an account of their own (PRD §20). */
+export type AccountRole = "guardian" | "teacher" | "student";
 
 export interface Account {
   role: AccountRole;
@@ -46,20 +49,42 @@ export interface NewAccount {
   areaId?: string;
   /** Teachers only: shown as "أ." or "آنسة" and used by the search filter. */
   gender?: "male" | "female";
-  /**
-   * The person says they are 18 or older (PRD §19.5). Minors never get an account of their
-   * own: a parent signs up and adds them, so nothing reaches a child that the parent can't see.
-   */
+  /** Guardians and teachers say they are 18 or older. */
   adult?: boolean;
+  /** Students only: the age band comes from it, never typed as a number (PRD §17.3, §20). */
+  birthDate?: LocalDate;
+  /** Students only: what search matches on. */
+  gradeId?: string;
+}
+
+export type CheckedAccount = NewAccount & { ageBand?: AgeBand };
+
+/** A student: name, area, grade, and a date of birth that makes them 13 or over. */
+function validateStudent(input: NewAccount & { today: LocalDate }, name: string): Result<CheckedAccount, LoginError> {
+  if (!input.areaId) return err("area_required");
+  if (!input.gradeId) return err("grade_required");
+  const band = ageBandOf({ birthDate: input.birthDate, today: input.today });
+  if (!band.ok) return band;
+  return ok({ role: "student", name, areaId: input.areaId, gradeId: input.gradeId, birthDate: input.birthDate, ageBand: band.value });
 }
 
 /** Checked when a new person finishes signing up. A role can't be added twice on one number. */
-export function validateNewAccount(input: NewAccount & { existing: Account[] }): Result<NewAccount, LoginError | "already_registered"> {
+export function validateNewAccount(input: NewAccount & { existing: Account[]; today: LocalDate }): Result<CheckedAccount, LoginError | "already_registered"> {
   const name = input.name.trim();
   if (!name) return err("name_required");
+  const taken = input.existing.some((a) => a.role === input.role);
+  if (input.role === "student") {
+    const student = validateStudent(input, name);
+    return student.ok && taken ? err("already_registered") : student;
+  }
+  const adult = validateAdult(input, name);
+  return adult.ok && taken ? err("already_registered") : adult;
+}
+
+/** A guardian (area) or a teacher (أستاذ/آنسة), who says they are 18 or older. */
+function validateAdult(input: NewAccount, name: string): Result<CheckedAccount, LoginError> {
   if (input.role === "guardian" && !input.areaId) return err("area_required");
   if (input.role === "teacher" && !input.gender) return err("gender_required");
   if (input.adult !== true) return err("adult_required");
-  if (input.existing.some((a) => a.role === input.role)) return err("already_registered");
   return ok(input.role === "teacher" ? { role: "teacher", name, gender: input.gender, adult: true } : { role: "guardian", name, areaId: input.areaId, adult: true });
 }

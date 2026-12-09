@@ -24,7 +24,7 @@ export const ledger = {
   more: "خيارات أكتر",
   kinds: { charge: "حصة", payment: "دفعة", adjustment: "تسوية", reversal: "تصحيح" },
   statuses: { pending: "بانتظار التأكيد", confirmed: "", rejected: "مرفوضة", disputed: "عليها سؤال" },
-  withdrawnByFamily: "سحبها ولي الأمر",
+  withdrawnByFamily: "انسحبت الدفعة",
   confirm: "وصلتني",
   reject: "ما وصلتني",
   withdraw: "اسحب الدفعة",
@@ -34,4 +34,9 @@ export const ledger = {
   send: "تمام",
   empty: "ما في شي مسجّل لسا",
   notes: "الملاحظات",
+  // Paying after each lesson (PRD §20), by the student or the parent.
+  lessonDue: "الحصة صارت. حقها {amount}.",
+  paidLesson: "دفعت {amount}",
+  lessonWaiting: "سجّلنا إنك دفعت {amount}. بتستنى تأكيد الأستاذ.",
+  lessonPaid: "الأستاذ أكّد إنو وصلتو {amount}.",
 } as const;

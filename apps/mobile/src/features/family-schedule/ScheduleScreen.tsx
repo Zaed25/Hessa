@@ -9,14 +9,16 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { DayOffNotices } from "./DayOffNotices";
+import { UnpaidLessons } from "./UnpaidLessons";
 
 const DAYS_AHEAD = 7;
 
 function useFamilyWeek(guardianId: string) {
   return useQuery(`family-week:${guardianId}`, async (repos) => {
     const [children, teachers, offerings, subjects] = await Promise.all([
-      repos.students.byGuardian(guardianId),
+      repos.students.mine(),
       repos.teachers.list(),
       repos.teachers.offerings(),
       repos.catalog.subjects(),
@@ -35,6 +37,8 @@ export function ScheduleScreen() {
   const lastDay = addDays(today, DAYS_AHEAD - 1);
   return (
     <Screen>
+      <LinkGuardianBanner />
+      <UnpaidLessons userId={session.userId} />
       <QueryGate query={data}>
         {({ children, teachers, offerings, subjects, lessons, dayOff }) => {
           const notices = <DayOffNotices key="day-off" lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;

@@ -10,6 +10,7 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
+import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { FilterPanel } from "./FilterPanel";
 import { TeacherCard } from "./TeacherCard";
 import { useCatalog, useGuardianChildren, useTeacherSearch } from "./useTeacherSearch";
@@ -29,6 +30,8 @@ export function SearchScreen() {
 
   return (
     <Screen>
+      <LinkGuardianBanner />
+      {session.role === "student" ? null : (
       <Section title={ar.search.child}>
         <Row wrap>
           {children.data?.map((c) => (
@@ -37,6 +40,7 @@ export function SearchScreen() {
         </Row>
         {children.data?.length === 0 ? <NoChild /> : null}
       </Section>
+      )}
       <Section title={ar.search.subject}>
         <Row wrap>
           {catalog.data?.subjects.map((s) => (

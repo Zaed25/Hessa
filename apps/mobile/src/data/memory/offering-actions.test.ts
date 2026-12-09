@@ -34,7 +34,7 @@ describe("my subjects and prices (T9)", () => {
     expect((await repos.teachers.setOfferingPaused({ teacherId: "t-samer", id: "o-samer-math", paused: true })).ok).toBe(true);
     repos.demo.setSession({ role: "guardian", userId: "g-rana" });
     const [start] = await repos.availability.freeSlots({ teacherId: "t-samer", durationMin: 60, studentId: "s-salma" });
-    const sent = await repos.trials.send({ guardianId: "g-rana", studentId: "s-salma", offeringId: "o-samer-math", mode: "online", start: start! });
+    const sent = await repos.trials.send({ actor: { role: "guardian", id: "g-rana" }, studentId: "s-salma", offeringId: "o-samer-math", mode: "online", start: start! });
     expect(sent).toEqual({ ok: false, error: "offering_paused" });
     expect((await repos.plans.forTeacher("t-samer")).some((p) => p.status === "active")).toBe(true);
   });
@@ -64,7 +64,7 @@ describe("my subjects and prices (T9)", () => {
     const repos = asSamer();
     repos.demo.setSession({ role: "guardian", userId: "g-rana" });
     const [start] = await repos.availability.freeSlots({ teacherId: "t-samer", durationMin: 60, studentId: "s-salma" });
-    const sent = await repos.trials.send({ guardianId: "g-rana", studentId: "s-salma", offeringId: "o-samer-math", mode: "online", start: start! });
+    const sent = await repos.trials.send({ actor: { role: "guardian", id: "g-rana" }, studentId: "s-salma", offeringId: "o-samer-math", mode: "online", start: start! });
     if (!sent.ok) throw new Error(sent.error);
     repos.demo.setSession({ role: "teacher", userId: "t-samer" });
     await repos.teachers.updateOffering({ ...samerMaths, trialPrice: 500 });

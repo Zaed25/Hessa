@@ -6,7 +6,7 @@ import type { Result } from "@hessa/domain";
 export function useMyRequests(guardianId: string) {
   return useQuery(`my-requests:${guardianId}`, async (repos) => {
     const [children, teachers, subjects] = await Promise.all([
-      repos.students.byGuardian(guardianId),
+      repos.students.mine(),
       repos.teachers.list(),
       repos.catalog.subjects(),
     ]);

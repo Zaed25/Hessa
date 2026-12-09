@@ -1,5 +1,5 @@
-import type { Account, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
-import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -74,8 +74,25 @@ export interface StudentRepository {
   /** Whether "أرشف" is open, shown before the family taps it. */
   archiveCheck(input: { id: string; guardianId: string }): Promise<Result<true, ChildError | "not_found">>;
   /** Hidden from ولادي, search and booking; notes and the ledger stay. Refused while a plan runs. */
-  archive(input: { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found">>;
+  archive(input: { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found" | "own_account">>;
   restore(input: { id: string; guardianId: string }): Promise<Result<Student, "not_found">>;
+  /** The children the signed-in person acts for: a guardian's children, or a student themself. */
+  mine(): Promise<Student[]>;
+  /** The signed-in student's own account (PRD §20); undefined for anyone else. */
+  me(): Promise<StudentAccount | undefined>;
+  /** The student asks a guardian to link, by number; a new number replaces one not confirmed. */
+  requestGuardian(input: { guardianPhone: string }): Promise<Result<GuardianLink, InviteError | "not_found" | "own_number">>;
+  /** Students asking the signed-in guardian to link: shown on ولادي. */
+  linksWaiting(guardianId: string): Promise<{ link: GuardianLink; studentName: string }[]>;
+  acceptLink(input: { code: string; guardianId: string }): Promise<Result<Student, InviteError | "not_found">>;
+}
+
+export interface StudentAccount {
+  student: Student;
+  ageBand: AgeBand;
+  guardian?: { name: string };
+  waiting?: GuardianLink;
+  policy: StudentPolicy;
 }
 
 export interface NewStudentInput {
@@ -117,8 +134,8 @@ export interface LessonRepository {
 }
 
 export type SendTrialInput = {
-  /** The family sending it: the mockup's stand-in for the signed-in user on the server. */
-  guardianId: string;
+  /** Who sends it, a guardian or the student themself: the mockup's stand-in for the server session. */
+  actor: BookingActor;
   studentId: string;
   offeringId: string;
   mode: Mode;
@@ -126,7 +143,7 @@ export type SendTrialInput = {
   message?: string;
 };
 
-export type TrialActionError = TrialError | BookingError | "not_found" | "slot_unavailable";
+export type TrialActionError = TrialError | BookingError | StudentError | "not_found" | "slot_unavailable";
 
 export interface TrialRepository {
   forStudents(studentIds: string[]): Promise<TrialRequestRecord[]>;
@@ -138,6 +155,9 @@ export interface TrialRepository {
   choose(input: { id: string; option: Instant }): Promise<Result<TrialRequestRecord, TrialActionError>>;
   declineCounter(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
   withdraw(id: string): Promise<Result<TrialRequestRecord, TrialActionError>>;
+  /** The linked guardian says yes to a minor's home-visit request; it then goes to the teacher (PRD §20). */
+  guardianApprove(input: { id: string; guardianId: string }): Promise<Result<TrialRequestRecord, TrialActionError>>;
+  guardianDecline(input: { id: string; guardianId: string }): Promise<Result<TrialRequestRecord, TrialActionError>>;
 }
 
 export interface PairLedger {
@@ -151,7 +171,8 @@ export interface LedgerRepository {
   forPair(input: { teacherId: string; studentId: string }): Promise<{ entries: LedgerRecord[]; summary: LedgerSummary }>;
   pairsForStudents(studentIds: string[]): Promise<PairLedger[]>;
   pairsForTeacher(teacherId: string): Promise<PairLedger[]>;
-  logPayment(input: { teacherId: string; studentId: string; amount: number; method: PaymentMethod }): Promise<Result<LedgerRecord, LedgerError>>;
+  /** With `lessonId` when paying for one lesson right after it (PRD §20). */
+  logPayment(input: { teacherId: string; studentId: string; amount: number; method: PaymentMethod; lessonId?: string }): Promise<Result<LedgerRecord, LedgerError>>;
   confirm(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   reject(input: { id: string; reason: string }): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
   withdraw(id: string): Promise<Result<LedgerRecord, LedgerError | "not_found">>;
@@ -182,7 +203,7 @@ export interface PriceDraft {
   effectiveFrom: LocalDate;
 }
 
-export type PlanActionError = PlanError | "not_found" | "has_conflicts" | "offering_paused";
+export type PlanActionError = PlanError | StudentError | "not_found" | "has_conflicts" | "offering_paused" | "not_your_child" | "guardian_must_accept";
 
 export interface PlanRepository {
   forTeacher(teacherId: string): Promise<PlanRecord[]>;
@@ -191,14 +212,24 @@ export interface PlanRepository {
   /** First four weeks of a draft, split into lessons that fit and lessons that clash. */
   preview(draft: PlanDraft): Promise<{ ok: Occurrence[]; conflicts: Occurrence[] }>;
   offer(draft: PlanDraft): Promise<Result<PlanRecord, PlanActionError>>;
-  accept(id: string): Promise<Result<PlanRecord, PlanActionError>>;
-  decline(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+  /** The family answers an offer: a guardian for their child, or the student themself. */
+  accept(input: { id: string; actor: BookingActor }): Promise<Result<PlanRecord, PlanActionError>>;
+  decline(input: { id: string; actor: BookingActor }): Promise<Result<PlanRecord, PlanActionError>>;
   /** The teacher's new price applies at once from its date; the family sees a notice (PRD §19.3). */
   changePrice(input: PriceDraft): Promise<Result<PlanRecord, PlanActionError>>;
   /** How many booked lessons a price change would touch, shown before the teacher sends it. */
   previewPrice(input: PriceDraft): Promise<{ count: number; first?: Instant; oldPrice?: number }>;
   pause(input: { id: string; from: LocalDate; to: LocalDate }): Promise<Result<PlanRecord, PlanActionError>>;
   end(id: string): Promise<Result<PlanRecord, PlanActionError>>;
+}
+
+/**
+ * Platform settings (round 4). TODO(backend): only the Hessa team's admin role can change
+ * them, from the control panel; the mockup shows them on the demo panel.
+ */
+export interface PlatformRepository {
+  policy(): Promise<StudentPolicy>;
+  setPolicy(policy: StudentPolicy): Promise<StudentPolicy>;
 }
 
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
@@ -223,5 +254,6 @@ export interface Repositories {
   plans: PlanRepository;
   ledger: LedgerRepository;
   notes: NoteRepository;
+  platform: PlatformRepository;
   demo: DemoRepository;
 }

@@ -7,6 +7,7 @@ import { fill, formatDateTime } from "../../lib/format";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { PendingLinks } from "./PendingLinks";
+import { PlatformSettings } from "./PlatformSettings";
 
 const PEOPLE: { label: string; session: Session; home: "/children" | "/day" }[] = [
   { label: ar.demo.guardian, session: { role: "guardian", userId: "g-rana" }, home: "/children" },
@@ -59,6 +60,7 @@ export function DemoScreen() {
         ))}
       </Section>
       <PendingLinks />
+      <PlatformSettings />
       <Button kind="secondary" label={ar.auth.signOut} onPress={() => signOut(repos.auth.signOut)} />
       <Button kind="danger" label={ar.demo.reset} onPress={() => demo.reset()} />
     </Screen>

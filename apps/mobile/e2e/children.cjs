@@ -20,7 +20,7 @@ const shown = (p, text) => p.getByText(text).locator("visible=true").count();
   await p.getByText("أهلا بحصّة").waitFor();
   const started = Date.now();
   await signIn(p, "0955 123 456");
-  await visible(p, "أنا ولي أمر، أو طالب عمري ١٨ أو أكتر").click();
+  await visible(p, "أنا ولي أمر").click();
   await p.getByLabel("اسمك").fill("أبو نور");
   await visible(p, "المزة").click();
   await visible(p, "عمري ١٨ سنة أو أكتر").click();

@@ -1,4 +1,4 @@
-import { canRequestTrial, matchingModes, type Instant } from "@hessa/domain";
+import { canRequestTrial, matchingModes, type BookingActor, type Instant } from "@hessa/domain";
 import { useState } from "react";
 import { useQuery, useRepos } from "../../data/provider";
 import type { Repositories } from "../../data/repositories";
@@ -21,7 +21,7 @@ async function loadBooking(repos: Repositories, input: BookingInput) {
   const [teacher, offerings, children] = await Promise.all([
     repos.teachers.get(input.teacherId),
     repos.teachers.offerings(input.teacherId),
-    repos.students.byGuardian(input.guardianId),
+    repos.students.mine(),
   ]);
   if (!teacher) return undefined;
   const eligible = children.filter((c) => firstMatch(teacher, offerings, c));
@@ -46,11 +46,11 @@ export function useSendTrial() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string>();
 
-  async function send(input: { guardianId: string; studentId: string; offering: Offering; mode: Mode; start: Instant; message: string }) {
+  async function send(input: { actor: BookingActor; studentId: string; offering: Offering; mode: Mode; start: Instant; message: string }) {
     setSending(true);
     setError(undefined);
     const result = await repos.trials.send({
-      guardianId: input.guardianId,
+      actor: input.actor,
       studentId: input.studentId,
       offeringId: input.offering.id,
       mode: input.mode,
