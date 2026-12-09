@@ -12,6 +12,7 @@ import { Section } from "../shared/Section";
 import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { DayOffNotices } from "./DayOffNotices";
 import { UnpaidLessons } from "./UnpaidLessons";
+import { ReviewPrompts } from "../reviews/ReviewPrompts";
 
 const DAYS_AHEAD = 7;
 
@@ -39,6 +40,8 @@ export function ScheduleScreen() {
     <Screen>
       <LinkGuardianBanner />
       <UnpaidLessons userId={session.userId} />
+      {/* A student has no ولادي, so their rating prompt lives here. */}
+      {session.role === "student" ? <ReviewPrompts /> : null}
       <QueryGate query={data}>
         {({ children, teachers, offerings, subjects, lessons, dayOff }) => {
           const notices = <DayOffNotices key="day-off" lessons={dayOff.filter((l) => l.start > now)} names={{ children, teachers }} />;

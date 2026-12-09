@@ -49,6 +49,7 @@ export default function RootLayout() {
             <Stack.Screen name="student/[id]" options={{ title: ar.students.title }} />
             <Stack.Screen name="student/new" options={{ title: ar.invite.add }} />
             <Stack.Screen name="join/[code]" options={{ title: ar.tabs.children }} />
+            <Stack.Screen name="rate/[teacherId]" options={{ title: ar.reviews.title }} />
             <Stack.Screen name="notices" options={{ title: ar.notices.title }} />
             <Stack.Screen name="account/name" options={{ title: ar.account.name }} />
             <Stack.Screen name="account/notices" options={{ title: ar.account.notices }} />

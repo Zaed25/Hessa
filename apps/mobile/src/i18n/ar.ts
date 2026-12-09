@@ -9,6 +9,7 @@ import { invite } from "./invite";
 import { ledger } from "./ledger";
 import { account } from "./account";
 import { notices } from "./notices";
+import { reviews } from "./reviews";
 
 export const ar = {
   format: {
@@ -246,6 +247,7 @@ export const ar = {
   ledger,
   account,
   notices,
+  reviews,
   invite,
   auth,
   setup,
@@ -271,6 +273,10 @@ export const ar = {
     invalid_state: "هالطلب تغيّرت حالتو. حدّث الصفحة.",
     deadline_passed: "فات وقت هالحصة.",
     name_required: "اكتب الاسم.",
+    stars_invalid: "اختار من نجمة لخمس نجوم.",
+    comment_too_long: "التعليق طويل. خلّيه أقل من ٥٠٠ حرف.",
+    too_early: "التقييم بيصير بعد حصتين صاروا مع نفس الأستاذ.",
+    guardian_rates: "ولي أمرك هو اللي بيقيّم عنك.",
     grade_required: "اختار الصف.",
     code_invalid: "الرمز لازم يكون ٦ أرقام.",
     area_required: "اختار منطقتك.",

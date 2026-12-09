@@ -9,6 +9,7 @@ import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { ArchivedChildren } from "./ArchivedChildren";
+import { ReviewPrompts } from "../reviews/ReviewPrompts";
 import { WaitingLinks } from "./WaitingLinks";
 
 function useChildren(guardianId: string) {
@@ -33,6 +34,7 @@ export function ChildrenScreen() {
   return (
     <Screen>
       <WaitingLinks guardianId={session.userId} />
+      <ReviewPrompts />
       <QueryGate query={data}>
         {(hub) => hub.children.length === 0 ? <EmptyState title={ar.children.empty} body={ar.children.emptyBody} /> : hub.children.map((child, i) => (
           <ChildCard key={child.id} child={child} hub={hub} now={now} color={childColors[i % childColors.length]!} />

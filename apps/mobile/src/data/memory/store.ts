@@ -1,5 +1,5 @@
 import { DEFAULT_STUDENT_POLICY, type Instant, type Notice, type NoticePrefs, type StudentPolicy } from "@hessa/domain";
-import type { Guardian, GuardianLink, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
+import type { Guardian, GuardianLink, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Review, Session, Student, Teacher, TrialRequestRecord } from "../types";
 import { syncPlans } from "./plan-sync";
 import { seedLedger, seedNotes } from "./seed/money";
 import { seedPlans } from "./seed/plans";
@@ -27,6 +27,8 @@ export interface State {
   guardianLinks: GuardianLink[];
   /** Per account: which notices also reach the phone (round 5a). Missing means all on. */
   noticePrefs: Record<string, NoticePrefs>;
+  /** Ratings (round 5c), one per account per teacher. */
+  reviews: Review[];
   /** In-app notices (round 5b); each names the account it is for. */
   notices: Notice[];
   /** The last notice seq each account saw on الأخبار: later ones are unread. */
@@ -53,6 +55,7 @@ function initialState(): State {
     guardianLinks: [],
     noticePrefs: {},
     notices: [],
+    reviews: [],
     noticesSeen: {},
     deletedAccounts: [],
     policy: DEFAULT_STUDENT_POLICY,

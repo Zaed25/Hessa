@@ -1,5 +1,5 @@
-import type { DeletionImpact, Notice, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
-import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { DeletionImpact, Notice, ReviewError, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Review, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -263,6 +263,23 @@ export interface NoticeRepository {
   markSeen(): Promise<void>;
 }
 
+/** What anyone reading a teacher's profile sees of a rating: never who wrote it. */
+export type PublicReview = Pick<Review, "id" | "stars" | "comment" | "at">;
+export interface PendingReview {
+  teacherId: string;
+  teacherName: string;
+}
+
+/** Ratings (round 5c): always as the signed-in account. */
+export interface ReviewRepository {
+  forTeacher(teacherId: string): Promise<PublicReview[]>;
+  mine(teacherId: string): Promise<PublicReview | undefined>;
+  canReview(teacherId: string): Promise<boolean>;
+  /** Teachers with two lessons done and no rating yet from this account. */
+  pending(): Promise<PendingReview[]>;
+  save(input: { teacherId: string; stars: number; comment: string }): Promise<Result<PublicReview, ReviewError>>;
+}
+
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
 export interface DemoRepository {
   /** Null until someone signs in. */
@@ -288,5 +305,6 @@ export interface Repositories {
   platform: PlatformRepository;
   account: AccountRepository;
   notices: NoticeRepository;
+  reviews: ReviewRepository;
   demo: DemoRepository;
 }

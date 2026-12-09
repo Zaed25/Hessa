@@ -12,6 +12,7 @@ import { planRepo } from "./plan-repo";
 import { trialRepo } from "./trial-repo";
 import { accountRepo } from "./account-repo";
 import { noticeRepo } from "./notice-repo";
+import { reviewRepo } from "./review-repo";
 import { withNotices } from "./notice-hooks";
 import { noticeRules } from "./notice-rules-lessons";
 
@@ -34,6 +35,7 @@ export function createMemoryRepositories(): { repos: Repositories; store: Memory
     platform: platformRepo(store),
     account: accountRepo(store, { plans, ledger }),
     notices: noticeRepo(store),
+    reviews: reviewRepo(store),
     demo: demoRepo(store),
   };
   // Notices are written by one layer over the repositories (round 5b), not inside each one.
