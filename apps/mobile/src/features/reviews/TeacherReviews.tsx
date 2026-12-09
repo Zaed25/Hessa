@@ -6,15 +6,17 @@ import { fill, formatDate, formatNumber } from "../../lib/format";
 import { toLocal } from "@hessa/domain";
 import { Section } from "../shared/Section";
 
-/** On a teacher's profile: what families wrote (no names), and a quiet link to rate if allowed. */
-export function TeacherReviews({ teacherId }: { teacherId: string }) {
+/** On a teacher's profile: what families wrote (no names), and a quiet link to rate if allowed.
+ * `readOnly` for the teacher's own preview, which offers no actions. */
+export function TeacherReviews({ teacherId, readOnly = false }: { teacherId: string; readOnly?: boolean }) {
   const data = useQuery(`reviews:${teacherId}`, async (r) => ({
     list: await r.reviews.forTeacher(teacherId),
     can: await r.reviews.canReview(teacherId),
     mine: await r.reviews.mine(teacherId),
   }));
   if (!data.data) return null;
-  const { list, can, mine } = data.data;
+  const { list, mine } = data.data;
+  const can = data.data.can && !readOnly;
   if (list.length === 0 && !can) return null;
   return (
     <Section title={ar.reviews.section}>

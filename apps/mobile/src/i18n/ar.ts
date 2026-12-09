@@ -11,6 +11,7 @@ import { account } from "./account";
 import { notices } from "./notices";
 import { reviews } from "./reviews";
 import { income } from "./income";
+import { myProfile } from "./myProfile";
 
 export const ar = {
   format: {
@@ -250,6 +251,7 @@ export const ar = {
   notices,
   reviews,
   income,
+  myProfile,
   invite,
   auth,
   setup,

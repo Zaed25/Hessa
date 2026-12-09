@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { isNarrowed, type SearchFilters } from "@hessa/domain";
 import { useState } from "react";
 import { Linking } from "react-native";
+import { SUPPORT_WHATSAPP } from "../../lib/support";
 import { Button, Chip, colors, EmptyState, Row, Text } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import { ar } from "../../i18n/ar";
@@ -14,9 +15,6 @@ import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
 import { FilterPanel } from "./FilterPanel";
 import { TeacherCard } from "./TeacherCard";
 import { useCatalog, useGuardianChildren, useTeacherSearch } from "./useTeacherSearch";
-
-// Placeholder support line until the real number is decided.
-const SUPPORT_WHATSAPP = "https://wa.me/";
 
 export function SearchScreen() {
   const { session, now } = useDemo();
