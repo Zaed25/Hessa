@@ -8,6 +8,7 @@ import { student } from "./student";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 import { account } from "./account";
+import { notices } from "./notices";
 
 export const ar = {
   format: {
@@ -244,6 +245,7 @@ export const ar = {
   },
   ledger,
   account,
+  notices,
   invite,
   auth,
   setup,

@@ -1,4 +1,4 @@
-import { DEFAULT_STUDENT_POLICY, type Instant, type NoticePrefs, type StudentPolicy } from "@hessa/domain";
+import { DEFAULT_STUDENT_POLICY, type Instant, type Notice, type NoticePrefs, type StudentPolicy } from "@hessa/domain";
 import type { Guardian, GuardianLink, Invite, LedgerRecord, Lesson, Named, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "../types";
 import { syncPlans } from "./plan-sync";
 import { seedLedger, seedNotes } from "./seed/money";
@@ -27,6 +27,10 @@ export interface State {
   guardianLinks: GuardianLink[];
   /** Per account: which notices also reach the phone (round 5a). Missing means all on. */
   noticePrefs: Record<string, NoticePrefs>;
+  /** In-app notices (round 5b); each names the account it is for. */
+  notices: Notice[];
+  /** The last notice seq each account saw on الأخبار: later ones are unread. */
+  noticesSeen: Record<string, number>;
   /** Family and student accounts that were deleted: they can no longer sign in (PRD §16.11). */
   deletedAccounts: string[];
   /** Platform settings the Hessa team sets from the control panel. */
@@ -48,6 +52,8 @@ function initialState(): State {
     notes: [],
     guardianLinks: [],
     noticePrefs: {},
+    notices: [],
+    noticesSeen: {},
     deletedAccounts: [],
     policy: DEFAULT_STUDENT_POLICY,
     nextId: 1,
