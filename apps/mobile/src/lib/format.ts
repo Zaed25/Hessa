@@ -87,3 +87,9 @@ export function formatSlots(slots: { weekday: number; startMin: number }[]): str
 export function formatDates(dates: LocalDate[]): string {
   return formatList(dates.map(formatDate));
 }
+
+/** "كانون الأول ٢٠٢٦" from "2026-12". */
+export function formatMonth(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  return `${t.months[(m ?? 1) - 1]} ${toArabicDigits(String(year))}`;
+}

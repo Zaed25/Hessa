@@ -10,6 +10,7 @@ import { ledger } from "./ledger";
 import { account } from "./account";
 import { notices } from "./notices";
 import { reviews } from "./reviews";
+import { income } from "./income";
 
 export const ar = {
   format: {
@@ -248,6 +249,7 @@ export const ar = {
   account,
   notices,
   reviews,
+  income,
   invite,
   auth,
   setup,

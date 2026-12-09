@@ -1,5 +1,6 @@
 import {
   actsFor,
+  monthlyIncome,
   confirmPayment,
   disputeCharge,
   err,
@@ -78,6 +79,14 @@ export function ledgerRepo(store: MemoryStore): LedgerRepository {
     },
     pairsForStudents: async (ids) => pairs((e) => ids.includes(e.studentId)),
     pairsForTeacher: async (teacherId) => pairs((e) => e.teacherId === teacherId),
+    income: async (month) => {
+      const s = store.state;
+      // Always the signed-in teacher's own month; a family gets nothing.
+      const me = s.session?.role === "teacher" ? s.session.userId : "";
+      const result = monthlyIncome({ month, lessons: s.lessons.filter((l) => l.teacherId === me), entries: s.ledger.filter((e) => e.teacherId === me) });
+      const names = Object.fromEntries(result.owing.map((o) => [o.studentId, s.students.find((x) => x.id === o.studentId)?.name ?? ""]));
+      return { ...result, names };
+    },
     logPayment: async ({ teacherId, studentId, amount, method, lessonId }) => {
       if (!ownsPair(store, { teacherId, studentId })) return err("not_allowed");
       if (lessonId && !lessonOwed(store, { teacherId, studentId, lessonId })) return err("invalid_state");
