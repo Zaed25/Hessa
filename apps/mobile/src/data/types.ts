@@ -51,7 +51,10 @@ export interface Student {
   notes?: string;
   /** Archived by the family (G2): out of ولادي and search, nothing deleted. */
   archived?: boolean;
-  /** A student with an account of their own (PRD §20): their sign-in number, never shown to a teacher. */
+  /**
+   * A student with an account of their own (PRD §20): their sign-in number, never shown to a teacher.
+   * TODO(backend): strip this field from every payload a teacher receives.
+   */
   phone?: string;
   /** Students with an account: the age band is worked out from it each time. */
   birthDate?: LocalDate;

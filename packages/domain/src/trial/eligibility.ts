@@ -1,7 +1,7 @@
 import { err, ok, type Result } from "../shared/result";
 import { TRIAL_RULES, type TrialError, type TrialRequest } from "./types";
 
-const OPEN = new Set(["pending", "countered"]);
+const OPEN = new Set(["awaiting_guardian", "pending", "countered"]);
 
 /**
  * Checked before a family sends a request. Only the flood guard stays: a family may try the

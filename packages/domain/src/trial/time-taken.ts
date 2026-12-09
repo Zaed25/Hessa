@@ -17,7 +17,7 @@ export function applyTimeTaken(input: {
   return input.requests.map((request) => {
     if (request.teacherId !== input.teacherId) return request;
     const clashes = (start: number) => overlaps(blocked, { start, end: start + request.durationMin * MINUTE_MS });
-    if (request.status === "pending") {
+    if (request.status === "pending" || request.status === "awaiting_guardian") {
       return clashes(request.proposedStart) ? { ...request, status: "time_taken" } : request;
     }
     if (request.status !== "countered") return request;

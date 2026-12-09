@@ -10,7 +10,7 @@ import { TRIAL_RULES, type TrialRequest } from "./types";
 /** When an open request closes by itself: the asked time, or the last time the teacher offered.
  * A countered request always has an option (`counterTrial` refuses none), so undefined there is unreachable. */
 export function closesAt(request: TrialRequest): Instant | undefined {
-  if (request.status === "pending") return request.proposedStart;
+  if (request.status === "pending" || request.status === "awaiting_guardian") return request.proposedStart;
   if (request.status === "countered" && request.counterOptions.length > 0) return Math.max(...request.counterOptions);
   return undefined;
 }

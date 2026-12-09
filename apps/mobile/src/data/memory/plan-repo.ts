@@ -14,12 +14,15 @@ import {
   toLocal,
   validateOffer,
   PLAN_RULES,
+  actsFor,
+  type BookingActor,
   type Plan,
   type PlanError,
   type Result,
 } from "@hessa/domain";
 import type { PlanActionError, PlanDraft, PlanRepository } from "../repositories";
 import type { PlanRecord } from "../types";
+import { studentGate } from "./booking-gate";
 import { syncPlans } from "./plan-sync";
 import type { MemoryStore } from "./store";
 
@@ -104,8 +107,14 @@ export function planRepo(store: MemoryStore): PlanRepository {
       store.update((s) => ({ ...s, plans: [...s.plans, record] }));
       return ok(record);
     },
-    accept: async (id) => move(id, acceptOffer),
-    decline: async (id) => move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err("invalid_state"))),
+    accept: async ({ id, actor }) => {
+      const allowed = canAnswer(store, { id, actor, accepting: true });
+      return allowed.ok ? move(id, acceptOffer) : allowed;
+    },
+    decline: async ({ id, actor }) => {
+      const allowed = canAnswer(store, { id, actor, accepting: false });
+      return allowed.ok ? move(id, (p) => (p.status === "offered" ? ok({ ...p, status: "declined" }) : err("invalid_state"))) : allowed;
+    },
     ...priceOperations(store, ctx),
     pause: async ({ id, from, to }) => move(id, (p) => pausePlan({ plan: p, from, to }), () => cancelLessons(id, from, to)),
     end: async (id) => move(id, endPlan, () => cancelLessons(id, today(), addDays(today(), END_CANCEL_DAYS))),
@@ -155,4 +164,19 @@ function priceOperations(store: MemoryStore, { find, move }: PlanContext): Pick<
       });
     },
   };
+}
+
+/**
+ * Only the student's own family answers an offer. A student accepting for themself meets the
+ * platform's rules (PRD §20): a weekly home visit for a minor is the guardian's to accept.
+ */
+function canAnswer(store: MemoryStore, input: { id: string; actor: BookingActor; accepting: boolean }): Result<true, PlanActionError> {
+  const plan = store.state.plans.find((p) => p.id === input.id);
+  const child = store.state.students.find((s) => s.id === plan?.studentId);
+  if (!plan || !child) return err("not_found");
+  if (!actsFor(input.actor, child)) return err("not_your_child");
+  if (!input.accepting) return ok(true);
+  const gate = studentGate(store, { actor: input.actor, child, mode: plan.mode });
+  if (!gate.ok) return gate;
+  return gate.value.awaitGuardian ? err("guardian_must_accept") : ok(true);
 }

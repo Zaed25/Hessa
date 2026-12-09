@@ -5,7 +5,7 @@ import { guardianLinkActions } from "./guardian-link-actions";
 import type { MemoryStore } from "./store";
 
 const RUNNING = new Set(["offered", "active", "paused"]);
-const OPEN_REQUEST = new Set(["pending", "countered"]);
+const OPEN_REQUEST = new Set(["pending", "countered", "awaiting_guardian"]);
 
 /*
  * G2 "ولادي". TODO(backend): the API takes the guardian from the session token and checks

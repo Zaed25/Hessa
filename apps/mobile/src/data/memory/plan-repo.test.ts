@@ -5,6 +5,7 @@ import { createMemoryRepositories } from "./index";
 // Demo clock starts Saturday 5 Dec 2026, 10:00. Plan p-majd: Sunday and Tuesday 18:00 with Samer.
 const HOUR = 60;
 const DAY = 24 * HOUR;
+const RANA = { role: "guardian" as const, id: "g-rana" };
 
 function setup() {
   return createMemoryRepositories();
@@ -65,7 +66,7 @@ describe("price change applies at once and the family is told (PRD §19.3)", () 
 describe("offers and ending", () => {
   it("accepting Basel's offer generates Karim's lessons for 28 days", async () => {
     const { repos, store } = setup();
-    expect((await repos.plans.accept("p-karim-english")).ok).toBe(true);
+    expect((await repos.plans.accept({ id: "p-karim-english", actor: RANA })).ok).toBe(true);
     const lessons = lessonsOf(store, "p-karim-english");
     expect(lessons.length).toBe(8);
     expect(dateOf(lessons[0]!.start)).toBe("2026-12-07");
@@ -75,7 +76,7 @@ describe("offers and ending", () => {
     const { repos } = setup();
     repos.demo.advance(72 * HOUR);
     expect((await repos.plans.get("p-karim-english"))?.status).toBe("offered");
-    expect((await repos.plans.accept("p-karim-english")).ok).toBe(true);
+    expect((await repos.plans.accept({ id: "p-karim-english", actor: RANA })).ok).toBe(true);
   });
 
   it("ending cancels only future booked lessons and keeps the past", async () => {
