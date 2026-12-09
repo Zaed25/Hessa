@@ -15,31 +15,31 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0944 111 001");
   await p.getByRole("tab", { name: /حسابي/ }).click();
   await visible(p, "أوقاتي").click();
   await p.waitForTimeout(500);
   ok((await p.getByText("الجدول الأسبوعي").count()) === 1, "أوقاتي opens on the weekly hours");
 
-  await visible(p, "ضيف إجازة").click();
+  await visible(p, "أضف إجازة").click();
   await visible(p, "السبت ١٢ كانون الأول").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/رح تنلغى هالحصص بدون أي رسم/).count()) === 1, "a day off lists the lessons it cancels before saving");
-  await visible(p, "ثبّت الإجازة").click();
+  ok((await p.getByText(/ستُلغى هذه الحصص بلا أي رسوم/).count()) === 1, "a day off lists the lessons it cancels before saving");
+  await visible(p, "اعتمد الإجازة").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/انحفظت الإجازة. عدد الحصص اللي انلغت: [١-٩]/).count()) === 1, "the day off is saved and its lessons cancelled");
-  await visible(p, "خلص").click();
+  ok((await p.getByText(/حُفظت الإجازة. عدد الحصص الملغاة: [١-٩]/).count()) === 1, "the day off is saved and its lessons cancelled");
+  await visible(p, "تم").click();
   ok((await p.getByText(/١٢ كانون الأول · كل اليوم/).count()) === 1, "the day off is listed");
 
   // Lian's family is told.
   await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
-  await visible(p, "اطلع من الحساب").click();
+  await visible(p, "تسجيل الخروج").click();
   await p.waitForTimeout(500);
   await signIn(p, "0933 222 003");
   await p.getByRole("tab", { name: /جدولي/ }).click();
   await p.waitForTimeout(600);
-  ok((await p.getByText(/انلغت حصة ليان مع سامر الحلبي .*الأستاذ مجاز هاليوم. بدون أي رسم./).count()) >= 1, "the family sees the lesson was called off, with no fee");
+  ok((await p.getByText(/أُلغيت حصة ليان مع سامر الحلبي .*الأستاذ في إجازة هذا اليوم. بلا أي رسوم./).count()) >= 1, "the family sees the lesson was called off, with no fee");
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   await browser.close();

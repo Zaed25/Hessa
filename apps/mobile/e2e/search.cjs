@@ -9,7 +9,7 @@ const ok = (cond, msg) => {
 };
 const visible = (p, name) => p.getByRole("button", { name, exact: true }).locator("visible=true").first();
 const count = async (p) => {
-  const t = await p.getByText(/أساتذة مناسبين|أستاذ واحد مناسب/).locator("visible=true").first().textContent().catch(() => "");
+  const t = await p.getByText(/أساتذة مناسبون|أستاذ واحد مناسب/).locator("visible=true").first().textContent().catch(() => "");
   return t;
 };
 
@@ -19,19 +19,19 @@ const count = async (p) => {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/search");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
   await p.waitForTimeout(800);
   const before = await count(p);
   ok(before.length > 0, "search lists teachers before any filter: " + before);
 
   await visible(p, "فلاتر").click();
-  await p.getByRole("button", { name: /^لحد/ }).locator("visible=true").first().click();
+  await p.getByRole("button", { name: /^حتى/ }).locator("visible=true").first().click();
   await visible(p, "أستاذة").click();
-  await visible(p, "موثّق بس").click();
+  await visible(p, "الموثّقون فقط").click();
   await p.waitForTimeout(600);
-  ok((await p.getByText("ما لقينا أستاذ مناسب هلق").count()) === 1, "narrowed too far shows the empty state");
-  ok((await visible(p, "اتصل فينا").count()) === 1, "the empty state offers اتصل فينا");
+  ok((await p.getByText("لم نجد أستاذاً مناسباً الآن").count()) === 1, "narrowed too far shows the empty state");
+  ok((await visible(p, "تواصل معنا").count()) === 1, "the empty state offers اتصل فينا");
   await visible(p, "وسّع البحث").click();
   await p.waitForTimeout(600);
   ok((await count(p)) === before, "وسّع البحث clears the filters and the teachers come back");

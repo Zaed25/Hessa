@@ -18,7 +18,7 @@ const shown = (p, text) => p.getByText(text).locator("visible=true").count();
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
 
   const tabs = await p.getByRole("tab").allInnerTexts();
@@ -34,27 +34,27 @@ const shown = (p, text) => p.getByText(text).locator("visible=true").count();
   await p.waitForTimeout(500);
   ok((await shown(p, "رنا الحلبي")) >= 1, "the new name is saved, spaces tidied");
 
-  await visible(p, "الإشعارات · شغّال").click();
+  await visible(p, "الإشعارات · مفعّل").click();
   await p.getByRole("switch", { name: "ملاحظات الأستاذ" }).and(p.locator(":not([inert] *)")).click();
   await p.waitForTimeout(300);
   ok((await p.getByRole("switch", { name: "ملاحظات الأستاذ" }).isChecked()) === false, "a notice kind turns off at once");
   await p.goBack();
   await p.waitForTimeout(400);
-  ok((await shown(p, "في شي مطفي")) === 1, "حسابي shows that something is off");
+  ok((await shown(p, "بعضها متوقف")) === 1, "حسابي shows that something is off");
 
   await visible(p, "احذف حسابي").click();
   await p.waitForTimeout(600);
-  ok((await shown(p, /رح تنتهي/)) === 1, "deleting shows the plans that will end first");
+  ok((await shown(p, /ستنتهي/)) === 1, "deleting shows the plans that will end first");
   ok((await shown(p, /الحساب مع/)) >= 1, "and the open balances");
-  ok((await shown(p, /دفتر الحساب بيضل عند الأستاذ/)) === 1, "and says the ledger stays");
-  await visible(p, "إيه، احذف حسابي").click();
-  await p.getByText("أهلا بحصّة").waitFor();
+  ok((await shown(p, /يبقى دفتر الحساب عند الأستاذ/)) === 1, "and says the ledger stays");
+  await visible(p, "نعم، احذف حسابي").click();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   ok(true, "the account is deleted and signed out");
 
   await p.getByLabel("رقم موبايلك").fill("0933 222 001");
-  await visible(p, "ابعتلي الرمز").click();
-  await p.getByLabel("الرمز اللي وصلك").fill("123456");
-  await visible(p, "فوت").click();
+  await visible(p, "أرسل لي الرمز").click();
+  await p.getByLabel("الرمز الذي وصلك").fill("123456");
+  await visible(p, "دخول").click();
   await p.waitForTimeout(700);
   ok((await shown(p, "أنا ولي أمر")) >= 1, "the same number now starts a new account: the old one can't sign in");
 

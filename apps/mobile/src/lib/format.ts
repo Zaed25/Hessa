@@ -69,7 +69,7 @@ export function formatRemaining(ms: number): string {
   return totalMin % 60 === 0 ? fill(t.hours, { n: h }) : fill(t.hoursMinutes, { h, m });
 }
 
-/** Levantine counting: سنة, سنتين, ٣–١٠ سنين, ١١+ سنة. */
+/** Arabic counting after "خبرة": سنة، سنتين، ٣–١٠ سنوات، ١١+ سنة. */
 export function formatYears(n: number): string {
   if (n === 1) return t.oneYear;
   if (n === 2) return t.twoYears;

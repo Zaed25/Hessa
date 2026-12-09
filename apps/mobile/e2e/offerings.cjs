@@ -15,31 +15,31 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0944 111 001");
   await p.getByRole("tab", { name: /حسابي/ }).click();
   await visible(p, "موادي وأسعاري").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText("الحصة ٦٠٠ ل.س · ساعة ونص").count()) === 1, "Samer sees his maths at 600 for an hour and a half");
+  ok((await p.getByText("الحصة ٦٠٠ ل.س · ساعة ونصف").count()) === 1, "Samer sees his maths at 600 for an hour and a half");
 
   await visible(p, "عدّل · رياضيات").click();
   await p.waitForTimeout(400);
   await p.getByLabel("سعر الحصة (ل.س)").fill("700");
   await visible(p, "احفظ").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/عدد الخطط على هالمادة بالسعر القديم/).count()) === 1, "a new price asks whether running plans follow");
-  await visible(p, "إيه، غيّر سعرهن").click();
+  ok((await p.getByText(/عدد الخطط على هذه المادة بالسعر القديم/).count()) === 1, "a new price asks whether running plans follow");
+  await visible(p, "نعم، غيّر سعرها").click();
   await p.waitForTimeout(500);
-  ok((await p.getByText(/تغيّر السعر من بكرا/).count()) === 1, "running plans move from tomorrow and families are told");
-  await visible(p, "خلص").click();
+  ok((await p.getByText(/تغيّر السعر بدءاً من الغد/).count()) === 1, "running plans move from tomorrow and families are told");
+  await visible(p, "تم").click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("الحصة ٧٠٠ ل.س · ساعة ونص").count()) === 1, "the list shows the new price");
+  ok((await p.getByText("الحصة ٧٠٠ ل.س · ساعة ونصف").count()) === 1, "the list shows the new price");
 
-  await visible(p, "خيارات تانية").click();
-  ok((await p.getByText(/اللي بيضل متل ما هو: الخطط/).count()) === 1, "pausing first says what stays as it is");
-  await visible(p, "إيه، وقّفها").click();
+  await visible(p, "خيارات أخرى").click();
+  ok((await p.getByText(/يبقى كما هو: الخطط/).count()) === 1, "pausing first says what stays as it is");
+  await visible(p, "نعم، أوقفها").click();
   await p.waitForTimeout(400);
-  ok((await p.getByText("موقّفة").count()) === 1, "the subject shows as paused");
+  ok((await p.getByText("متوقفة").count()) === 1, "the subject shows as paused");
 
   // Rana searching maths for Salma no longer finds Samer.
   await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();

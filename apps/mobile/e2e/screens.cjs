@@ -27,11 +27,11 @@ async function shoot(page, name, label) {
   for (const [label, width, height] of [["mobile", 390, 844], ["desktop", 1280, 900]]) {
     const page = await browser.newPage({ viewport: { width, height } });
     await page.goto(B + "/");
-    await page.getByText("أهلا بحصّة").waitFor();
+    await page.getByText("أهلاً بك في حصّة").waitFor();
     await shoot(page, "G1-welcome", label);
     for (const [name, url] of guardianPages) {
       await page.goto(B + url);
-      await page.getByText("أهلا بحصّة").waitFor();
+      await page.getByText("أهلاً بك في حصّة").waitFor();
       await signIn(page, "0933 222 001");
       await shoot(page, name, label);
     }
@@ -43,7 +43,7 @@ async function shoot(page, name, label) {
     await shoot(page, "T3-inbox", label);
     await page.getByRole("tab", { name: /الخطط/ }).click();
     await shoot(page, "T7-plans", label);
-    await page.getByRole("button", { name: "ابعت عرض خطة" }).first().click();
+    await page.getByRole("button", { name: "أرسل عرض خطة" }).first().click();
     await page.getByRole("button", { name: "السبت", exact: true }).click();
     await shoot(page, "T7-offer-conflict", label);
     await page.close();

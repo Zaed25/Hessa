@@ -23,7 +23,7 @@ const as = async (p, who) => {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
   ok((await live(p, "الأخبار").count()) === 1, "every main page has الأخبار, with nothing new yet");
 
@@ -32,9 +32,9 @@ const as = async (p, who) => {
   await live(p, "سامر الحلبي").click();
   await p.getByRole("button", { name: "احجز حصة تجريبية" }).last().click();
   await p.waitForTimeout(500);
-  await live(p, "التلاتا ٨ كانون الأول").click();
+  await live(p, "الثلاثاء ٨ كانون الأول").click();
   await live(p, "٤:٠٠ م").click();
-  await live(p, "ابعت الطلب").click();
+  await live(p, "أرسل الطلب").click();
   await p.waitForTimeout(600);
 
   await as(p, "أ. سامر (أستاذ رياضيات)");
@@ -54,7 +54,7 @@ const as = async (p, who) => {
   ok((await live(p, "الأخبار، ١ جديد").count()) === 1, "Rana's header shows the answer as new");
   await live(p, "الأخبار، ١ جديد").click();
   await p.waitForTimeout(500);
-  ok((await shown(p, "انقبلت حصة سلمى التجريبية مع سامر الحلبي.")) === 1, "Rana reads that Salma's trial was accepted");
+  ok((await shown(p, "قُبلت حصة سلمى التجريبية مع سامر الحلبي.")) === 1, "Rana reads that Salma's trial was accepted");
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));
   await browser.close();

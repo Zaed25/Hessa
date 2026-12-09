@@ -1,13 +1,13 @@
 /** T10 المدخول (round 5d). Worked out from the ledger; nothing typed here. */
 export const income = {
   title: "المدخول",
-  prev: "الشهر اللي قبل",
-  next: "الشهر اللي بعد",
-  lessons: "الحصص اللي صارت",
+  prev: "الشهر السابق",
+  next: "الشهر التالي",
+  lessons: "الحصص المنجزة",
   charged: "المستحق",
   received: "المقبوض",
-  receivedHint: "الدفعات اللي أكّدتها بس.",
-  owing: "الباقي عند الطلاب",
-  owingHint: "لهلق، من كل الأشهر.",
-  nobodyOwes: "ما حدا عليه شي. كل الحسابات مسكّرة.",
+  receivedHint: "الدفعات التي أكّدتها فقط.",
+  owing: "المتبقي على الطلاب",
+  owingHint: "حتى الآن، من كل الأشهر.",
+  nobodyOwes: "لا يوجد مبلغ مستحق على أحد. كل الحسابات مسوّاة.",
 } as const;

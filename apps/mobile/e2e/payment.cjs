@@ -11,7 +11,7 @@ const ok = (cond, msg) => {
 const shown = (p, text) => p.getByText(text).locator("visible=true").count();
 const signOut = async (p) => {
   await p.locator('[role="button"]:not([inert] *)', { hasText: "تجريب" }).first().click();
-  await p.getByRole("button", { name: "اطلع من الحساب", exact: true }).locator("visible=true").first().click();
+  await p.getByRole("button", { name: "تسجيل الخروج", exact: true }).locator("visible=true").first().click();
   await p.waitForTimeout(500);
 };
 
@@ -21,11 +21,11 @@ const signOut = async (p) => {
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
   await p.getByRole("tab", { name: /جدولي/ }).click();
   await p.waitForTimeout(600);
-  ok((await shown(p, "حصص لسا ما اندفعت")) === 1, "جدولي lists finished lessons that still have an amount");
+  ok((await shown(p, "حصص لم تُدفع بعد")) === 1, "جدولي lists finished lessons that still have an amount");
   const row = p.locator('[role="button"]:not([inert] *)', { hasText: "· لمى الصباغ ·" }).first();
   const rowLabel = await row.innerText();
   await row.click();
@@ -36,7 +36,7 @@ const signOut = async (p) => {
   await p.locator('[role="button"]:not([inert] *)', { hasText: /^شام كاش$/ }).first().click();
   await pay.click();
   await p.waitForTimeout(600);
-  ok((await shown(p, /بتستنى تأكيد الأستاذ/)) === 1, "the payment is logged and waits for the teacher");
+  ok((await shown(p, /سجّلنا أنك دفعت/)) === 1, "the payment is logged and waits for the teacher");
 
   await signOut(p);
   await signIn(p, "0944 111 004");

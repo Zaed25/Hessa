@@ -1,4 +1,4 @@
-// 5c journey: Karim has had two lessons with Lama, so ولادي asks Rana to rate her. She gives
+// 5c journey: Karim has had two lessons with Lama, so أبنائي asks Rana to rate her. She gives
 // four stars and a comment; the prompt leaves, and Lama's profile shows the comment, unsigned.
 // Run: BASE_URL=http://localhost:8099 node e2e/rating.cjs
 const { chromium } = require("playwright");
@@ -17,17 +17,17 @@ const shown = (p, text) => p.getByText(text).and(p.locator(":not([inert] *)")).c
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto(B + "/");
-  await p.getByText("أهلا بحصّة").waitFor();
+  await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
-  ok((await shown(p, "صار في حصتين مع لمى الصباغ. شو رأيك؟")) === 1, "ولادي asks about Lama after two lessons");
+  ok((await shown(p, "تمّت حصتان مع لمى الصباغ. ما رأيك؟")) === 1, "أبنائي asks about Lama after two lessons");
   await live(p, "قيّم لمى الصباغ").click();
   await p.waitForTimeout(500);
-  ok(await live(p, "ابعت التقييم").isDisabled(), "send waits for the stars");
+  ok(await live(p, "أرسل التقييم").isDisabled(), "send waits for the stars");
   await p.getByRole("radio", { name: "٤ من ٥" }).and(p.locator(":not([inert] *)")).first().click();
-  await p.getByLabel("تعليق (إذا بدك)").and(p.locator(":not([inert] *)")).first().fill("صبورة وشرحها واضح");
-  await live(p, "ابعت التقييم").click();
+  await p.getByLabel("تعليق (اختياري)").and(p.locator(":not([inert] *)")).first().fill("صبورة وشرحها واضح");
+  await live(p, "أرسل التقييم").click();
   await p.waitForTimeout(700);
-  ok((await shown(p, "صار في حصتين مع لمى الصباغ. شو رأيك؟")) === 0, "the prompt leaves once rated");
+  ok((await shown(p, "تمّت حصتان مع لمى الصباغ. ما رأيك؟")) === 0, "the prompt leaves once rated");
 
   await p.locator('[role="tab"]:not([inert] *)', { hasText: "البحث" }).first().click();
   await live(p, "كريم · التاسع").click();
