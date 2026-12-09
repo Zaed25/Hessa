@@ -1,5 +1,5 @@
-import type { Account, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
-import type { Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
+import type { Account, AgeBand, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
  * The screens only see these interfaces. Today they run in memory; after the mockup is
@@ -74,8 +74,25 @@ export interface StudentRepository {
   /** Whether "أرشف" is open, shown before the family taps it. */
   archiveCheck(input: { id: string; guardianId: string }): Promise<Result<true, ChildError | "not_found">>;
   /** Hidden from ولادي, search and booking; notes and the ledger stay. Refused while a plan runs. */
-  archive(input: { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found">>;
+  archive(input: { id: string; guardianId: string }): Promise<Result<Student, ChildError | "not_found" | "own_account">>;
   restore(input: { id: string; guardianId: string }): Promise<Result<Student, "not_found">>;
+  /** The children the signed-in person acts for: a guardian's children, or a student themself. */
+  mine(): Promise<Student[]>;
+  /** The signed-in student's own account (PRD §20); undefined for anyone else. */
+  me(): Promise<StudentAccount | undefined>;
+  /** The student asks a guardian to link, by number; a new number replaces one not confirmed. */
+  requestGuardian(input: { guardianPhone: string }): Promise<Result<GuardianLink, InviteError | "not_found" | "own_number">>;
+  /** Students asking the signed-in guardian to link: shown on ولادي. */
+  linksWaiting(guardianId: string): Promise<{ link: GuardianLink; studentName: string }[]>;
+  acceptLink(input: { code: string; guardianId: string }): Promise<Result<Student, InviteError | "not_found">>;
+}
+
+export interface StudentAccount {
+  student: Student;
+  ageBand: AgeBand;
+  guardian?: { name: string };
+  waiting?: GuardianLink;
+  policy: StudentPolicy;
 }
 
 export interface NewStudentInput {

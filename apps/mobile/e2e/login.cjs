@@ -76,7 +76,7 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await visible(p, "اطلع من الحساب").click();
   await p.waitForTimeout(600);
   await signIn(p, "+963 955 000 222");
-  await visible(p, "أنا ولي أمر، أو طالب عمري ١٨ أو أكتر").click();
+  await visible(p, "أنا ولي أمر").click();
   await p.getByLabel("اسمك").fill("أم نور");
   await visible(p, "المزة").click();
   await visible(p, "عمري ١٨ سنة أو أكتر").click();

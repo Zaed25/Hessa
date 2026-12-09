@@ -49,7 +49,7 @@ export function useTeacherSearch(query: SearchQuery) {
 }
 
 export function useGuardianChildren(guardianId: string) {
-  return useQuery(`children:${guardianId}`, (repos) => repos.students.byGuardian(guardianId));
+  return useQuery(`children:${guardianId}`, (repos) => repos.students.mine());
 }
 
 export function useCatalog() {

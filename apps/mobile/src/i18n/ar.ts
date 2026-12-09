@@ -4,6 +4,7 @@ import { setup } from "./setup";
 import { offerings } from "./offerings";
 import { hours } from "./hours";
 import { child } from "./child";
+import { student } from "./student";
 import { invite } from "./invite";
 import { ledger } from "./ledger";
 
@@ -246,6 +247,7 @@ export const ar = {
   offerings,
   hours,
   child,
+  student,
   children: {
     empty: "ما في ولاد لسا",
     emptyBody: "لما أستاذ ولادك يبعتلك رابط من حصّة، افتحو ومنضيف الولد هون. أو دوّر على أستاذ من تبويب \"دوّر على أستاذ\".",
@@ -294,6 +296,11 @@ export const ar = {
     phone_invalid: "اكتب رقم موبايل سوري صحيح، متل \u20660933 123 456\u2069.",
     phone_mismatch: "هالرابط لرقم موبايل تاني. تأكد مع الأستاذ من الرقم.",
     already_joined: "هالرابط انفتح قبل.",
+    too_young: "التطبيق للطلاب من ١٣ سنة وفوق. خلّي أهلك يعملوا حساب ويضيفوك.",
+    age_required: "اكتب تاريخ ميلاد صحيح.",
+    own_number: "هاد رقمك انت. اكتب رقم أمك أو أبوك.",
+    own_account: "هاد حساب الطالب نفسو، فما فيك تأرشفو.",
+    guardian_required: "اربط أهلك أول، وبعدها فيك تحجز.",
     no_options: "اختار وقت واحد عالأقل.",
     too_many_options: "بتقدر تقترح وقت واحد بس.",
     duplicate_options: "في وقت مكرر.",

@@ -1,6 +1,7 @@
 import { canArchive, err, ok, validateChild, type Result } from "@hessa/domain";
 import type { LedgerRepository, StudentRepository } from "../repositories";
 import type { Student } from "../types";
+import { guardianLinkActions } from "./guardian-link-actions";
 import type { MemoryStore } from "./store";
 
 const RUNNING = new Set(["offered", "active", "paused"]);
@@ -30,6 +31,7 @@ export function studentRepo(store: MemoryStore, ledger: LedgerRepository): Stude
     });
   };
   return {
+    ...guardianLinkActions(store),
     byGuardian: async (guardianId) => store.state.students.filter((s) => s.guardianId === guardianId && !s.archived),
     archived: async (guardianId) => (isMe(guardianId) ? store.state.students.filter((s) => s.guardianId === guardianId && s.archived) : []),
     homeArea: async (guardianId) => (isMe(guardianId) ? store.state.guardians.find((g) => g.id === guardianId)?.areaId : undefined),
@@ -56,6 +58,8 @@ export function studentRepo(store: MemoryStore, ledger: LedgerRepository): Stude
     archive: async (input) => {
       const child = mine(input);
       if (!child) return err("not_found");
+      // A student's own account is theirs to keep; the guardian can't hide it.
+      if (child.phone) return err("own_account");
       const allowed = await archiveCheck(child);
       return allowed.ok ? save({ ...child, archived: true }) : allowed;
     },

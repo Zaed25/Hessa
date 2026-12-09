@@ -21,7 +21,7 @@ async function loadBooking(repos: Repositories, input: BookingInput) {
   const [teacher, offerings, children] = await Promise.all([
     repos.teachers.get(input.teacherId),
     repos.teachers.offerings(input.teacherId),
-    repos.students.byGuardian(input.guardianId),
+    repos.students.mine(),
   ]);
   if (!teacher) return undefined;
   const eligible = children.filter((c) => firstMatch(teacher, offerings, c));
