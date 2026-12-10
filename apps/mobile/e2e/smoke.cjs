@@ -43,7 +43,7 @@ async function advance(p, label) {
   await p.getByText("أهلاً بك في حصّة").waitFor();
   ok((await p.getByText("أهلاً بك في حصّة").count()) === 1, "the app opens on the welcome screen (G1)");
   await signIn(p, "0933 222 001");
-  ok((await p.getByText("كريم").count()) >= 1, "Rana's number signs her in to أبنائي");
+  ok((await p.getByText("كريم").count()) >= 1, "Rana's number signs her in to أولادي");
   await p.getByRole("tab", { name: /البحث/ }).click();
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: "سلمى · بكالوريا علمي" }).click();
@@ -173,7 +173,7 @@ async function advance(p, label) {
 
   // G12: Rana withdraws her pending payment to Lama, then logs a new one.
   await asGuardian(p);
-  await p.getByRole("tab", { name: /أبنائي/ }).click();
+  await p.getByRole("tab", { name: /أولادي/ }).click();
   await p.waitForTimeout(400);
   await p.getByRole("button", { name: /الحساب · لمى الصباغ/ }).click();
   await p.waitForTimeout(400);
@@ -228,14 +228,14 @@ async function advance(p, label) {
 
   await asGuardian(p);
   ok((await p.getByText("نور · بكالوريا علمي").count()) === 0, "the child is not in the family before the link is opened");
-  ok((await p.getByText(/أضاف سامر الحلبي نور. أكّد/).count()) === 1, "the waiting link also shows on أبنائي");
+  ok((await p.getByText(/أضاف سامر الحلبي نور. أكّد/).count()) === 1, "the waiting link also shows on أولادي");
   await openDemo(p);
   await p.getByRole("button", { name: "افتح رابط نور" }).locator("visible=true").first().click();
   await p.waitForTimeout(600);
   ok((await p.getByText("أضاف سامر الحلبي نور", { exact: true }).count()) === 1, "the guardian sees who added which child");
   await p.getByRole("button", { name: "نعم، أؤكّد" }).click();
   await p.waitForTimeout(600);
-  ok((await p.getByText("نور · بكالوريا علمي").locator("visible=true").count()) === 1, "after confirming, the child is on the family's home (أبنائي)");
+  ok((await p.getByText("نور · بكالوريا علمي").locator("visible=true").count()) === 1, "after confirming, the child is on the family's home (أولادي)");
   console.log(`adding a student took ${addSeconds.toFixed(1)}s in automation (the 90s target is for real teachers)`);
 
   ok(errors.length === 0, "no page errors" + (errors.length ? ": " + errors.join(" | ") : ""));

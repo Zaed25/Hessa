@@ -82,7 +82,7 @@ const visible = (p, name) => p.getByRole("button", { name, exact: true }).locato
   await visible(p, "عمري ١٨ سنة أو أكثر").click();
   await visible(p, "لنبدأ").click();
   await p.waitForTimeout(700);
-  ok((await p.getByText(/أضاف سامر الحلبي نور/).count()) === 1, "the new parent sees Samer's link waiting on أبنائي");
+  ok((await p.getByText(/أضاف سامر الحلبي نور/).count()) === 1, "the new parent sees Samer's link waiting on أولادي");
   await visible(p, "تأكيد").click();
   await p.waitForTimeout(500);
   await visible(p, "نعم، أؤكّد").click();

@@ -1,5 +1,5 @@
 // Round 4b journey (PRD §20): a 15-year-old signs up as a student, is asked to link a parent
-// before booking, sends the link; Rana confirms on أبنائي and sees the student. Round 4c: Noor books
+// before booking, sends the link; Rana confirms on أولادي and sees the student. Round 4c: Noor books
 // Lama at home; the request waits for Rana's yes before it reaches Lama.
 // Run: BASE_URL=http://localhost:8097 node e2e/student.cjs
 const { chromium } = require("playwright");
@@ -35,7 +35,7 @@ const field = (p, label) => p.getByLabel(label, { exact: true }).locator("visibl
   await visible(p, "لنبدأ").click();
   await p.waitForTimeout(800);
   ok(p.url().endsWith("/schedule") && (await shown(p, "يجب ربط حساب أهلك قبل أول حجز.")) >= 1, "a 15-year-old lands on جدولي and is asked to link a parent first");
-  ok((await p.getByRole("tab", { name: /أبنائي/ }).count()) === 0, "a student has no أبنائي tab");
+  ok((await p.getByRole("tab", { name: /أولادي/ }).count()) === 0, "a student has no أولادي tab");
 
   await visible(p, "ولي أمري").click();
   await p.waitForTimeout(400);
@@ -52,7 +52,7 @@ const field = (p, label) => p.getByLabel(label, { exact: true }).locator("visibl
   await visible(p, "تسجيل الخروج").click();
   await p.waitForTimeout(500);
   await signIn(p, "0933 222 001");
-  ok((await shown(p, /يريد نور ربط حسابه بك/)) === 1, "Rana sees Noor asking to link on أبنائي");
+  ok((await shown(p, /يريد نور ربط حسابه بك/)) === 1, "Rana sees Noor asking to link on أولادي");
   await visible(p, "تأكيد · نور").click();
   await p.waitForTimeout(600);
   ok((await shown(p, /يريد نور ربط حسابه بك/)) === 0 && (await shown(p, "نور · التاسع")) >= 1, "after confirming, Noor is one of Rana's children");

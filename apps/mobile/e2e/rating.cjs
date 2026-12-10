@@ -1,4 +1,4 @@
-// 5c journey: Karim has had two lessons with Lama, so أبنائي asks Rana to rate her. She gives
+// 5c journey: Karim has had two lessons with Lama, so أولادي asks Rana to rate her. She gives
 // four stars and a comment; the prompt leaves, and Lama's profile shows the comment, unsigned.
 // Run: BASE_URL=http://localhost:8099 node e2e/rating.cjs
 const { chromium } = require("playwright");
@@ -19,7 +19,7 @@ const shown = (p, text) => p.getByText(text).and(p.locator(":not([inert] *)")).c
   await p.goto(B + "/");
   await p.getByText("أهلاً بك في حصّة").waitFor();
   await signIn(p, "0933 222 001");
-  ok((await shown(p, "تمّت حصتان مع لمى الصباغ. ما رأيك؟")) === 1, "أبنائي asks about Lama after two lessons");
+  ok((await shown(p, "تمّت حصتان مع لمى الصباغ. ما رأيك؟")) === 1, "أولادي asks about Lama after two lessons");
   await live(p, "قيّم لمى الصباغ").click();
   await p.waitForTimeout(500);
   ok(await live(p, "أرسل التقييم").isDisabled(), "send waits for the stars");

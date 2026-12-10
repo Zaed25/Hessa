@@ -1,10 +1,10 @@
-/** "أبنائي" (G2): a family adds, edits and archives its own children. */
+/** "أولادي" (G2): a family adds, edits and archives its own children. */
 export const child = {
-  add: "أضف ابناً",
-  addTitle: "أضف ابنك",
+  add: "أضف ولداً",
+  addTitle: "أضف ولدك",
   editTitle: "تعديل · {name}",
   edit: "عدّل",
-  name: "اسم الابن",
+  name: "اسم الولد",
   grade: "الصف",
   area: "المنطقة",
   areaHint: "نستخدمها لنجد أساتذة يأتون إليكم. لا نحفظ العنوان.",
@@ -12,9 +12,9 @@ export const child = {
   added: "أُضيف {name}. يمكنك الآن البحث عن أستاذ له.",
   findTeacher: "ابحث عن أستاذ",
   archiveTitle: "أرشفة",
-  archiveBody: "سيختفي {name} من أبنائي ومن البحث. تبقى الملاحظات والدفتر، ويمكنك استعادته في أي وقت.",
+  archiveBody: "سيختفي {name} من أولادي ومن البحث. تبقى الملاحظات والدفتر، ويمكنك استعادته في أي وقت.",
   archive: "أرشف",
-  archivedList: "⋯ الأبناء المؤرشفون",
+  archivedList: "⋯ الأولاد المؤرشفون",
   restore: "استعادة",
-  searchNoChildren: "أضف ابنك أولاً، لنعرف صفه ومنطقته.",
+  searchNoChildren: "أضف ولدك أولاً، لنعرف صفه ومنطقته.",
 } as const;

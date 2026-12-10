@@ -20,7 +20,7 @@ export const invite = {
   resend: "أرسل الرابط مرة أخرى",
   offerPlan: "أرسل عرض خطة",
   joinTitle: "أضاف {teacher} {child}",
-  joinBody: "{child} · {grade} · {subject}. إن كان هذا ابنك أو ابنتك، أكّد لترى مواعيده وملاحظاته وحسابه.",
+  joinBody: "{child} · {grade} · {subject}. إن كان هذا ولدك، أكّد لترى مواعيده وملاحظاته وحسابه.",
   joinYes: "نعم، أؤكّد",
   joinTeacher: "هذا الرابط لولي الأمر. افتحه من حساب ولي الأمر.",
   joinMissing: "لم نجد هذا الرابط. اطلب من الأستاذ إرساله مرة أخرى.",

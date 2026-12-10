@@ -35,7 +35,7 @@ export const auth = {
   area: "منطقتك",
   start: "لنبدأ",
   signOut: "تسجيل الخروج",
-  joinSignIn: "سجّل الدخول لتأكيد أنه ابنك",
-  waiting: "أضاف {teacher} {child}. أكّد أنه ابنك لترى مواعيده وحسابه.",
+  joinSignIn: "سجّل الدخول لتأكيد أنه ولدك",
+  waiting: "أضاف {teacher} {child}. أكّد أنه ولدك لترى مواعيده وحسابه.",
   confirm: "تأكيد",
 };

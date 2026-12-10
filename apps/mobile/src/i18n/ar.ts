@@ -51,8 +51,8 @@ export const ar = {
     callGuardian: "اتصل بأهل {name}",
     question: "لديك سؤال عن الحساب؟",
   },
-  modes: { teacher_home: "عند الأستاذ", student_home: "عند الطالب", online: "عن بُعد" },
-  tabs: { search: "ابحث عن أستاذ", searchShort: "البحث", requests: "طلباتي", day: "يومي", inbox: "الطلبات", schedule: "جدولي", plans: "الخطط", children: "أبنائي", students: "طلابي" },
+  modes: { teacher_home: "عند الأستاذ", student_home: "عند الطالب", online: "أونلاين" },
+  tabs: { search: "ابحث عن أستاذ", searchShort: "البحث", requests: "طلباتي", day: "يومي", inbox: "الطلبات", schedule: "جدولي", plans: "الخطط", children: "أولادي", students: "طلابي" },
   search: {
     child: "الطالب",
     subject: "المادة",
@@ -261,8 +261,8 @@ export const ar = {
   child,
   student,
   children: {
-    empty: "لا يوجد أبناء بعد",
-    emptyBody: "عندما يرسل لك أستاذ أبنائك رابطاً من حصّة، افتحه وسنضيف ابنك هنا. أو ابحث عن أستاذ من تبويب \"ابحث عن أستاذ\".",
+    empty: "لا يوجد أولاد بعد",
+    emptyBody: "عندما يرسل لك أستاذ أولادك رابطاً من حصّة، افتحه وسنضيف ولدك هنا. أو ابحث عن أستاذ من تبويب \"ابحث عن أستاذ\".",
     next: "الحصة القادمة: {time} · {teacher}",
     noNext: "لا توجد حصة قادمة محجوزة",
     lastNote: "آخر ملاحظة: {covered}",
