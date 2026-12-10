@@ -17,6 +17,14 @@ function matches(said: string[], name: string[]): boolean {
  * An exact full-name match wins over prefixes ("سامي" over "سامية").
  */
 export function resolveMention(said: string, roster: RosterEntry[]): MentionMatch {
+  const match = byWords(said, roster);
+  // "وسامر" is "and Samer" ... unless a student is really called وائل or وسام: those win above.
+  const stripped = normalizeArabic(said);
+  if (match.kind === "none" && stripped.length > 3 && stripped.startsWith("و")) return byWords(stripped.slice(1), roster);
+  return match;
+}
+
+function byWords(said: string, roster: RosterEntry[]): MentionMatch {
   const words = normalizeArabic(said).split(" ").filter(Boolean);
   if (words.length === 0) return { kind: "none" };
   const named = roster.map((r) => ({ id: r.id, words: normalizeArabic(r.name).split(" ") }));

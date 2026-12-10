@@ -34,6 +34,12 @@ describe("resolveMention", () => {
     expect(resolveMention("سامي", close)).toEqual({ kind: "one", id: "a" });
   });
 
+  it("reads a leading «و» as «and» only when no student's name starts with it", () => {
+    expect(resolveMention("وسامر", roster)).toEqual({ kind: "one", id: "s2" });
+    const wael = [...roster, { id: "w", name: "وائل" }];
+    expect(resolveMention("وائل", wael)).toEqual({ kind: "one", id: "w" });
+  });
+
   it("finds nobody for an unknown or empty name", () => {
     expect(resolveMention("كريم", roster)).toEqual({ kind: "none" });
     expect(resolveMention("  ", roster)).toEqual({ kind: "none" });
@@ -94,6 +100,28 @@ describe("resolveIntents", () => {
       { code: "already_recorded", studentId: "s3" },
       { code: "empty_note" },
     ]);
+  });
+
+  it("records the latest started lesson, and says when the lesson has not started yet", () => {
+    const days = {
+      roster,
+      today: [
+        { id: "old", studentId: "s1", state: "open" as const },
+        { id: "new", studentId: "s1", state: "open" as const },
+        { id: "later", studentId: "s2", state: "upcoming" as const },
+      ],
+    };
+    expect(resolveIntents([{ kind: "attendance", who: { name: "أحمد" }, outcome: "done" }], days).actions[0]).toMatchObject({ lessonId: "new" });
+    expect(resolveIntents([{ kind: "attendance", who: { name: "سامر" }, outcome: "done" }], days).questions).toEqual([{ code: "not_started", studentId: "s2" }]);
+  });
+
+  it("uses the student the teacher picked, even when names still collide", () => {
+    const same = [{ id: "a", name: "أحمد علي" }, { id: "b", name: "أحمد علي الخطيب" }];
+    const days = { roster: same, today: [{ id: "lb", studentId: "b", state: "open" as const }] };
+    const said = [{ kind: "attendance" as const, who: { name: "أحمد علي" }, outcome: "done" as const }];
+    expect(resolveIntents(said, days).questions[0]).toMatchObject({ code: "which_student" });
+    const picked = [{ kind: "attendance" as const, who: { name: "أحمد علي", id: "b" }, outcome: "done" as const }];
+    expect(resolveIntents(picked, days).actions).toEqual([{ kind: "record_attendance", lessonId: "lb", studentId: "b", outcome: "done" }]);
   });
 
   it("never records the same lesson twice in one card", () => {

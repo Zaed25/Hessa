@@ -1,11 +1,12 @@
 import { addDays, lessonsNeedingNote, toLocal } from "@hessa/domain";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ScrollView } from "react-native";
 import { Chip, EmptyState, space, Text } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
 import type { Lesson } from "../../data/types";
 import { ar } from "../../i18n/ar";
 import { fill, formatDate, formatDayLabel, formatNumber } from "../../lib/format";
+import { DayAssistant } from "../assistant/DayAssistant";
 import { nameOf } from "../shared/labels";
 import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
@@ -22,9 +23,13 @@ export function DayScreen() {
   const recorder = useRecordLesson();
   const today = toLocal(now).date;
   const [date, setDate] = useState(today);
+  const showToday = useCallback(() => setDate(today), [today]);
+  const footer = data.data ? (
+    <DayAssistant teacherId={session.userId} now={now} lessons={data.data.lessons} students={data.data.students} onShowDay={showToday} />
+  ) : undefined;
 
   return (
-    <Screen>
+    <Screen footer={footer}>
       <SetupBanner teacherId={session.userId} />
       <Text variant="heading">{formatDate(date)}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>

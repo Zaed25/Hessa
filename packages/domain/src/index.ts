@@ -46,3 +46,4 @@ export * from "./assistant/spoken-amount";
 export * from "./assistant/mentions";
 export * from "./assistant/resolve";
 export * from "./assistant/phrases";
+export * from "./assistant/search";

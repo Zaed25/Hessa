@@ -10,6 +10,7 @@ import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { inputStyle } from "../shared/inputStyle";
 import { Section } from "../shared/Section";
+import { QuickNote } from "../assistant/QuickNote";
 
 const RATINGS = Object.keys(ar.note.ratings) as NoteRating[];
 
@@ -48,6 +49,7 @@ function NoteForm({ lessonId, title, initial }: { lessonId: string; title: strin
   return (
     <Screen footer={<Button label={ar.note.save} disabled={!covered.trim()} onPress={save} />}>
       <Text color={colors.muted}>{title}</Text>
+      <QuickNote onFill={(n) => { setCovered(n.covered); setHomework(n.homework); }} />
       <Section title={ar.note.rating}>
         <Row wrap>{RATINGS.map((r) => <Chip key={r} label={ar.note.ratings[r]} selected={r === rating} onPress={() => setRating(r)} />)}</Row>
       </Section>

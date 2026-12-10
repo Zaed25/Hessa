@@ -12,6 +12,7 @@ import { QueryGate } from "../shared/QueryGate";
 import { Screen } from "../shared/Screen";
 import { Section } from "../shared/Section";
 import { LinkGuardianBanner } from "../student-account/LinkGuardianBanner";
+import { SearchAsk } from "../assistant/SearchAsk";
 import { FilterPanel } from "./FilterPanel";
 import { TeacherCard } from "./TeacherCard";
 import { useCatalog, useGuardianChildren, useTeacherSearch } from "./useTeacherSearch";
@@ -29,6 +30,15 @@ export function SearchScreen() {
   return (
     <Screen>
       <LinkGuardianBanner />
+      <SearchAsk
+        subjects={catalog.data?.subjects}
+        children={children.data}
+        onApply={(r) => {
+          if (r.subjectId) setSubjectId(r.subjectId);
+          if (r.childId) setChildId(r.childId);
+          setFilters(r.filters);
+        }}
+      />
       {session.role === "student" ? null : (
       <Section title={ar.search.child}>
         <Row wrap>

@@ -4,8 +4,11 @@
  * boundary, then these rules resolve them against the teacher's own data, locally.
  */
 
-/** A person as the teacher said it ("أحمد"). Names are resolved here, never by the model. */
-export type Mention = { name: string };
+/**
+ * A person as the teacher said it ("أحمد"). Names are resolved here, never by the model.
+ * `id` is set only after the teacher picked one student from "أيّ أحمد؟".
+ */
+export type Mention = { name: string; id?: string };
 
 export type TeacherIntent =
   /** "سامر غاب" / "خلصت حصة أحمد" */
@@ -23,12 +26,18 @@ export interface RosterEntry {
   name: string;
 }
 
-/** A lesson of the teacher's current day, as the resolver sees it. */
+/**
+ * A lesson the teacher may be talking about: today's, plus earlier ones still waiting to be
+ * recorded. In time order.
+ */
 export interface DayLesson {
   id: string;
   studentId: string;
-  /** open: still scheduled. done: it happened (a note can follow). closed: absent or cancelled. */
-  state: "open" | "done" | "closed";
+  /**
+   * open: started and not recorded yet. upcoming: not started (only apologising is possible).
+   * done: it happened (a note can follow). closed: absent or cancelled.
+   */
+  state: "open" | "upcoming" | "done" | "closed";
 }
 
 /** One write, ready for the confirmation card. Executed only after "ثبّت". */
@@ -43,6 +52,7 @@ export type Clarification =
   | { code: "unknown_student"; name: string }
   | { code: "no_lesson_today"; studentId: string }
   | { code: "already_recorded"; studentId: string }
+  | { code: "not_started"; studentId: string }
   | { code: "amount_unclear"; text: string }
   | { code: "which_lesson" }
   | { code: "empty_note" };

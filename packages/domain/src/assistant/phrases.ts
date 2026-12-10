@@ -28,7 +28,8 @@ export const TEACHER_PHRASES: Phrase[] = [
     said: "أحمد دفع ستمية وسامر غاب",
     intents: [
       { kind: "payment", who: who("أحمد"), amountText: "ستمية" },
-      { kind: "attendance", who: who("سامر"), outcome: "student_absent" },
+      // The model may keep the «و» of «وسامر»; the rules resolve both, so score on resolved actions.
+      { kind: "attendance", who: who("وسامر"), outcome: "student_absent" },
     ],
   },
   {

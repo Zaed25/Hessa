@@ -10,7 +10,9 @@ export interface ResolveContext {
 
 type Step = { action: AssistantAction } | { question: Clarification } | { showDay: true };
 
-function student(name: string, ctx: ResolveContext): { id: string } | { question: Clarification } {
+function student(who: { name: string; id?: string }, ctx: ResolveContext): { id: string } | { question: Clarification } {
+  const { name, id } = who;
+  if (id && ctx.roster.some((r) => r.id === id)) return { id };
   const m = resolveMention(name, ctx.roster);
   if (m.kind === "one") return { id: m.id };
   if (m.kind === "many") return { question: { code: "which_student", name, candidates: m.ids } };
@@ -21,12 +23,15 @@ function student(name: string, ctx: ResolveContext): { id: string } | { question
 function openLesson(studentId: string, ctx: ResolveContext): { lesson: DayLesson } | { question: Clarification } {
   const theirs = ctx.today.filter((l) => l.studentId === studentId);
   if (theirs.length === 0) return { question: { code: "no_lesson_today", studentId } };
-  const open = theirs.find((l) => l.state === "open");
-  return open ? { lesson: open } : { question: { code: "already_recorded", studentId } };
+  // The latest one that started: "غابت ليان" today is about today, not last week.
+  const open = theirs.filter((l) => l.state === "open").at(-1);
+  if (open) return { lesson: open };
+  if (theirs.some((l) => l.state === "upcoming")) return { question: { code: "not_started", studentId } };
+  return { question: { code: "already_recorded", studentId } };
 }
 
 function attendance(intent: Extract<TeacherIntent, { kind: "attendance" }>, ctx: ResolveContext): Step {
-  const s = student(intent.who.name, ctx);
+  const s = student(intent.who, ctx);
   if ("question" in s) return s;
   const l = openLesson(s.id, ctx);
   if ("question" in l) return l;
@@ -34,7 +39,7 @@ function attendance(intent: Extract<TeacherIntent, { kind: "attendance" }>, ctx:
 }
 
 function payment(intent: Extract<TeacherIntent, { kind: "payment" }>, ctx: ResolveContext): Step {
-  const s = student(intent.who.name, ctx);
+  const s = student(intent.who, ctx);
   if ("question" in s) return s;
   const amount = parseSpokenAmount(intent.amountText);
   if (amount <= 0) return { question: { code: "amount_unclear", text: intent.amountText } };
@@ -50,7 +55,7 @@ function note(intent: Extract<TeacherIntent, { kind: "note" }>, ctx: ResolveCont
   if (!covered) return { question: { code: "empty_note" } };
   let pool = ctx.today.filter((l) => l.state === "done");
   if (intent.who) {
-    const s = student(intent.who.name, ctx);
+    const s = student(intent.who, ctx);
     if ("question" in s) return s;
     pool = pool.filter((l) => l.studentId === s.id);
     if (pool.length === 0) return { question: { code: "no_lesson_today", studentId: s.id } };

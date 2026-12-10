@@ -12,6 +12,7 @@ import { notices } from "./notices";
 import { reviews } from "./reviews";
 import { income } from "./income";
 import { myProfile } from "./myProfile";
+import { assistant } from "./assistant";
 
 export const ar = {
   format: {
@@ -253,6 +254,7 @@ export const ar = {
   reviews,
   income,
   myProfile,
+  assistant,
   invite,
   auth,
   setup,

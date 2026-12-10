@@ -1,4 +1,4 @@
-import type { MonthIncome, MonthKey, DeletionImpact, Notice, ReviewError, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, TrialError } from "@hessa/domain";
+import type { MonthIncome, MonthKey, DeletionImpact, Notice, ReviewError, NoticePrefs, Account, AgeBand, BookingActor, StudentError, StudentPolicy, ChildDraft, ChildError, BookingError, HolidayError, ScheduleException, WeeklyWindow, CancellationPolicy, OfferingDraft, OfferingImpact, ScheduleError, SetupError, SetupStep, TeacherSchedule, LoginError, NewAccount, DeclineReason, InviteError, FamilyCancellation, Instant, LedgerError, LedgerSummary, LocalDate, Occurrence, PaymentMethod, PlanError, PlanSlot, RecordError, Result, SearchIntent, TeacherIntent, TrialError } from "@hessa/domain";
 import type { GuardianLink, Charge, Invite, LedgerRecord, Lesson, Mode, Named, NoteRating, Offering, PlanRecord, ProgressNote, Review, Session, Student, Teacher, TrialRequestRecord } from "./types";
 
 /*
@@ -283,6 +283,20 @@ export interface ReviewRepository {
 }
 
 /** Mockup-only controls: who is signed in, and a clock the demo panel can move. */
+/**
+ * The assistant's language step (docs/ai-plan.md): words in, intents out. It never writes;
+ * the screens resolve intents with the @hessa/domain rules and act through the other
+ * repositories after "ثبّت". The memory version is a rule-based stand-in for the model.
+ * TODO(backend): the API calls the model through the AI router, validates its JSON with Zod,
+ * and sends only the sentence: no roster, no names of minors, no numbers.
+ */
+export interface AssistantRepository {
+  teacher(text: string): Promise<Result<TeacherIntent[], AssistantError>>;
+  search(text: string): Promise<Result<SearchIntent, AssistantError>>;
+}
+
+export type AssistantError = "not_understood" | "unavailable";
+
 export interface DemoRepository {
   /** Null until someone signs in. */
   session(): Session | null;
@@ -308,5 +322,6 @@ export interface Repositories {
   account: AccountRepository;
   notices: NoticeRepository;
   reviews: ReviewRepository;
+  assistant: AssistantRepository;
   demo: DemoRepository;
 }
