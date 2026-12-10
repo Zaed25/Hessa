@@ -16,9 +16,7 @@ export type TeacherIntent =
   /** "أحمد دفع ستمية": the amount is the spoken text, read by parseSpokenAmount. */
   | { kind: "payment"; who: Mention; amountText: string }
   /** "أخدنا المعادلات، والواجب تمارين ٥" after a lesson. */
-  | { kind: "note"; who?: Mention; covered: string; homework?: string }
-  /** "شو عندي اليوم؟": a read, no confirmation needed. */
-  | { kind: "show_day" };
+  | { kind: "note"; who?: Mention; covered: string; homework?: string };
 
 /** A student on the teacher's roster, as the resolver sees it. */
 export interface RosterEntry {
@@ -57,9 +55,10 @@ export type Clarification =
   | { code: "which_lesson" }
   | { code: "empty_note" };
 
-/** The whole sentence, resolved: what to confirm, what to ask, and whether to just show the day. */
+/** The whole sentence, resolved: what to confirm, and what to ask. */
 export interface AssistantPlan {
   actions: AssistantAction[];
   questions: Clarification[];
-  showDay: boolean;
+  /** What was said but will not be written on "ثبّت", so the card can say so (PRD §22). */
+  skipped: TeacherIntent[];
 }

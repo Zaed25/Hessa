@@ -28,18 +28,26 @@ export function NoteEditorScreen({ lessonId }: { lessonId: string }) {
   return (
     <QueryGate query={data}>
       {({ lesson, existing, last, student }) => !lesson ? <Banner tone="danger" text={ar.lesson.notFound} /> : (
-        <NoteForm lessonId={lessonId} title={`${student?.name ?? ""} · ${formatDateTime(lesson.start)}`}
-          initial={existing ?? { covered: last?.covered ?? "", homework: "", rating: "good" }} />
+        <NoteForm lessonId={lessonId} title={`${student?.name ?? ""} · ${formatDateTime(lesson.start)}`} people={student ? [{ id: student.id, name: student.name }] : []}
+          initial={existing ?? { covered: last?.covered ?? "", homework: "" }} />
       )}
     </QueryGate>
   );
 }
 
-function NoteForm({ lessonId, title, initial }: { lessonId: string; title: string; initial: { covered: string; homework: string; rating: NoteRating } }) {
+interface FormProps {
+  lessonId: string;
+  title: string;
+  /** Masked before the sentence goes to the assistant. */
+  people: { id: string; name: string }[];
+  initial: { covered: string; homework: string; rating?: NoteRating };
+}
+
+function NoteForm({ lessonId, title, people, initial }: FormProps) {
   const repos = useRepos();
   const [covered, setCovered] = useState(initial.covered);
   const [homework, setHomework] = useState(initial.homework);
-  const [rating, setRating] = useState<NoteRating>(initial.rating);
+  const [rating, setRating] = useState<NoteRating | undefined>(initial.rating);
   const [error, setError] = useState<string>();
   const save = async () => {
     const result = await repos.notes.save({ lessonId, covered, homework, rating });
@@ -49,7 +57,7 @@ function NoteForm({ lessonId, title, initial }: { lessonId: string; title: strin
   return (
     <Screen footer={<Button label={ar.note.save} disabled={!covered.trim()} onPress={save} />}>
       <Text color={colors.muted}>{title}</Text>
-      <QuickNote onFill={(n) => { setCovered(n.covered); setHomework(n.homework); }} />
+      <QuickNote people={people} onFill={(n) => { setCovered(n.covered); setHomework(n.homework); }} />
       <Section title={ar.note.rating}>
         <Row wrap>{RATINGS.map((r) => <Chip key={r} label={ar.note.ratings[r]} selected={r === rating} onPress={() => setRating(r)} />)}</Row>
       </Section>

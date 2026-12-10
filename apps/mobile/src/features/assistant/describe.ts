@@ -1,4 +1,4 @@
-import type { AssistantAction, Clarification } from "@hessa/domain";
+import type { AssistantAction, Clarification, TeacherIntent } from "@hessa/domain";
 import { ar } from "../../i18n/ar";
 import { fill, formatMoney } from "../../lib/format";
 
@@ -19,8 +19,10 @@ export function describeAction(a: AssistantAction, nameOf: NameOf, whenOf: WhenO
     case "log_payment":
       return fill(t.action.payment, { name, amount: formatMoney(a.amount) });
     case "write_note": {
-      const line = fill(t.action.note, { name, covered: a.covered });
-      return a.homework ? `${line}\n${fill(t.action.homework, { homework: a.homework })}` : line;
+      const lines = [fill(t.action.note, { name, covered: a.covered })];
+      if (a.homework) lines.push(fill(t.action.homework, { homework: a.homework }));
+      lines.push(t.action.noteSeenBy);
+      return lines.join("\n");
     }
   }
 }
@@ -40,5 +42,17 @@ export function describeQuestion(q: Clarification, nameOf: NameOf): string {
     case "which_lesson":
     case "empty_note":
       return t.question[q.code];
+  }
+}
+
+/** Something said that "ثبّت" will not write, in the teacher's own words (PRD §22.6). */
+export function describeSkipped(i: TeacherIntent): string {
+  switch (i.kind) {
+    case "attendance":
+      return fill(i.outcome === "done" ? t.action.done : t.action.absent, { name: i.who.name });
+    case "payment":
+      return fill(t.skippedPayment, { name: i.who.name, amount: i.amountText });
+    case "note":
+      return fill(t.skippedNote, { covered: i.covered });
   }
 }

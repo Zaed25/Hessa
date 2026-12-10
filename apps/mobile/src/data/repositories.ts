@@ -186,7 +186,7 @@ export interface LedgerRepository {
 export interface NoteRepository {
   forStudent(studentId: string): Promise<ProgressNote[]>;
   forLesson(lessonId: string): Promise<ProgressNote | undefined>;
-  save(input: { lessonId: string; covered: string; homework: string; rating: NoteRating }): Promise<Result<ProgressNote, "not_found" | "not_done">>;
+  save(input: { lessonId: string; covered: string; homework: string; rating?: NoteRating }): Promise<Result<ProgressNote, "not_found" | "not_done">>;
 }
 
 export interface PlanDraft {
@@ -287,8 +287,9 @@ export interface ReviewRepository {
  * The assistant's language step (docs/ai-plan.md): words in, intents out. It never writes;
  * the screens resolve intents with the @hessa/domain rules and act through the other
  * repositories after "ثبّت". The memory version is a rule-based stand-in for the model.
- * TODO(backend): the API calls the model through the AI router, validates its JSON with Zod,
- * and sends only the sentence: no roster, no names of minors, no numbers.
+ * The text is already masked: callers go through features/assistant/ask.ts, which turns the
+ * user's own students' and children's names into tokens on the phone (PRD §22.3).
+ * TODO(backend): the API calls one provider, validates its JSON with Zod, and stores no audio.
  */
 export interface AssistantRepository {
   teacher(text: string): Promise<Result<TeacherIntent[], AssistantError>>;

@@ -47,3 +47,4 @@ export * from "./assistant/mentions";
 export * from "./assistant/resolve";
 export * from "./assistant/phrases";
 export * from "./assistant/search";
+export * from "./assistant/mask";

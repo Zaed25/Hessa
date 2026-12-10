@@ -165,7 +165,8 @@ export interface ProgressNote {
   studentId: string;
   covered: string;
   homework: string;
-  rating: NoteRating;
+  /** Only when the teacher chose one; the assistant never rates (PRD §22.7). */
+  rating?: NoteRating;
   at: Instant;
 }
 

@@ -10,7 +10,7 @@ export function NoteCard({ note, subtitle }: { note: ProgressNote; subtitle?: st
     <Card>
       <Row style={{ justifyContent: "space-between" }}>
         <Text variant="caption" color={colors.muted}>{formatDateTime(note.at)}</Text>
-        <Badge tone={TONES[note.rating]} label={ar.note.ratings[note.rating]} />
+        {note.rating ? <Badge tone={TONES[note.rating]} label={ar.note.ratings[note.rating]} /> : null}
       </Row>
       {subtitle ? <Text variant="caption" color={colors.muted}>{subtitle}</Text> : null}
       <Text variant="label">{note.covered}</Text>

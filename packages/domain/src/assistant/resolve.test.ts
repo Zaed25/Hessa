@@ -134,8 +134,14 @@ describe("resolveIntents", () => {
     expect(plan.questions).toEqual([{ code: "already_recorded", studentId: "s1" }]);
   });
 
-  it("shows the day without any write", () => {
-    expect(resolveIntents([{ kind: "show_day" }], ctx)).toEqual({ actions: [], questions: [], showDay: true });
+  it("lists what will not be written, next to what will", () => {
+    const said = [
+      { kind: "payment" as const, who: { name: "أحمد" }, amountText: "ستمية" },
+      { kind: "attendance" as const, who: { name: "كريم" }, outcome: "student_absent" as const },
+    ];
+    const plan = resolveIntents(said, ctx);
+    expect(plan.actions).toHaveLength(1);
+    expect(plan.skipped).toEqual([said[1]]);
   });
 
   it("resolves every sample phrase without an unknown student", () => {

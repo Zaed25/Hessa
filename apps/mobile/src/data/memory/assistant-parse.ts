@@ -81,7 +81,6 @@ function attendance(t: string): Found[] {
 /** A teacher's sentence → intents, in the order said. Empty means not understood. */
 export function parseTeacherSentence(text: string): TeacherIntent[] {
   const t = text.trim();
-  if (/شو\s+عندي|جدولي|جدول\s+اليوم|ماذا\s+لدي/.test(t)) return [{ kind: "show_day" }];
   const found = attendance(t);
   for (const p of payments(t)) found.push({ at: p.kind === "payment" ? t.indexOf(p.who.name) : 0, intent: p });
   const n = note(t);
@@ -99,9 +98,9 @@ function modesOf(t: string): SearchIntent["modes"] {
   return undefined;
 }
 
-/** Every word may be a child's name; "لسلمى" also tries "سلمى". The rules keep the one that matches. */
+/** The children's names arrive as tokens ("لS1"), the way the model will see them (PRD §22.3). */
 function childHints(t: string): string[] {
-  return t.split(/[\s،,]+/).filter((w) => w.length > 2).flatMap((w) => (w.startsWith("ل") ? [w.slice(1), w] : [w]));
+  return [...t.matchAll(/[A-Z]\d+/g)].map((m) => m[0]);
 }
 
 /** A known subject, or the word after "أستاذ" so an unknown one ("كيمياء") can be named back. */

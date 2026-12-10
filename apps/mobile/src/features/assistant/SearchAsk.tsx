@@ -6,6 +6,7 @@ import type { Named } from "../../data/types";
 import { ar } from "../../i18n/ar";
 import { fill, formatMoney } from "../../lib/format";
 import { nameOf } from "../shared/labels";
+import { askSearch } from "./ask";
 import { AssistantInput } from "./AssistantInput";
 
 const t = ar.assistant.search;
@@ -38,7 +39,7 @@ export function SearchAsk({ subjects = [], children = [], onApply }: Props) {
   const [message, setMessage] = useState<{ tone: "brand" | "warning"; text: string }>();
   const ask = async (text: string) => {
     setBusy(true);
-    const r = await repos.assistant.search(text);
+    const r = await askSearch(repos.assistant, text, children);
     setBusy(false);
     if (!r.ok) return setMessage({ tone: "warning", text: t.notUnderstood });
     const resolved = resolveSearchIntent(r.value, { subjects, children });

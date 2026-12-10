@@ -19,8 +19,9 @@ describe("parseSearchSentence", () => {
     });
   });
 
-  it("offers every word as a possible child name, with and without «ل»", () => {
-    expect(parseSearchSentence("رياضيات لكريم")?.childHints).toEqual(expect.arrayContaining(["كريم"]));
+  it("reads children only from the masked tokens, never every word", () => {
+    expect(parseSearchSentence("رياضيات لS1 بالبيت")?.childHints).toEqual(["S1"]);
+    expect(parseSearchSentence("رياضيات لكريم")?.childHints).toEqual([]);
   });
 
   it("reads a home lesson and a verified-only request", () => {

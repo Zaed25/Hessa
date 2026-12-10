@@ -14,8 +14,6 @@ export interface Phrase {
 const who = (name: string) => ({ name });
 
 export const TEACHER_PHRASES: Phrase[] = [
-  { said: "شو عندي اليوم؟", intents: [{ kind: "show_day" }] },
-  { said: "ما هو جدولي اليوم", intents: [{ kind: "show_day" }] },
   { said: "سامر غاب", intents: [{ kind: "attendance", who: who("سامر"), outcome: "student_absent" }] },
   { said: "سامر ما إجا اليوم", intents: [{ kind: "attendance", who: who("سامر"), outcome: "student_absent" }] },
   { said: "خلصت حصة أحمد", intents: [{ kind: "attendance", who: who("أحمد"), outcome: "done" }] },

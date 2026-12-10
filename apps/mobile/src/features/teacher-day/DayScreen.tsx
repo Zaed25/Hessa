@@ -1,5 +1,5 @@
 import { addDays, lessonsNeedingNote, toLocal } from "@hessa/domain";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { ScrollView } from "react-native";
 import { Chip, EmptyState, space, Text } from "@hessa/ui";
 import { useDemo } from "../../data/provider";
@@ -23,9 +23,8 @@ export function DayScreen() {
   const recorder = useRecordLesson();
   const today = toLocal(now).date;
   const [date, setDate] = useState(today);
-  const showToday = useCallback(() => setDate(today), [today]);
   const footer = data.data ? (
-    <DayAssistant teacherId={session.userId} now={now} lessons={data.data.lessons} students={data.data.students} onShowDay={showToday} />
+    <DayAssistant teacherId={session.userId} now={now} lessons={data.data.lessons} students={data.data.students} />
   ) : undefined;
 
   return (

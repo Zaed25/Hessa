@@ -16,7 +16,9 @@ export const assistant = {
   cancel: "إلغاء",
   saved: "تم. سُجّل كل شيء.",
   savedPartly: "سُجّل جزء فقط. ما لم يُسجّل:",
-  showDay: "هذا جدولك اليوم.",
+  notSaved: "لن يُسجَّل: {lines}",
+  skippedPayment: "دفعة {amount} من {name}",
+  skippedNote: "ملاحظة: {covered}",
   example: {
     absent: "غياب {name}",
     paid: "قبضت ستمئة من {name}",
@@ -28,6 +30,7 @@ export const assistant = {
     payment: "دفعة {amount} نقداً من {name}",
     note: "ملاحظة لـ{name}: {covered}",
     homework: "الواجب: {homework}",
+    noteSeenBy: "يراها الطالب وولي الأمر المرتبط إن وُجد.",
   },
   question: {
     which_student: "أيّ «{name}» تقصد؟",

@@ -28,6 +28,7 @@ async function teacherDay(p) {
   ok((await shown(p, "هل هذا صحيح؟")) === 1, "a sentence becomes a confirmation card");
   ok((await shown(p, /دفعة ٦٠٠ ل.س نقداً من ليان/)) === 1, "the payment is read from spoken words, and says cash");
   ok((await shown(p, /لا يوجد طالب باسم «كريم»/)) === 1, "a name that is not Samer's student is asked about, not guessed");
+  ok((await shown(p, "لن يُسجَّل: غياب كريم")) === 1, "the card says what ثبّت will not write");
   await shot(p, "ai-1-confirm");
   await visible(p, "ثبّت").click();
   await p.waitForTimeout(500);
@@ -36,6 +37,7 @@ async function teacherDay(p) {
   await say(p, "جملة للمساعد", "انتهت حصة ليان، أخذنا المعادلات والواجب تمارين الصفحة ٤٠");
   ok((await shown(p, /حصة ليان تمّت/)) === 1 && (await shown(p, /ملاحظة لـليان: المعادلات/)) === 1, "attendance and the note come from one sentence");
   ok((await shown(p, /حصة ليان تمّت \(.*الأربعاء/)) === 1, "an older un-recorded lesson shows its day before ثبّت");
+  ok((await shown(p, /يراها الطالب وولي الأمر المرتبط/)) === 1, "the card says who will read the note");
   await shot(p, "ai-2-done-note");
   await visible(p, "ثبّت").click();
   await p.waitForTimeout(500);

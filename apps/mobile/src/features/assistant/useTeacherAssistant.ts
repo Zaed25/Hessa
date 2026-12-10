@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRepos } from "../../data/provider";
 import type { Repositories } from "../../data/repositories";
 import { errorText } from "../../i18n/ar";
+import { askTeacher } from "./ask";
 
 export type AssistantState =
   | { kind: "idle" }
@@ -17,16 +18,15 @@ export interface AssistantContext {
   today: DayLesson[];
 }
 
-/** Not said by the teacher, so the card shows them: cash (PRD §19, cash first) and an ordinary lesson. */
+/** Not said by the teacher, so the card says it: cash (PRD §19, cash first). No rating is ever made up. */
 export const ASSISTANT_PAYMENT_METHOD = "cash";
-export const ASSISTANT_NOTE_RATING = "good";
 
 /** Runs one confirmed action through the same repositories the buttons use. */
 async function run(repos: Repositories, teacherId: string, a: AssistantAction): Promise<string | undefined> {
   const r =
     a.kind === "record_attendance" ? await repos.lessons.record({ lessonId: a.lessonId, status: a.outcome })
     : a.kind === "log_payment" ? await repos.ledger.logPayment({ teacherId, studentId: a.studentId, amount: a.amount, method: ASSISTANT_PAYMENT_METHOD })
-    : await repos.notes.save({ lessonId: a.lessonId, covered: a.covered, homework: a.homework ?? "", rating: ASSISTANT_NOTE_RATING });
+    : await repos.notes.save({ lessonId: a.lessonId, covered: a.covered, homework: a.homework ?? "" });
   return r.ok ? undefined : r.error;
 }
 
@@ -43,7 +43,7 @@ export function useTeacherAssistant(ctx: AssistantContext) {
   async function ask(text: string) {
     if (!text.trim()) return;
     setState({ kind: "busy" });
-    const r = await repos.assistant.teacher(text);
+    const r = await askTeacher(repos.assistant, text, ctx.roster);
     if (r.ok) plan(r.value);
     else setState({ kind: "error", code: r.error });
   }

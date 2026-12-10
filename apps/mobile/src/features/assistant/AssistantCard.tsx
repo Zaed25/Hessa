@@ -2,7 +2,7 @@ import type { AssistantPlan, Clarification, RosterEntry } from "@hessa/domain";
 import { Banner, Button, Card, Chip, colors, Row, Text } from "@hessa/ui";
 import { ar } from "../../i18n/ar";
 import { fill } from "../../lib/format";
-import { describeAction, describeQuestion, type WhenOf } from "./describe";
+import { describeAction, describeQuestion, describeSkipped, type WhenOf } from "./describe";
 import type { AssistantState } from "./useTeacherAssistant";
 
 interface Props {
@@ -50,10 +50,12 @@ function PlanCard({ plan, nameOf, whenOf, onConfirm, onChoose, onClose }: PlanPr
   const writes = plan.actions.length > 0;
   return (
     <Card>
-      {plan.showDay && !writes ? <Text variant="label">{ar.assistant.showDay}</Text> : null}
       {writes ? <Text variant="heading">{ar.assistant.confirmTitle}</Text> : null}
       {plan.actions.map((a, i) => <Text key={i}>{fill(ar.assistant.bullet, { line: describeAction(a, nameOf, whenOf) })}</Text>)}
       {plan.questions.map((q, i) => <Question key={i} q={q} nameOf={nameOf} onChoose={onChoose} />)}
+      {writes && plan.skipped.length > 0 ? (
+        <Text color={colors.warning}>{fill(ar.assistant.notSaved, { lines: plan.skipped.map(describeSkipped).join("، ") })}</Text>
+      ) : null}
       {writes ? <Button label={ar.assistant.confirm} onPress={onConfirm} /> : null}
       <Button kind="ghost" label={ar.assistant.cancel} onPress={onClose} />
     </Card>

@@ -8,7 +8,7 @@ export interface ResolveContext {
   today: DayLesson[];
 }
 
-type Step = { action: AssistantAction } | { question: Clarification } | { showDay: true };
+type Step = { action: AssistantAction } | { question: Clarification };
 
 function student(who: { name: string; id?: string }, ctx: ResolveContext): { id: string } | { question: Clarification } {
   const { name, id } = who;
@@ -74,8 +74,6 @@ function step(intent: TeacherIntent, ctx: ResolveContext): Step {
       return payment(intent, ctx);
     case "note":
       return note(intent, ctx);
-    case "show_day":
-      return { showDay: true };
   }
 }
 
@@ -85,12 +83,14 @@ function step(intent: TeacherIntent, ctx: ResolveContext): Step {
  * recorded twice in one card.
  */
 export function resolveIntents(intents: TeacherIntent[], ctx: ResolveContext): AssistantPlan {
-  const plan: AssistantPlan = { actions: [], questions: [], showDay: false };
+  const plan: AssistantPlan = { actions: [], questions: [], skipped: [] };
   let day = ctx;
   for (const intent of intents) {
     const s = step(intent, day);
-    if ("showDay" in s) plan.showDay = true;
-    else if ("question" in s) plan.questions.push(s.question);
+    if ("question" in s) {
+      plan.questions.push(s.question);
+      plan.skipped.push(intent);
+    }
     else if (!duplicateRecord(plan.actions, s.action)) {
       plan.actions.push(s.action);
       day = afterAction(day, s.action);

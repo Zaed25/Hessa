@@ -13,7 +13,7 @@ export function noteRepo(store: MemoryStore): NoteRepository {
       const existing = store.state.notes.find((n) => n.lessonId === input.lessonId);
       const note = {
         id: existing?.id ?? store.newId("n"), lessonId: lesson.id, teacherId: lesson.teacherId, studentId: lesson.studentId,
-        covered: input.covered.trim(), homework: input.homework.trim(), rating: input.rating, at: store.state.now,
+        covered: input.covered.trim(), homework: input.homework.trim(), ...(input.rating ? { rating: input.rating } : {}), at: store.state.now,
       };
       store.update((s) => ({ ...s, notes: existing ? s.notes.map((n) => (n.id === note.id ? note : n)) : [...s.notes, note] }));
       return ok(note);
